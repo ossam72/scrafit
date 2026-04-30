@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Prix des marchés{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="section-title mb-0">📊 Prix des marchés — Burkina Faso</h2>
+  {% if user.is_authenticated %}
+  <a href="{% url 'prices:report_price' %}" class="btn btn-scrafit btn-sm"><i class="fas fa-plus me-1"></i>Signaler un prix</a>
+  {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="price-card">
+      <div class="text-muted small">Marchés actifs</div>
+      <div class="fs-3 fw-bold">{{ markets.count }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="price-card">
+      <div class="text-muted small">Relevés aujourd'hui</div>
+      <div class="fs-3 fw-bold">{{ recent_records.count }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="price-card">
+      <div class="text-muted small">Villes couvertes</div>
+      <div class="fs-3 fw-bold">{{ markets.values_list.count }}</div>
+    </div>
+  </div>
+</div>
+
+<h5 class="section-title">Derniers relevés de prix</h5>
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead class="table-light">
+      <tr><th>Produit</th><th>Marché</th><th>Prix</th><th>Unité</th><th>Date</th><th>Source</th></tr>
+    </thead>
+    <tbody>
+      {% for r in recent_records %}
+      <tr>
+        <td><a href="{% url 'prices:product_prices' r.product.slug %}" class="text-decoration-none fw-semibold">{{ r.product.name }}</a></td>
+        <td><span class="badge bg-light text-dark border">{{ r.market.name }}</span></td>
+        <td class="fw-bold text-success">{{ r.price|intcomma }} FCFA</td>
+        <td class="text-muted">{{ r.unit }}</td>
+        <td class="text-muted small">{{ r.recorded_at|date:"d/m H:i" }}</td>
+        <td><span class="badge {% if r.recorded_by == 'scraper' %}bg-info{% elif r.recorded_by == 'agent' %}bg-success{% else %}bg-secondary{% endif %}">{{ r.get_recorded_by_display }}</span></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-center text-muted py-4">Aucun relevé de prix pour le moment. <a href="{% url 'prices:report_price' %}">Soyez le premier à signaler !</a></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

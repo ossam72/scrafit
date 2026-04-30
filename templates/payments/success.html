@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Commande confirmée{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <div style="font-size:5rem">✅</div>
+  <h2 class="fw-bold mt-3">Commande confirmée !</h2>
+  <p class="text-muted">Référence : <strong>{{ order.reference }}</strong></p>
+  <p>Total payé : <strong class="text-success">{{ order.total }} FCFA</strong></p>
+  <div class="mt-4 d-flex gap-3 justify-content-center">
+    <a href="{% url 'orders:detail' order.id %}" class="btn btn-scrafit">Voir ma commande</a>
+    <a href="{% url 'catalogue:home' %}" class="btn btn-outline-secondary">Retour à l'accueil</a>
+  </div>
+</div>
+{% endblock %}

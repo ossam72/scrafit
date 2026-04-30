@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Mon Panier{% endblock %}
+{% block content %}
+<h2 class="section-title">🛒 Mon Panier</h2>
+{% if cart.items.all %}
+<div class="row g-4">
+  <div class="col-md-8">
+    {% for item in cart.items.all %}
+    <div class="cart-item-row d-flex align-items-center gap-3">
+      {% if item.product.main_image %}<img src="{{ item.product.main_image.image.url }}" style="width:70px;height:70px;object-fit:cover;border-radius:8px" alt="">{% endif %}
+      <div class="flex-grow-1">
+        <div class="fw-semibold">{{ item.product.name }}</div>
+        <div class="text-muted small">{{ item.product.price|intcomma }} FCFA × {{ item.quantity }}</div>
+      </div>
+      <div class="product-price">{{ item.subtotal|intcomma }} FCFA</div>
+      <form action="{% url 'catalogue:cart_remove' item.id %}" method="post">
+        {% csrf_token %}
+        <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="col-md-4">
+    <div class="cart-total-box">
+      <h5 class="fw-bold">Récapitulatif</h5>
+      <div class="d-flex justify-content-between mb-2"><span>Sous-total</span><strong>{{ cart.total|intcomma }} FCFA</strong></div>
+      <div class="d-flex justify-content-between mb-3 text-muted small"><span>Livraison</span><span>Calculée au checkout</span></div>
+      <hr>
+      <div class="d-flex justify-content-between fw-bold fs-5 mb-3"><span>Total</span><span class="text-success">{{ cart.total|intcomma }} FCFA</span></div>
+      <a href="{% url 'orders:checkout' %}" class="btn btn-scrafit w-100 py-2">Commander →</a>
+      <a href="{% url 'catalogue:product_list' %}" class="btn btn-outline-secondary w-100 mt-2">Continuer les achats</a>
+    </div>
+    <div class="mt-3 p-3 bg-light rounded-3">
+      <div class="small fw-semibold mb-2">Paiements acceptés</div>
+      <div class="d-flex gap-1 flex-wrap">
+        <span class="badge bg-warning text-dark">🟠 Orange Money</span>
+        <span class="badge bg-primary">🔵 Moov</span>
+        <span class="badge bg-info">💙 Wave</span>
+        <span class="badge bg-secondary">💵 Cash</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+  <div style="font-size:5rem">🛒</div>
+  <h4 class="mt-3">Votre panier est vide</h4>
+  <a href="{% url 'catalogue:product_list' %}" class="btn btn-scrafit mt-3">Explorer les produits</a>
+</div>
+{% endif %}
+{% endblock %}

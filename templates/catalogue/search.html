@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Recherche : {{ query }}{% endblock %}
+{% block content %}
+<h2 class="section-title">Résultats pour "{{ query }}"</h2>
+<p class="text-muted">{{ products.paginator.count }} résultat{{ products.paginator.count|pluralize }}</p>
+<div class="row g-3">
+  {% for product in products %}
+  <div class="col-6 col-md-4 col-lg-3">
+    <div class="product-card">
+      <a href="{{ product.get_absolute_url }}">
+        {% if product.main_image %}<img src="{{ product.main_image.image.url }}" alt="{{ product.name }}">
+        {% else %}<div class="bg-light d-flex align-items-center justify-content-center" style="height:200px;font-size:3rem">🛒</div>{% endif %}
+      </a>
+      <div class="card-body">
+        <h6><a href="{{ product.get_absolute_url }}" class="text-decoration-none text-dark">{{ product.name }}</a></h6>
+        <div class="product-price">{{ product.price|intcomma }} FCFA</div>
+      </div>
+    </div>
+  </div>
+  {% empty %}<p class="text-muted">Aucun résultat pour "{{ query }}".</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Finaliser la commande{% endblock %}
+
+{% block content %}
+<h2 class="section-title">📦 Finaliser ma commande</h2>
+
+<div class="row g-4">
+  <div class="col-md-7">
+
+    <!-- Adresses existantes -->
+    {% if addresses %}
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
+      <h5 class="fw-bold mb-3">📍 Mes adresses</h5>
+      <form method="post" id="checkout-form">
+        {% csrf_token %}
+        {% for addr in addresses %}
+        <label class="d-flex gap-3 border rounded-3 p-3 mb-2 w-100" style="cursor:pointer">
+          <input type="radio" name="address_id" value="{{ addr.id }}"
+            {% if addr.is_default %}checked{% endif %} class="mt-1">
+          <div>
+            <strong>{{ addr.label }}</strong>
+            {% if addr.is_default %}<span class="badge bg-success ms-1">Par défaut</span>{% endif %}
+            <div class="text-muted small mt-1">
+              {{ addr.recipient }} · {{ addr.phone }}<br>
+              {{ addr.street }}, {{ addr.city }}
+            </div>
+          </div>
+        </label>
+        {% endfor %}
+
+        <div class="mt-3">
+          <label class="form-label fw-semibold">Note pour le livreur (optionnel)</label>
+          <textarea name="notes" class="form-control" rows="2"
+            placeholder="Près de la mosquée, appeler avant d'arriver..."></textarea>
+        </div>
+
+        <button class="btn btn-scrafit w-100 py-2 mt-3 fw-bold">
+          Confirmer et payer →
+        </button>
+      </form>
+    </div>
+    {% endif %}
+
+    <!-- Nouvelle adresse -->
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+      <h5 class="fw-bold mb-3">➕ Nouvelle adresse</h5>
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Quartier / Rue *</label>
+            <input type="text" name="new_street" class="form-control"
+              placeholder="Secteur 15, Rue 12.45, près de...">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Téléphone *</label>
+            <input type="tel" name="new_phone" class="form-control"
+              placeholder="00226 XX XX XX XX">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Ville *</label>
+            <select name="new_city" class="form-select">
+              <option value="Ouagadougou">Ouagadougou — 1 000 FCFA</option>
+              <option value="Bobo-Dioulasso">Bobo-Dioulasso — 2 000 FCFA</option>
+              <option value="Koudougou">Koudougou — 2 500 FCFA</option>
+              <option value="Banfora">Banfora — 3 000 FCFA</option>
+              <option value="Ouahigouya">Ouahigouya — 3 000 FCFA</option>
+              <option value="Autre">Autre — 3 000 FCFA</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Note livreur</label>
+            <input type="text" name="notes" class="form-control"
+              placeholder="Appeler avant d'arriver...">
+          </div>
+          <div class="col-12">
+            <button class="btn btn-scrafit w-100 py-2 fw-bold">
+              Livrer à cette adresse →
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+  </div>
+
+  <!-- Récapitulatif -->
+  <div class="col-md-5">
+    <div class="cart-total-box sticky-top" style="top:80px">
+      <h5 class="fw-bold mb-3">🧾 Récapitulatif</h5>
+      {% for item in cart.items.all %}
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="small">
+          <span class="fw-semibold">{{ item.product.name }}</span>
+          <span class="text-muted"> × {{ item.quantity }}</span>
+        </div>
+        <span class="fw-semibold">{{ item.subtotal|intcomma }} FCFA</span>
+      </div>
+      {% endfor %}
+      <hr>
+      <div class="d-flex justify-content-between mb-1">
+        <span>Sous-total</span>
+        <strong>{{ cart.total|intcomma }} FCFA</strong>
+      </div>
+      <div class="d-flex justify-content-between mb-1 text-muted small">
+        <span>Livraison</span>
+        <span>Selon la ville</span>
+      </div>
+      <hr>
+      <div class="d-flex justify-content-between fs-5 fw-bold">
+        <span>Total estimé</span>
+        <span class="text-success">{{ cart.total|intcomma }}+ FCFA</span>
+      </div>
+
+      <div class="mt-4 p-3 bg-white rounded-3 border">
+        <div class="small fw-semibold mb-2">Paiements acceptés</div>
+        <div class="d-flex gap-1 flex-wrap">
+          <span class="badge bg-warning text-dark">🟠 Orange Money</span>
+          <span class="badge bg-primary">🔵 Moov Flooz</span>
+          <span class="badge bg-info">💙 Wave</span>
+          <span class="badge bg-secondary">💵 Cash livraison</span>
+        </div>
+      </div>
+
+      <div class="mt-3 p-3 bg-light rounded-3 small text-muted">
+        <i class="fas fa-shield-alt text-success me-1"></i>
+        Paiement 100% sécurisé — Livraison sous 24-48h à Ouagadougou
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

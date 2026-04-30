@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Mes alertes prix{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="section-title mb-0">🔔 Mes alertes prix</h2>
+    <a href="{% url 'catalogue:product_list' %}" class="btn btn-scrafit">
+      <i class="fas fa-plus me-2"></i>Ajouter une alerte
+    </a>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  {% if alerts %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Produit</th>
+            <th>Prix cible</th>
+            <th>Prix actuel</th>
+            <th>Statut</th>
+            <th>Créée le</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for alert in alerts %}
+          <tr>
+            <td>
+              <a href="{{ alert.product.get_absolute_url }}" class="text-decoration-none fw-bold">
+                {{ alert.product.name }}
+              </a>
+            </td>
+            <td class="text-success fw-bold">{{ alert.target_price|intcomma }} FCFA</td>
+            <td>{{ alert.product.price|intcomma }} FCFA</td>
+            <td>
+              {% if alert.is_triggered %}
+                <span class="badge bg-success">✅ Déclenchée</span>
+              {% else %}
+                <span class="badge bg-warning text-dark">⏳ En attente</span>
+              {% endif %}
+            </td>
+            <td class="text-muted small">{{ alert.created_at|date:"d/m/Y" }}</td>
+            <td>
+              <form method="post" action="{% url 'users:delete_alert' alert.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger"
+                        onclick="return confirm('Supprimer cette alerte ?')">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-info text-center py-5">
+      <i class="fas fa-bell-slash fa-2x mb-3 d-block"></i>
+      Vous n'avez aucune alerte prix pour le moment.<br>
+      <a href="{% url 'catalogue:product_list' %}" class="btn btn-scrafit mt-3">
+        Parcourir les produits
+      </a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

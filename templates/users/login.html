@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Connexion{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card shadow-sm border-0 rounded-4 p-4 mt-4">
+      <h2 class="text-center fw-bold mb-4">🌍 Connexion Scrafit</h2>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        <button class="btn btn-scrafit w-100 py-2">Se connecter</button>
+      </form>
+      <p class="text-center mt-3 text-muted small">Pas encore de compte ? <a href="{% url 'users:register' %}">S'inscrire</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

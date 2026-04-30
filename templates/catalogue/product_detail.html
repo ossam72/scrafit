@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block extra_css %}<style>.star-filled{color:#f4c430;}</style>{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'catalogue:home' %}">Accueil</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'catalogue:product_list' %}">Produits</a></li>
+    <li class="breadcrumb-item active">{{ product.name }}</li>
+  </ol>
+</nav>
+<div class="row g-4">
+  <div class="col-md-5">
+    {% if product.main_image %}<img src="{{ product.main_image.image.url }}" class="img-fluid rounded-3" alt="{{ product.name }}">
+    {% else %}<div class="bg-light rounded-3 d-flex align-items-center justify-content-center" style="height:350px;font-size:6rem">🛒</div>{% endif %}
+  </div>
+  <div class="col-md-7">
+    <h1 class="h3 fw-bold">{{ product.name }}</h1>
+    <div class="d-flex align-items-center gap-3 mb-3">
+      <span class="product-price fs-2">{{ product.price|intcomma }} FCFA / {{ product.unit }}</span>
+      {% if product.is_on_sale %}<span class="product-price-old fs-5">{{ product.compare_price|intcomma }}</span><span class="discount-badge">-{{ product.discount_percent }}%</span>{% endif %}
+    </div>
+    <p class="text-muted">{{ product.description }}</p>
+    <div class="mb-3">
+      {% if product.stock > 0 %}<span class="badge bg-success">✓ En stock ({{ product.stock }} disponibles)</span>
+      {% else %}<span class="badge bg-danger">Rupture de stock</span>{% endif %}
+    </div>
+    {% if product.stock > 0 %}
+    <form action="{% url 'catalogue:cart_add' product.id %}" method="post" class="d-flex gap-2 mb-3">
+      {% csrf_token %}
+      <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control" style="width:80px">
+      <button class="btn btn-scrafit btn-lg"><i class="fas fa-cart-plus me-2"></i>Ajouter au panier</button>
+    </form>
+    {% endif %}
+    <!-- Alerte prix -->
+    <a href="{% url 'prices:create_alert' product.id %}" class="btn btn-outline-warning btn-sm">
+      <i class="fas fa-bell me-1"></i>Alerte si le prix baisse
+    </a>
+  </div>
+</div>
+
+<!-- Graphique historique prix -->
+{% if chart_data %}
+<div class="mt-5">
+  <h4 class="section-title">📊 Historique des prix sur les marchés</h4>
+  <div id="price-chart" style="height:350px"></div>
+</div>
+{% endif %}
+
+<!-- Produits similaires -->
+{% if similar_products %}
+<div class="mt-5">
+  <h4 class="section-title">Produits similaires</h4>
+  <div class="row g-3">
+    {% for p in similar_products %}
+    <div class="col-6 col-md-3">
+      <div class="product-card">
+        <a href="{{ p.get_absolute_url }}">
+          {% if p.main_image %}<img src="{{ p.main_image.image.url }}" alt="{{ p.name }}">
+          {% else %}<div class="bg-light d-flex align-items-center justify-content-center" style="height:150px;font-size:2rem">🛒</div>{% endif %}
+        </a>
+        <div class="card-body">
+          <div class="small fw-semibold">{{ p.name }}</div>
+          <div class="product-price small">{{ p.price|intcomma }} FCFA</div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if chart_data %}
+<script>
+const data = {{ chart_data|safe }};
+const traces = data.map(r => ({
+  x: [r.date], y: [r.price], name: r.market,
+  type: 'scatter', mode: 'lines+markers'
+}));
+Plotly.newPlot('price-chart', traces, {
+  title: 'Évolution des prix (FCFA)',
+  xaxis: {title: 'Date'},
+  yaxis: {title: 'Prix (FCFA)'},
+  plot_bgcolor: '#f8f6f0',
+  paper_bgcolor: '#fff'
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Accueil{% endblock %}
+{% block main_class %}{% endblock %}
+
+{% block content %}
+
+<!-- TICKER PRIX MARCHÉS -->
+<div class="price-ticker">
+  <div class="container-fluid px-3">
+    <div class="price-ticker-wrap">
+      <div class="price-ticker-inner" id="ticker">
+        {% for r in ticker_prices %}
+        <div class="price-ticker-item">
+          <span class="ticker-label">{{ r.product.name }}</span>
+          <span class="ticker-price">{{ r.price|intcomma }} FCFA</span>
+          <span class="ticker-market">📍 {{ r.market.name }}</span>
+        </div>
+        {% empty %}
+        <div class="price-ticker-item"><span class="ticker-label">🌾 Riz 50kg</span><span class="ticker-price">22 000 FCFA</span><span class="ticker-market">📍 Gounghin</span></div>
+        <div class="price-ticker-item"><span class="ticker-label">🌽 Maïs 50kg</span><span class="ticker-price">15 000 FCFA</span><span class="ticker-market">📍 Rood Woko</span></div>
+        <div class="price-ticker-item"><span class="ticker-label">🌾 Mil 25kg</span><span class="ticker-price">9 500 FCFA</span><span class="ticker-market">📍 Score</span></div>
+        {% endfor %}
+        {% for r in ticker_prices %}
+        <div class="price-ticker-item">
+          <span class="ticker-label">{{ r.product.name }}</span>
+          <span class="ticker-price">{{ r.price|intcomma }} FCFA</span>
+          <span class="ticker-market">📍 {{ r.market.name }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HERO BANNER -->
+<section class="scrafit-hero">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-8">
+        <div class="hero-eyebrow">🌍 Plateforme e-commerce africaine #1</div>
+        <h1>Le marché africain<br>dans votre poche</h1>
+        <p>Achetez et vendez en ligne. Suivez les prix des marchés en temps réel.<br>
+        Paiement Orange Money, Moov, Wave. Livraison partout au Burkina.</p>
+        <div class="hero-cta-group">
+          <a href="{% url 'catalogue:product_list' %}" class="btn-hero-primary">
+            <i class="fas fa-shopping-bag me-2"></i>Acheter maintenant
+          </a>
+          <a href="{% url 'prices:dashboard' %}" class="btn-hero-secondary">
+            <i class="fas fa-chart-line me-2"></i>Prix du marché
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <div class="stat-num">{{ products_count }}+</div>
+            <div class="stat-lbl">Produits</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">{{ markets_count }}</div>
+            <div class="stat-lbl">Marchés</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">{{ price_records_count }}+</div>
+            <div class="stat-lbl">Relevés prix</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">4</div>
+            <div class="stat-lbl">Villes</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+
+  <!-- STRIPS PROMO -->
+  <div class="row g-2 my-3">
+    <div class="col-6 col-md-3">
+      <a href="{% url 'prices:dashboard' %}" class="promo-strip">
+        <div class="icon">📊</div>
+        <div><div class="title">Prix en temps réel</div><div class="sub">4 marchés couverts</div></div>
+      </a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="#" class="promo-strip">
+        <div class="icon">🛵</div>
+        <div><div class="title">Livraison rapide</div><div class="sub">24-48h à Ouagadougou</div></div>
+      </a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="#" class="promo-strip">
+        <div class="icon">💳</div>
+        <div><div class="title">Mobile Money</div><div class="sub">Orange · Moov · Wave</div></div>
+      </a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="{% url 'users:register' %}" class="promo-strip">
+        <div class="icon">🏪</div>
+        <div><div class="title">Vendez sur Scrafit</div><div class="sub">Inscription gratuite</div></div>
+      </a>
+    </div>
+  </div>
+
+  <!-- CATÉGORIES -->
+  <div class="section-hd">
+    <h2>🏷️ Toutes les catégories</h2>
+    <a href="{% url 'catalogue:product_list' %}">Voir tout →</a>
+  </div>
+  <div class="row g-2 mb-4">
+    {% for cat in categories %}
+    <div class="col-4 col-md-2">
+      <a href="{% url 'catalogue:product_list' %}?categorie={{ cat.slug }}" class="cat-pill">
+        <span class="icon">{% if cat.slug == 'cereales' %}🌾{% elif cat.slug == 'legumes' %}🥦{% elif cat.slug == 'electronique' %}📱{% elif cat.slug == 'artisanat' %}🎨{% elif cat.slug == 'vetements' %}👗{% else %}🏷️{% endif %}</span>
+        <span class="name">{{ cat.name }}</span>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- PRODUITS VEDETTES -->
+  <div class="section-hd">
+    <h2>⭐ Produits vedettes</h2>
+    <a href="{% url 'catalogue:product_list' %}">Voir tout →</a>
+  </div>
+  <div class="row g-3 mb-4">
+    {% for p in featured_products %}
+    <div class="col-6 col-md-4 col-lg-3">
+      <div class="prod-card" onclick="window.location='{{ p.get_absolute_url }}'">
+        <div class="img-box">
+          {% if p.main_image %}<img src="{{ p.main_image.image.url }}" alt="{{ p.name }}">
+          {% else %}<div class="img-placeholder">🛒</div>{% endif %}
+          {% if p.is_on_sale %}<span class="badge-pct">-{{ p.discount_percent }}%</span>{% endif %}
+        </div>
+        <div class="prod-body">
+          <div class="prod-name">{{ p.name }}</div>
+          <div class="prod-stars">★★★★★ <span style="color:#999;font-size:11px">({{ p.views_count }})</span></div>
+          <div class="prod-price-row">
+            <span class="prod-currency">FCFA</span>
+            <span class="prod-price">{{ p.price|intcomma }}</span>
+            {% if p.is_on_sale %}<span class="prod-old">{{ p.compare_price|intcomma }}</span>{% endif %}
+          </div>
+          <a href="{% url 'prices:product_prices' p.slug %}" onclick="event.stopPropagation()" class="prod-market-link">
+            <i class="fas fa-chart-line me-1"></i>Prix sur les marchés
+          </a>
+          <form action="{% url 'catalogue:cart_add' p.id %}" method="post" class="mt-2" onclick="event.stopPropagation()">
+            {% csrf_token %}<input type="hidden" name="quantity" value="1">
+            <button class="btn-add-cart"><i class="fas fa-cart-plus me-1"></i>Ajouter au panier</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- PRIX DU JOUR -->
+  <div class="section-hd">
+    <h2>📊 Prix du jour sur les marchés</h2>
+    <a href="{% url 'prices:dashboard' %}">Tableau complet →</a>
+  </div>
+  <div class="row g-3 mb-4">
+    {% for r in latest_prices %}
+    <div class="col-6 col-md-3">
+      <div class="prix-card">
+        <div class="prod-nm">{{ r.product.name }}</div>
+        <div class="marche-nm">📍 {{ r.market.name }}</div>
+        <div class="prix-val">{{ r.price|intcomma }} FCFA</div>
+        <div class="prix-unit">/ {{ r.unit }}</div>
+        <a href="{% url 'prices:product_prices' r.product.slug %}" class="btn-historique">
+          <i class="fas fa-chart-line me-1"></i>Voir l'historique
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- NOUVEAUX PRODUITS -->
+  <div class="section-hd">
+    <h2>🆕 Nouveautés</h2>
+    <a href="{% url 'catalogue:product_list' %}">Voir tout →</a>
+  </div>
+  <div class="row g-3 mb-4">
+    {% for p in recent_products %}
+    <div class="col-6 col-md-4 col-lg-3">
+      <div class="prod-card" onclick="window.location='{{ p.get_absolute_url }}'">
+        <div class="img-box">
+          {% if p.main_image %}<img src="{{ p.main_image.image.url }}" alt="{{ p.name }}">
+          {% else %}<div class="img-placeholder">🛒</div>{% endif %}
+          <span class="badge-new-tag">Nouveau</span>
+        </div>
+        <div class="prod-body">
+          <div class="prod-name">{{ p.name }}</div>
+          <div class="prod-price-row">
+            <span class="prod-currency">FCFA</span>
+            <span class="prod-price">{{ p.price|intcomma }}</span>
+          </div>
+          <form action="{% url 'catalogue:cart_add' p.id %}" method="post" class="mt-2" onclick="event.stopPropagation()">
+            {% csrf_token %}<input type="hidden" name="quantity" value="1">
+            <button class="btn-add-cart">Ajouter au panier</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

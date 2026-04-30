@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Nouveau produit{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card shadow-sm border-0 rounded-4 p-4">
+      <h3 class="fw-bold mb-4">📦 Ajouter un produit</h3>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label fw-semibold">Nom du produit *</label>
+            {{ form.name }}
+            {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Catégorie *</label>
+            {{ form.category }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Unité</label>
+            {{ form.unit }}
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Description *</label>
+            {{ form.description }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Prix (FCFA) *</label>
+            {{ form.price }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Ancien prix (optionnel)</label>
+            {{ form.compare_price }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Stock *</label>
+            {{ form.stock }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Statut</label>
+            {{ form.status }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Photo principale</label>
+            <input type="file" name="image" class="form-control" accept="image/*">
+          </div>
+          <div class="col-12 mt-3">
+            <button class="btn btn-scrafit px-5 py-2 fw-bold">
+              <i class="fas fa-save me-2"></i>Publier le produit
+            </button>
+            <a href="{% url 'catalogue:seller_dashboard' %}" class="btn btn-outline-secondary ms-2">Annuler</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

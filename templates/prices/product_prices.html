@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Prix — {{ product.name }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'prices:dashboard' %}">Prix marchés</a></li>
+    <li class="breadcrumb-item active">{{ product.name }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm rounded-4 p-3">
+      {% if product.main_image %}
+      <img src="{{ product.main_image.image.url }}" class="img-fluid rounded-3 mb-3" alt="{{ product.name }}">
+      {% endif %}
+      <h4 class="fw-bold">{{ product.name }}</h4>
+      <div class="product-price fs-3">{{ product.price|intcomma }} FCFA</div>
+      <div class="mt-3">
+        {% if variation_7j is not None %}
+        <div class="d-flex align-items-center gap-2">
+          <span class="fw-semibold">Variation 7 jours :</span>
+          {% if variation_7j > 0 %}
+          <span class="badge bg-danger fs-6">↑ +{{ variation_7j }}%</span>
+          {% elif variation_7j < 0 %}
+          <span class="badge bg-success fs-6">↓ {{ variation_7j }}%</span>
+          {% else %}
+          <span class="badge bg-secondary fs-6">Stable</span>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+      <a href="{% url 'prices:create_alert' product.id %}" class="btn btn-outline-warning mt-3 w-100">
+        <i class="fas fa-bell me-1"></i>Créer une alerte prix
+      </a>
+      <a href="{{ product.get_absolute_url }}" class="btn btn-scrafit mt-2 w-100">
+        Voir le produit
+      </a>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+      <h5 class="section-title">📊 Évolution des prix par marché</h5>
+      <div id="price-chart" style="height:350px"></div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 mt-3">
+      <h5 class="section-title">📋 Derniers relevés</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr><th>Marché</th><th>Prix</th><th>Unité</th><th>Date</th><th>Source</th></tr>
+          </thead>
+          <tbody>
+            {% for r in records %}
+            <tr>
+              <td><span class="badge bg-light text-dark border">{{ r.market.name }}</span></td>
+              <td class="fw-bold text-success">{{ r.price|intcomma }} FCFA</td>
+              <td class="text-muted">{{ r.unit }}</td>
+              <td class="text-muted small">{{ r.recorded_at|date:"d/m/Y H:i" }}</td>
+              <td>
+                <span class="badge {% if r.recorded_by == 'scraper' %}bg-info{% elif r.recorded_by == 'agent' %}bg-success{% else %}bg-secondary{% endif %}">
+                  {{ r.get_recorded_by_display }}
+                </span>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-3">
+              Aucun relevé pour ce produit.
+              <a href="{% url 'prices:report_price' %}">Soyez le premier !</a>
+            </td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const rawData = {{ chart_data_json|safe }};
+const traces = [];
+const colors = ['#1a6b3a','#e8a020','#c0392b','#3498db','#9b59b6'];
+let i = 0;
+for (const [market, data] of Object.entries(rawData)) {
+  traces.push({
+    x: data.dates,
+    y: data.prices,
+    name: market,
+    type: 'scatter',
+    mode: 'lines+markers',
+    line: { color: colors[i % colors.length], width: 2 },
+    marker: { size: 6 }
+  });
+  i++;
+}
+if (traces.length > 0) {
+  Plotly.newPlot('price-chart', traces, {
+    margin: { t: 20, r: 20, b: 40, l: 60 },
+    xaxis: { title: 'Date' },
+    yaxis: { title: 'Prix (FCFA)' },
+    plot_bgcolor: '#f8f6f0',
+    paper_bgcolor: '#fff',
+    legend: { orientation: 'h', y: -0.2 }
+  }, { responsive: true });
+} else {
+  document.getElementById('price-chart').innerHTML =
+    '<div class="d-flex align-items-center justify-content-center h-100 text-muted"><div class="text-center"><div style="font-size:3rem">📊</div><p>Pas encore de données de prix.</p></div></div>';
+}
+</script>
+{% endblock %}

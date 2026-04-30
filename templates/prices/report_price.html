@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Signaler un prix{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm border-0 rounded-4 p-4">
+      <h3 class="fw-bold mb-4">📍 Signaler un prix de marché</h3>
+      <p class="text-muted">Vous avez vu un prix sur le marché ? Partagez-le avec la communauté Scrafit.</p>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Produit</label>
+          <select name="product_id" class="form-select" required>
+            <option value="">-- Choisir un produit --</option>
+            {% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Marché</label>
+          <select name="market_id" class="form-select" required>
+            <option value="">-- Choisir un marché --</option>
+            {% for m in markets %}<option value="{{ m.id }}">{{ m.name }} ({{ m.city }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Prix (FCFA)</label>
+          <input type="number" name="price" class="form-control" placeholder="Ex: 650" required min="1">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Unité</label>
+          <select name="unit" class="form-select">
+            <option value="kg">Kilogramme (kg)</option>
+            <option value="sac 50kg">Sac 50kg</option>
+            <option value="litre">Litre</option>
+            <option value="unité">Unité</option>
+            <option value="tas">Tas</option>
+          </select>
+        </div>
+        <button class="btn btn-scrafit w-100 py-2">Envoyer le relevé</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Produits{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-md-3">
+    <h6 class="section-title">Catégories</h6>
+    <div class="list-group mb-4">
+      <a href="{% url 'catalogue:product_list' %}" class="list-group-item list-group-item-action {% if not current_category %}active{% endif %}">Tous</a>
+      {% for cat in categories %}
+      <a href="?categorie={{ cat.slug }}" class="list-group-item list-group-item-action {% if current_category == cat.slug %}active{% endif %}">{{ cat.name }}</a>
+      {% endfor %}
+    </div>
+    <h6 class="section-title">Filtrer par prix</h6>
+    <form method="get">
+      {% if current_category %}<input type="hidden" name="categorie" value="{{ current_category }}">{% endif %}
+      <div class="mb-2"><label class="form-label small">Prix min (FCFA)</label><input type="number" name="prix_min" class="form-control form-control-sm" value="{{ request.GET.prix_min }}"></div>
+      <div class="mb-2"><label class="form-label small">Prix max (FCFA)</label><input type="number" name="prix_max" class="form-control form-control-sm" value="{{ request.GET.prix_max }}"></div>
+      <button class="btn btn-scrafit btn-sm w-100">Filtrer</button>
+    </form>
+  </div>
+  <div class="col-md-9">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="mb-0">{{ products.paginator.count }} produit{{ products.paginator.count|pluralize }}</h5>
+      <select class="form-select form-select-sm w-auto" onchange="window.location='?tri='+this.value">
+        <option value="-created_at">Plus récents</option>
+        <option value="price">Prix croissant</option>
+        <option value="-price">Prix décroissant</option>
+      </select>
+    </div>
+    <div class="row g-3">
+      {% for product in products %}
+      <div class="col-6 col-lg-4">
+        <div class="product-card position-relative">
+          <a href="{{ product.get_absolute_url }}">
+            {% if product.main_image %}<img src="{{ product.main_image.image.url }}" alt="{{ product.name }}">
+            {% else %}<div class="d-flex align-items-center justify-content-center bg-light" style="height:200px;font-size:3rem">🛒</div>{% endif %}
+          </a>
+          {% if product.is_on_sale %}<span class="discount-badge position-absolute top-0 end-0 m-2">-{{ product.discount_percent }}%</span>{% endif %}
+          <div class="card-body">
+            <h6 class="mb-1"><a href="{{ product.get_absolute_url }}" class="text-decoration-none text-dark">{{ product.name }}</a></h6>
+            <div class="product-price">{{ product.price|intcomma }} FCFA</div>
+            <form action="{% url 'catalogue:cart_add' product.id %}" method="post" class="mt-2">
+              {% csrf_token %}<input type="hidden" name="quantity" value="1">
+              <button class="btn btn-scrafit btn-sm w-100"><i class="fas fa-cart-plus me-1"></i>Ajouter</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% empty %}<p class="text-muted">Aucun produit trouvé.</p>
+      {% endfor %}
+    </div>
+    {% if products.has_other_pages %}
+    <nav class="mt-4"><ul class="pagination justify-content-center">
+      {% if products.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}">«</a></li>{% endif %}
+      {% for num in products.paginator.page_range %}<li class="page-item {% if products.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>{% endfor %}
+      {% if products.has_next %}<li class="page-item"><a class="page-link" href="?page={{ products.next_page_number }}">»</a></li>{% endif %}
+    </ul></nav>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

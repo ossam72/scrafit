@@ -1,0 +1,10 @@
+from rest_framework import serializers
+from .models import Payment
+
+class PaymentSerializer(serializers.ModelSerializer):
+    method_display = serializers.CharField(source='get_method_display', read_only=True)
+    status_display = serializers.CharField(source='get_status_display', read_only=True)
+    class Meta:
+        model = Payment
+        fields = ['id', 'order', 'method', 'method_display', 'status',
+                  'status_display', 'amount', 'phone_number', 'initiated_at']

@@ -11,7 +11,7 @@ from django.core.paginator import Paginator
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from django.contrib.postgres.search import SearchVector, SearchQuery, SearchRank
-from .models import Product, Category, Cart, CartItem, Review
+from .models import Product, Category, Cart, CartItem, Review, EssentialCategory, Brand
 
 
 def home(request):
@@ -23,11 +23,14 @@ def home(request):
 
     latest_prices = PriceRecord.objects.select_related(
         'product', 'market'
-    ).order_by('product_id', '-recorded_at').distinct('product_id')[:8]
+    ).order_by('product_id', '-recorded_at')[:8]
 
     ticker_prices = PriceRecord.objects.select_related(
         'product', 'market'
     ).order_by('-recorded_at')[:20]
+
+    essentials = EssentialCategory.objects.filter(is_active=True)[:12]
+    brands     = Brand.objects.filter(is_featured=True)[:12]
 
     context = {
         'featured_products':   featured,
@@ -35,11 +38,30 @@ def home(request):
         'recent_products':     recent,
         'latest_prices':       latest_prices,
         'ticker_prices':       ticker_prices,
+        'essentials':          essentials,
+        'brands':              brands,
         'products_count':      Product.objects.filter(status='active').count(),
         'markets_count':       MarketSource.objects.filter(is_active=True).count(),
         'price_records_count': PriceRecord.objects.count(),
     }
     return render(request, 'catalogue/home.html', context)
+
+
+def brand_detail(request, slug):
+    brand    = get_object_or_404(Brand, slug=slug)
+    products = brand.products.filter(status='active').select_related('category')
+
+    sort = request.GET.get('tri', '-created_at')
+    if sort in ['-created_at', 'price', '-price', '-views_count']:
+        products = products.order_by(sort)
+
+    paginator = Paginator(products, 20)
+    page      = paginator.get_page(request.GET.get('page'))
+
+    return render(request, 'catalogue/brand_detail.html', {
+        'brand':    brand,
+        'products': page,
+    })
 
 
 def product_list(request):

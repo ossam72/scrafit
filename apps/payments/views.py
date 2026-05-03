@@ -1,6 +1,6 @@
 """
 Scrafit — Vues Paiements
-Intégration CinetPay (Orange Money, Moov, Wave, Carte)
+Intégration CinetPay (Orange Money, Moov, Wave, Carte) et ScrafitPay wallet
 """
 
 from django.shortcuts import render, get_object_or_404, redirect
@@ -9,16 +9,86 @@ from django.contrib import messages
 from django.conf import settings
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+from django.utils import timezone
 import requests, json
+from decimal import Decimal
 from .models import Payment
 from apps.orders.models import Order
+from apps.catalogue.models import ServiceZone
+
+
+def get_service_zone_for_location(lat, lng):
+    """Trouve la zone de service pour une position géographique."""
+    zones = ServiceZone.objects.filter(is_active=True)
+    for zone in zones:
+        if zone.is_point_in_zone(lat, lng):
+            return zone
+    return None
+
+
+def check_service_availability(request):
+    """Vérifie la disponibilité du service pour la localisation de l'utilisateur."""
+    # Récupérer la géolocalisation depuis la session ou les préférences utilisateur
+    user_lat = request.session.get('user_latitude')
+    user_lng = request.session.get('user_longitude')
+
+    # Si pas en session, essayer depuis le profil utilisateur
+    if not user_lat and request.user.is_authenticated:
+        if hasattr(request.user, 'latitude') and request.user.latitude:
+            user_lat = request.user.latitude
+            user_lng = request.user.longitude
+
+    if user_lat and user_lng:
+        zone = get_service_zone_for_location(user_lat, user_lng)
+        if zone:
+            return {
+                'zone': zone,
+                'available': zone.service_available(),
+                'payment_allowed': zone.payment_allowed,
+                'message': None
+            }
+
+    # Zone par défaut (Ouagadougou) si pas de géolocalisation
+    default_zone = ServiceZone.objects.filter(
+        city='Ouagadougou',
+        is_active=True,
+        status=ServiceZone.Status.APPROVED
+    ).first()
+
+    if default_zone:
+        return {
+            'zone': default_zone,
+            'available': True,
+            'payment_allowed': True,
+            'message': 'Zone par défaut (Ouagadougou)'
+        }
+
+    # Pas de zone trouvée
+    return {
+        'zone': None,
+        'available': False,
+        'payment_allowed': True,  # Paiement toujours autorisé
+        'message': 'Service bientôt disponible dans votre zone'
+    }
 
 
 @login_required
 def initiate(request, order_id):
     order = get_object_or_404(Order, id=order_id, user=request.user)
-    payments_methods = Payment.Method.choices
-    context = {'order': order, 'payment_methods': payments_methods}
+    payment_methods = Payment.Method.choices
+
+    # Vérifier la disponibilité du service
+    service_check = check_service_availability(request)
+
+    context = {
+        'order': order,
+        'payment_methods': payment_methods,
+        'service_zone': service_check['zone'],
+        'service_available': service_check['available'],
+        'payment_allowed': service_check['payment_allowed'],
+        'zone_message': service_check['message']
+    }
+
     if request.method == 'POST':
         method     = request.POST.get('method', 'cinetpay')
         phone      = request.POST.get('phone', '')
@@ -39,6 +109,39 @@ def initiate(request, order_id):
             messages.success(request, 'Commande confirmée ! Paiement à la livraison.')
             return redirect('payments:success', order_id=order.id)
 
+        # ScrafitPay wallet payment
+        if method == 'scrafit_wallet':
+            try:
+                wallet = get_or_create_wallet(request.user)
+                if wallet.balance >= order.total:
+                    # Get the seller from the first order item's product
+                    from apps.catalogue.models import Product
+                    first_item = order.items.first()
+                    seller_id = None
+                    if first_item:
+                        product = Product.objects.filter(id=first_item.product_id).first()
+                        if product:
+                            seller_id = product.seller_id
+                    
+                    if seller_id:
+                        create_escrow_hold(
+                            buyer=request.user,
+                            seller_id=seller_id,
+                            amount=Decimal(str(order.total)),
+                            external_reference=f'ORDER-{order.id}',
+                        )
+                    order.status = 'confirmed'
+                    order.save(update_fields=['status'])
+                    payment.status = 'completed'
+                    payment.completed_at = timezone.now()
+                    payment.save()
+                    messages.success(request, 'Paiement ScrafitPay réussi !')
+                    return redirect('payments:success', order_id=order.id)
+                else:
+                    messages.error(request, 'Solde insuffisant dans le portefeuille ScrafitPay.')
+            except Exception as e:
+                messages.error(request, f"Erreur ScrafitPay : {str(e)}")
+
         # CinetPay — Orange Money, Moov, Wave, Carte
         cinetpay_response = _initiate_cinetpay(payment, request)
         if cinetpay_response.get('code') == '201':
@@ -48,6 +151,15 @@ def initiate(request, order_id):
             payment.failure_reason = cinetpay_response.get('message', 'Erreur inconnue')
             payment.save()
             messages.error(request, f"Échec du paiement : {payment.failure_reason}")
+
+    # Ajouter des messages informatifs sur la zone de service
+    if not service_check['available'] and service_check['zone']:
+        if service_check['zone'].status == ServiceZone.Status.COMING_SOON:
+            messages.info(request, f"📍 {service_check['zone'].name} : Service bientôt disponible dans votre zone ! Le paiement est autorisé.")
+        elif service_check['zone'].status == ServiceZone.Status.PENDING:
+            messages.info(request, f"📍 {service_check['zone'].name} : Zone en cours d'évaluation. Le paiement est autorisé.")
+    elif not service_check['zone']:
+        messages.info(request, "📍 Localisation non détectée. Le paiement est autorisé partout au Burkina Faso.")
 
     return render(request, 'payments/initiate.html', context)
 

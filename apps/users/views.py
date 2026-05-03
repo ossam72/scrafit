@@ -51,6 +51,18 @@ def profile_edit(request):
         user.orange_money_number = request.POST.get('orange_money_number', '')
         user.moov_money_number   = request.POST.get('moov_money_number', '')
         user.wave_number         = request.POST.get('wave_number', '')
+
+        # Mise à jour de la géolocalisation
+        lat = request.POST.get('latitude')
+        lng = request.POST.get('longitude')
+        if lat and lng:
+            try:
+                user.latitude = float(lat)
+                user.longitude = float(lng)
+                user.location_updated = timezone.now()
+            except ValueError:
+                pass  # Ignore les valeurs invalides
+
         if request.FILES.get('avatar'):
             user.avatar = request.FILES['avatar']
         user.save()

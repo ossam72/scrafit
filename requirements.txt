@@ -9,6 +9,7 @@ djangorestframework-simplejwt==5.3.1
 django-allauth==0.63.3
 django-cors-headers==4.3.1
 Pillow==10.3.0
+qrcode==7.4.2
 
 # ─── Base de données ──────────────────────────────────────────
 psycopg2-binary==2.9.9

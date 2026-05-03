@@ -9,6 +9,8 @@ from django.conf.urls.static import static
 from django.conf.urls.i18n import i18n_patterns
 
 urlpatterns = [
+    # ScrafitPay (JWT) — chemins canoniques demandés par le client mobile
+    path('api/pay/', include('apps.payments.urls_scrafitpay')),
     # API REST
     path('api/v1/', include([
         path('auth/', include('apps.users.urls_api')),

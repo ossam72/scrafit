@@ -1,0 +1,131 @@
+{% load static %}
+{# ══════════════════════════════════════════════════════
+   CARD PRODUIT POLYRAAGA — Ratio 80% image / 20% info
+   Usage: {% include 'catalogue/partials/product_card.html' with product=product %}
+   ══════════════════════════════════════════════════════ #}
+
+<article class="poly-card h-100">
+
+  {# ── ZONE IMAGE 80% ── #}
+  <div class="poly-card__img-wrap">
+
+    {# Image principale avec lazy loading #}
+    {% if product.images.first %}
+      <img
+        src="{{ product.images.first.image.url }}"
+        alt="{{ product.name }}"
+        class="poly-card__img"
+        loading="lazy"
+        width="400" height="300"
+      >
+    {% elif product.image %}
+      <img
+        src="{{ product.image.url }}"
+        alt="{{ product.name }}"
+        class="poly-card__img"
+        loading="lazy"
+        width="400" height="300"
+      >
+    {% else %}
+      {# Placeholder coloré selon pilier #}
+      <div class="poly-card__img d-flex align-items-center justify-content-center"
+           style="background:{% if product.pilier == 'polyglobal' %}#FAEEDA{% elif product.pilier == 'polymeebo' %}#EEEDFE{% elif product.pilier == 'polylaafi' %}#E1F5EE{% else %}#FAEEDA{% endif %}">
+        <i class="ti
+          {% if product.pilier == 'polyglobal' %}ti-world{% elif product.pilier == 'polymeebo' %}ti-music{% elif product.pilier == 'polylaafi' %}ti-heart-rate-monitor{% else %}ti-tool{% endif %}"
+          style="font-size:40px;color:{% if product.pilier == 'polyglobal' %}#633806{% elif product.pilier == 'polymeebo' %}#3C3489{% elif product.pilier == 'polylaafi' %}#085041{% else %}#854F0B{% endif %}"
+          aria-hidden="true">
+        </i>
+      </div>
+    {% endif %}
+
+    {# Badge pilier #}
+    <span class="poly-card__pilier poly-card__pilier--{{ product.pilier|default:'polyglobal' }}">
+      {{ product.get_pilier_display|default:product.pilier }}
+    </span>
+
+    {# Badge promo #}
+    {% if product.discount_percent and product.discount_percent > 0 %}
+      <span class="poly-card__promo">-{{ product.discount_percent|floatformat:0 }}%</span>
+    {% elif show_promo and product.original_price and product.original_price > product.price %}
+      {% widthratio product.price product.original_price 100 as pct %}
+      <span class="poly-card__promo">-{{ pct|add:"-100"|cut:"-" }}%</span>
+    {% endif %}
+
+    {# Bouton favori #}
+    <button
+      class="poly-card__fav {% if product.id in user_favorites %}is-fav{% endif %}"
+      aria-label="Ajouter aux favoris"
+      hx-post="{% url 'catalogue:toggle_favorite' product.pk %}"
+      hx-trigger="click"
+      hx-swap="none"
+      onclick="this.classList.toggle('is-fav'); event.stopPropagation();"
+    >
+      <i class="ti ti-heart"></i>
+    </button>
+
+    {# CTA rapide slide-up #}
+    <button
+      class="poly-card__cta"
+      hx-post="{% url 'orders:add_to_cart' product.pk %}"
+      hx-trigger="click"
+      hx-swap="none"
+      hx-on::after-request="updateCartCount(event)"
+      onclick="event.stopPropagation();"
+    >
+      <i class="ti ti-shopping-cart-plus"></i> Ajouter au panier
+    </button>
+
+  </div>{# /.poly-card__img-wrap #}
+
+
+  {# ── ZONE INFO 20% ── #}
+  <a href="{% url 'catalogue:product_detail' product.slug %}"
+     class="poly-card__body text-decoration-none d-flex flex-column gap-1">
+
+    {# Boutique vendeur #}
+    <div class="poly-card__shop">
+      {% if product.shop %}{{ product.shop.name }}{% else %}Polyraaga{% endif %}
+    </div>
+
+    {# Nom produit #}
+    <div class="poly-card__name" title="{{ product.name }}">{{ product.name }}</div>
+
+    {# Prix #}
+    <div class="poly-card__pricing">
+      <span class="poly-card__price">{{ product.price|floatformat:0 }} FCFA</span>
+      {% if product.original_price and product.original_price > product.price %}
+        <span class="poly-card__price-old">{{ product.original_price|floatformat:0 }}</span>
+      {% endif %}
+    </div>
+
+    {# Note & avis #}
+    {% if product.average_rating %}
+    <div class="poly-card__rating">
+      <i class="ti ti-star-filled"></i>
+      {{ product.average_rating|floatformat:1 }}
+      <span>({{ product.review_count }})</span>
+    </div>
+    {% endif %}
+
+    {# PolyBadge — Agent de confiance (l'innovation africaine) #}
+    {% if product.nearest_agent %}
+    <div class="poly-card__agent">
+      <i class="ti ti-user-check"></i>
+      Agent {{ product.nearest_agent.get_initials }} · {{ product.nearest_agent_distance }}km
+      {% if product.delivery_today %}
+        · <span style="color:var(--poly-gold);font-weight:600">Livraison aujourd'hui</span>
+      {% endif %}
+    </div>
+    {% elif product.is_digital %}
+    <div class="poly-card__agent" style="color:var(--poly-gold)">
+      <i class="ti ti-bolt"></i> Livraison instantanée
+    </div>
+    {% else %}
+    <div class="poly-card__agent">
+      <i class="ti ti-user-check"></i> Agent disponible
+    </div>
+    {% endif %}
+
+  </a>{# /.poly-card__body #}
+
+</article>

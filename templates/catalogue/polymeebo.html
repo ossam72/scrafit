@@ -1,0 +1,869 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}PolyMeebo — Matériaux de Construction | Polyraaga{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════════════════════════
+     HERO POLYMEEBO
+═══════════════════════════════════════ -->
+<section class="polymeebo-hero">
+  <div class="container-fluid px-0">
+    <div class="hero-banner d-flex align-items-center">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-lg-7">
+            <span class="hero-badge mb-3 d-inline-block">
+              <i class="bi bi-buildings-fill me-2"></i>Construction & Décoration
+            </span>
+            <h1 class="hero-title">
+              Construisez <span class="highlight">ensemble</span>,<br>
+              achetez au prix <span class="highlight">usine</span>
+            </h1>
+            <p class="hero-subtitle mt-3">
+              Regroupez-vous avec d'autres acheteurs pour commander du ciment, du fer, du gravier
+              directement à l'usine — livré sur votre chantier au prix grossiste.
+            </p>
+            <div class="d-flex gap-3 mt-4 flex-wrap">
+              <a href="#groupes-actifs" class="btn btn-meebo-primary btn-lg">
+                <i class="bi bi-people-fill me-2"></i>Rejoindre un groupe d'achat
+              </a>
+              <a href="#materiaux" class="btn btn-meebo-outline btn-lg">
+                <i class="bi bi-grid-fill me-2"></i>Voir les matériaux
+              </a>
+            </div>
+            <!-- Stats -->
+            <div class="hero-stats mt-5 d-flex gap-4 flex-wrap">
+              <div class="stat-item">
+                <span class="stat-number">2 400+</span>
+                <span class="stat-label">Acheteurs groupés</span>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat-item">
+                <span class="stat-number">-40%</span>
+                <span class="stat-label">Économie moyenne</span>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat-item">
+                <span class="stat-number">12</span>
+                <span class="stat-label">Usines partenaires</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5 d-none d-lg-block">
+            <div class="hero-illustration text-center">
+              <i class="bi bi-building-gear hero-icon"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     BARRE DE RECHERCHE + FILTRES
+═══════════════════════════════════════ -->
+<section class="search-bar-section py-4 bg-white border-bottom sticky-top" style="top: 56px; z-index: 100;">
+  <div class="container">
+    <div class="row g-3 align-items-center">
+      <div class="col-lg-5">
+        <div class="input-group input-group-lg">
+          <span class="input-group-text bg-white border-end-0">
+            <i class="bi bi-search text-muted"></i>
+          </span>
+          <input type="text"
+                 class="form-control border-start-0 ps-0"
+                 id="searchMateriaux"
+                 placeholder="Ciment, fer à béton, carrelage..."
+                 hx-get="{% url 'catalogue:polymeebo_search' %}"
+                 hx-trigger="keyup changed delay:400ms"
+                 hx-target="#products-grid"
+                 hx-include="#filterForm">
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="d-flex gap-2 flex-wrap">
+          <select class="form-select" id="filterCategorie" style="max-width: 180px;">
+            <option value="">Toutes catégories</option>
+            <option value="ciment">Ciment & Béton</option>
+            <option value="fer">Fer & Métaux</option>
+            <option value="bois">Bois & Charpente</option>
+            <option value="carrelage">Carrelage & Sol</option>
+            <option value="peinture">Peinture & Enduit</option>
+            <option value="plomberie">Plomberie</option>
+            <option value="electricite">Électricité</option>
+            <option value="decoration">Décoration</option>
+            <option value="outils">Outils & Machines</option>
+          </select>
+          <select class="form-select" style="max-width: 160px;" id="filterTri">
+            <option value="recent">Plus récents</option>
+            <option value="prix_asc">Prix croissant</option>
+            <option value="prix_desc">Prix décroissant</option>
+            <option value="populaire">Populaires</option>
+          </select>
+          <div class="form-check form-switch d-flex align-items-center gap-2 ms-2">
+            <input class="form-check-input" type="checkbox" id="toggleGroupeOnly" style="width: 44px; height: 22px;">
+            <label class="form-check-label fw-semibold text-meebo" for="toggleGroupeOnly">
+              <i class="bi bi-people-fill me-1"></i>Groupés uniquement
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     GROUPES D'ACHAT ACTIFS — URGENCE
+═══════════════════════════════════════ -->
+<section class="section-groupes py-5 bg-light" id="groupes-actifs">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="section-title mb-1">
+          <i class="bi bi-people-fill text-meebo me-2"></i>Groupes d'achat actifs
+        </h2>
+        <p class="text-muted mb-0">Rejoignez avant la clôture — livraison directe depuis l'usine</p>
+      </div>
+      <a href="{% url 'catalogue:groupes_liste' %}" class="btn btn-outline-secondary btn-sm">
+        Voir tous les groupes <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-4">
+
+      {% for groupe in groupes_actifs %}
+      <!-- CARTE GROUPE D'ACHAT -->
+      <div class="col-md-6 col-lg-4">
+        <div class="groupe-card card h-100 border-0 shadow-sm position-relative overflow-hidden">
+
+          <!-- Badge urgence -->
+          {% if groupe.places_restantes <= 5 %}
+          <div class="urgency-badge">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ groupe.places_restantes }} places
+          </div>
+          {% endif %}
+
+          <div class="card-img-top groupe-img-wrapper">
+            {% if groupe.image %}
+              <img src="{{ groupe.image.url }}" alt="{{ groupe.nom }}" class="groupe-img">
+            {% else %}
+              <div class="groupe-img-placeholder d-flex align-items-center justify-content-center">
+                <i class="bi bi-box-seam" style="font-size: 3rem; color: #ccc;"></i>
+              </div>
+            {% endif %}
+            <div class="groupe-overlay">
+              <span class="tag-usine">
+                <i class="bi bi-factory me-1"></i>Direct usine
+              </span>
+            </div>
+          </div>
+
+          <div class="card-body p-3">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h5 class="groupe-title mb-0">{{ groupe.nom }}</h5>
+              <span class="badge-categorie">{{ groupe.categorie }}</span>
+            </div>
+
+            <!-- Prix comparatif -->
+            <div class="prix-comparatif mb-3">
+              <div class="d-flex align-items-baseline gap-2">
+                <span class="prix-groupe">{{ groupe.prix_unitaire|floatformat:0 }} FCFA</span>
+                <span class="text-muted small text-decoration-line-through">
+                  {{ groupe.prix_detail|floatformat:0 }} FCFA
+                </span>
+                <span class="badge-remise">-{{ groupe.remise_pct }}%</span>
+              </div>
+              <small class="text-muted">par {{ groupe.unite }}</small>
+            </div>
+
+            <!-- Barre de progression -->
+            <div class="mb-3">
+              <div class="d-flex justify-content-between mb-1">
+                <small class="fw-semibold">{{ groupe.participants }} / {{ groupe.objectif }} participants</small>
+                <small class="text-meebo fw-bold">{{ groupe.progression_pct }}%</small>
+              </div>
+              <div class="progress" style="height: 8px; border-radius: 99px;">
+                <div class="progress-bar bg-meebo"
+                     role="progressbar"
+                     style="width: {{ groupe.progression_pct }}%;"
+                     aria-valuenow="{{ groupe.progression_pct }}"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+                </div>
+              </div>
+            </div>
+
+            <!-- Countdown + livraison -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div class="countdown-wrapper" data-date="{{ groupe.date_cloture|date:'c' }}">
+                <i class="bi bi-clock me-1 text-warning"></i>
+                <span class="countdown-text small fw-semibold">
+                  Ferme dans <strong class="text-warning countdown-timer">...</strong>
+                </span>
+              </div>
+              <small class="text-muted">
+                <i class="bi bi-geo-alt me-1"></i>{{ groupe.zone_livraison }}
+              </small>
+            </div>
+
+            <!-- Quantité + bouton -->
+            <div class="d-flex gap-2">
+              <div class="input-group input-group-sm" style="max-width: 120px;">
+                <button class="btn btn-outline-secondary qty-btn" type="button" data-action="minus">
+                  <i class="bi bi-dash"></i>
+                </button>
+                <input type="number" class="form-control text-center qty-input" value="1" min="1" max="{{ groupe.max_par_personne }}">
+                <button class="btn btn-outline-secondary qty-btn" type="button" data-action="plus">
+                  <i class="bi bi-plus"></i>
+                </button>
+              </div>
+              <a href="{% url 'catalogue:rejoindre_groupe' groupe.pk %}"
+                 class="btn btn-meebo-primary btn-sm flex-fill">
+                <i class="bi bi-people-fill me-1"></i>Rejoindre
+              </a>
+            </div>
+          </div>
+
+          <!-- Footer carte -->
+          <div class="card-footer bg-transparent border-top px-3 py-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <div class="d-flex align-items-center gap-2">
+                <div class="avatars-mini">
+                  {% for i in "123" %}
+                  <div class="avatar-mini" style="background: hsl({{ forloop.counter0|add:100 }}, 60%, 65%);">
+                    <i class="bi bi-person-fill" style="font-size: 10px;"></i>
+                  </div>
+                  {% endfor %}
+                </div>
+                <small class="text-muted">+{{ groupe.participants }} inscrits</small>
+              </div>
+              <button class="btn btn-sm btn-link text-muted p-0 partager-btn"
+                      data-groupe-id="{{ groupe.pk }}"
+                      data-groupe-nom="{{ groupe.nom }}">
+                <i class="bi bi-share"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <!-- État vide -->
+      <div class="col-12">
+        <div class="empty-state text-center py-5">
+          <i class="bi bi-people display-1 text-muted opacity-25"></i>
+          <h5 class="mt-3 text-muted">Aucun groupe actif pour le moment</h5>
+          <p class="text-muted">Soyez le premier à créer un groupe d'achat groupé</p>
+          <a href="{% url 'catalogue:creer_groupe' %}" class="btn btn-meebo-primary">
+            <i class="bi bi-plus-circle me-2"></i>Créer un groupe
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+
+    </div><!-- /.row groupes -->
+
+    <!-- CTA créer son groupe -->
+    <div class="cta-creer-groupe mt-5 p-4 rounded-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div>
+        <h5 class="mb-1 fw-bold">Vous ne trouvez pas votre matériau ?</h5>
+        <p class="mb-0 text-muted">Créez votre propre groupe et invitez vos voisins, collègues ou famille.</p>
+      </div>
+      <a href="{% url 'catalogue:creer_groupe' %}" class="btn btn-meebo-primary btn-lg">
+        <i class="bi bi-plus-circle-fill me-2"></i>Créer un groupe d'achat
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     GRILLE PRODUITS MATÉRIAUX
+═══════════════════════════════════════ -->
+<section class="section-materiaux py-5" id="materiaux">
+  <div class="container">
+    <div class="row">
+
+      <!-- SIDEBAR FILTRES -->
+      <div class="col-lg-3 d-none d-lg-block">
+        <div class="sidebar-filtres position-sticky" style="top: 130px;">
+          <form id="filterForm">
+
+            <div class="filter-block mb-4">
+              <h6 class="filter-title">
+                <i class="bi bi-tag me-2"></i>Catégories
+              </h6>
+              <div class="list-group list-group-flush">
+                <a href="#" class="list-group-item list-group-item-action active-filter" data-cat="all">
+                  Tous les matériaux
+                </a>
+                <a href="#" class="list-group-item list-group-item-action" data-cat="ciment">
+                  <i class="bi bi-bag me-2"></i>Ciment & Béton
+                  <span class="badge-count ms-auto">{{ count_ciment }}</span>
+                </a>
+                <a href="#" class="list-group-item list-group-item-action" data-cat="fer">
+                  <i class="bi bi-wrench me-2"></i>Fer & Métaux
+                  <span class="badge-count ms-auto">{{ count_fer }}</span>
+                </a>
+                <a href="#" class="list-group-item list-group-item-action" data-cat="bois">
+                  <i class="bi bi-tree me-2"></i>Bois & Charpente
+                  <span class="badge-count ms-auto">{{ count_bois }}</span>
+                </a>
+                <a href="#" class="list-group-item list-group-item-action" data-cat="carrelage">
+                  <i class="bi bi-grid me-2"></i>Carrelage & Sol
+                  <span class="badge-count ms-auto">{{ count_carrelage }}</span>
+                </a>
+                <a href="#" class="list-group-item list-group-item-action" data-cat="peinture">
+                  <i class="bi bi-brush me-2"></i>Peinture & Enduit
+                  <span class="badge-count ms-auto">{{ count_peinture }}</span>
+                </a>
+                <a href="#" class="list-group-item list-group-item-action" data-cat="plomberie">
+                  <i class="bi bi-droplet me-2"></i>Plomberie
+                  <span class="badge-count ms-auto">{{ count_plomberie }}</span>
+                </a>
+                <a href="#" class="list-group-item list-group-item-action" data-cat="electricite">
+                  <i class="bi bi-lightning me-2"></i>Électricité
+                  <span class="badge-count ms-auto">{{ count_electricite }}</span>
+                </a>
+                <a href="#" class="list-group-item list-group-item-action" data-cat="decoration">
+                  <i class="bi bi-stars me-2"></i>Décoration
+                  <span class="badge-count ms-auto">{{ count_decoration }}</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="filter-block mb-4">
+              <h6 class="filter-title">
+                <i class="bi bi-cash-coin me-2"></i>Prix (FCFA)
+              </h6>
+              <div class="d-flex gap-2 align-items-center">
+                <input type="number" name="prix_min" id="prixMin"
+                       class="form-control form-control-sm" placeholder="Min">
+                <span class="text-muted">—</span>
+                <input type="number" name="prix_max" id="prixMax"
+                       class="form-control form-control-sm" placeholder="Max">
+              </div>
+              <button type="button" class="btn btn-meebo-outline btn-sm w-100 mt-2" id="btnFiltrerPrix">
+                Appliquer
+              </button>
+            </div>
+
+            <div class="filter-block mb-4">
+              <h6 class="filter-title">
+                <i class="bi bi-star me-2"></i>Note vendeur
+              </h6>
+              {% for i in "54321" %}
+              <div class="form-check mb-1">
+                <input class="form-check-input" type="checkbox"
+                       name="note_min" value="{{ i }}"
+                       id="note{{ i }}">
+                <label class="form-check-label d-flex align-items-center gap-1" for="note{{ i }}">
+                  {% for j in "12345" %}
+                    {% if forloop.counter <= i|add:0 %}
+                      <i class="bi bi-star-fill text-warning" style="font-size:12px;"></i>
+                    {% else %}
+                      <i class="bi bi-star text-muted" style="font-size:12px;"></i>
+                    {% endif %}
+                  {% endfor %}
+                  <span class="text-muted small">& plus</span>
+                </label>
+              </div>
+              {% endfor %}
+            </div>
+
+            <div class="filter-block mb-4">
+              <h6 class="filter-title">
+                <i class="bi bi-truck me-2"></i>Livraison
+              </h6>
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" name="livraison_rapide" id="livraisonRapide">
+                <label class="form-check-label" for="livraisonRapide">
+                  <i class="bi bi-lightning-fill text-warning me-1"></i>Livraison express
+                </label>
+              </div>
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" name="livraison_chantier" id="livraisonChantier">
+                <label class="form-check-label" for="livraisonChantier">
+                  <i class="bi bi-geo-alt-fill text-meebo me-1"></i>Livraison sur chantier
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="retrait_boutique" id="retraitBoutique">
+                <label class="form-check-label" for="retraitBoutique">
+                  <i class="bi bi-shop me-1"></i>Retrait en boutique
+                </label>
+              </div>
+            </div>
+
+            <div class="filter-block">
+              <h6 class="filter-title">
+                <i class="bi bi-person-badge me-2"></i>Type vendeur
+              </h6>
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" name="vendeur_usine" id="vendeurUsine">
+                <label class="form-check-label" for="vendeurUsine">
+                  <i class="bi bi-factory me-1"></i>Directement usine
+                </label>
+              </div>
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" name="vendeur_grossiste" id="vendeurGrossiste">
+                <label class="form-check-label" for="vendeurGrossiste">
+                  <i class="bi bi-building me-1"></i>Grossiste certifié
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="vendeur_boutique" id="vendeurBoutique">
+                <label class="form-check-label" for="vendeurBoutique">
+                  <i class="bi bi-shop me-1"></i>Boutique locale
+                </label>
+              </div>
+            </div>
+
+          </form>
+        </div>
+      </div><!-- /sidebar -->
+
+      <!-- GRILLE PRODUITS -->
+      <div class="col-lg-9">
+
+        <!-- Barre résultats -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <p class="mb-0 text-muted">
+            <strong class="text-dark">{{ produits.count }}</strong> produits trouvés
+          </p>
+          <div class="d-flex gap-2 align-items-center">
+            <span class="text-muted small">Affichage :</span>
+            <button class="btn btn-sm btn-outline-secondary active" id="viewGrid" title="Grille">
+              <i class="bi bi-grid-3x3-gap"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-secondary" id="viewList" title="Liste">
+              <i class="bi bi-list-ul"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- PRODUITS GRID -->
+        <div class="row g-3" id="products-grid">
+          {% for produit in produits %}
+          <div class="col-sm-6 col-xl-4 product-item">
+            <div class="product-card card h-100 border-0 shadow-sm position-relative">
+
+              <!-- Badges -->
+              <div class="product-badges position-absolute top-0 start-0 p-2 d-flex flex-column gap-1" style="z-index:2;">
+                {% if produit.badge_promo %}
+                  <span class="badge-promo">-{{ produit.remise_pct }}%</span>
+                {% endif %}
+                {% if produit.is_groupe %}
+                  <span class="badge-groupe">
+                    <i class="bi bi-people-fill me-1"></i>Groupé
+                  </span>
+                {% endif %}
+                {% if produit.is_usine %}
+                  <span class="badge-usine">
+                    <i class="bi bi-factory me-1"></i>Usine
+                  </span>
+                {% endif %}
+              </div>
+
+              <!-- Wishlist -->
+              <button class="btn-wishlist position-absolute top-0 end-0 m-2"
+                      data-produit-id="{{ produit.pk }}"
+                      aria-label="Ajouter aux favoris">
+                <i class="bi bi-heart"></i>
+              </button>
+
+              <!-- Image produit -->
+              <div class="product-img-wrapper">
+                <a href="{% url 'catalogue:detail_produit' produit.pk %}">
+                  {% if produit.image %}
+                    <img src="{{ produit.image.url }}"
+                         alt="{{ produit.nom }}"
+                         class="product-img"
+                         loading="lazy">
+                  {% else %}
+                    <div class="product-img-placeholder">
+                      <i class="bi bi-image text-muted" style="font-size:2.5rem;"></i>
+                    </div>
+                  {% endif %}
+                </a>
+              </div>
+
+              <div class="card-body p-3">
+                <!-- Vendeur -->
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <span class="vendeur-name small text-muted">{{ produit.vendeur.nom }}</span>
+                  {% if produit.vendeur.is_verified %}
+                    <i class="bi bi-patch-check-fill text-meebo" style="font-size:12px;" title="Vendeur vérifié"></i>
+                  {% endif %}
+                </div>
+
+                <!-- Nom produit -->
+                <h6 class="product-name mb-2">
+                  <a href="{% url 'catalogue:detail_produit' produit.pk %}" class="text-dark text-decoration-none">
+                    {{ produit.nom }}
+                  </a>
+                </h6>
+
+                <!-- Note -->
+                <div class="d-flex align-items-center gap-1 mb-2">
+                  <div class="stars-row">
+                    {% for i in "12345" %}
+                      {% if forloop.counter <= produit.note|floatformat:0|add:0 %}
+                        <i class="bi bi-star-fill text-warning" style="font-size:11px;"></i>
+                      {% else %}
+                        <i class="bi bi-star text-muted" style="font-size:11px;"></i>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                  <small class="text-muted">({{ produit.nb_avis }})</small>
+                </div>
+
+                <!-- Prix -->
+                <div class="product-prix mb-3">
+                  <span class="prix-actuel">{{ produit.prix|floatformat:0 }} FCFA</span>
+                  {% if produit.prix_barre %}
+                    <span class="prix-barre">{{ produit.prix_barre|floatformat:0 }} FCFA</span>
+                  {% endif %}
+                  <div class="text-muted small">/ {{ produit.unite }}</div>
+                </div>
+
+                <!-- Livraison info -->
+                {% if produit.livraison_gratuite %}
+                <p class="text-success small mb-2">
+                  <i class="bi bi-truck me-1"></i>Livraison gratuite
+                </p>
+                {% elif produit.delai_livraison %}
+                <p class="text-muted small mb-2">
+                  <i class="bi bi-clock me-1"></i>Livré sous {{ produit.delai_livraison }}
+                </p>
+                {% endif %}
+
+                <!-- Stock -->
+                {% if produit.stock <= 10 and produit.stock > 0 %}
+                <p class="text-danger small mb-2">
+                  <i class="bi bi-exclamation-circle me-1"></i>Plus que {{ produit.stock }} en stock
+                </p>
+                {% endif %}
+
+              </div>
+
+              <!-- Footer carte produit -->
+              <div class="card-footer bg-transparent border-top-0 px-3 pb-3">
+                <div class="d-flex gap-2">
+                  <form action="{% url 'orders:add_to_cart' %}" method="POST" class="flex-fill">
+                    {% csrf_token %}
+                    <input type="hidden" name="produit_id" value="{{ produit.pk }}">
+                    <input type="hidden" name="quantite" value="1">
+                    <button type="submit" class="btn btn-meebo-outline btn-sm w-100">
+                      <i class="bi bi-cart-plus me-1"></i>Panier
+                    </button>
+                  </form>
+                  <a href="{% url 'orders:acheter_maintenant' produit.pk %}"
+                     class="btn btn-meebo-primary btn-sm flex-fill">
+                    Acheter
+                  </a>
+                </div>
+              </div>
+
+            </div>
+          </div>
+          {% empty %}
+          <div class="col-12">
+            <div class="empty-state text-center py-5">
+              <i class="bi bi-search display-1 text-muted opacity-25"></i>
+              <h5 class="mt-3 text-muted">Aucun produit trouvé</h5>
+              <p class="text-muted">Essayez de modifier vos filtres</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div><!-- /#products-grid -->
+
+        <!-- PAGINATION -->
+        {% if produits.has_other_pages %}
+        <nav class="mt-5" aria-label="Pagination produits">
+          <ul class="pagination pagination-meebo justify-content-center">
+            {% if produits.has_previous %}
+            <li class="page-item">
+              <a class="page-link" href="?page={{ produits.previous_page_number }}">
+                <i class="bi bi-chevron-left"></i>
+              </a>
+            </li>
+            {% endif %}
+            {% for num in produits.paginator.page_range %}
+              {% if produits.number == num %}
+                <li class="page-item active">
+                  <span class="page-link">{{ num }}</span>
+                </li>
+              {% elif num > produits.number|add:'-3' and num < produits.number|add:'3' %}
+                <li class="page-item">
+                  <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+              {% endif %}
+            {% endfor %}
+            {% if produits.has_next %}
+            <li class="page-item">
+              <a class="page-link" href="?page={{ produits.next_page_number }}">
+                <i class="bi bi-chevron-right"></i>
+              </a>
+            </li>
+            {% endif %}
+          </ul>
+        </nav>
+        {% endif %}
+
+      </div><!-- /col produits -->
+    </div><!-- /row -->
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     SECTION PROFESSIONNELS
+═══════════════════════════════════════ -->
+<section class="section-pros py-5 bg-dark text-white" id="professionnels">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Professionnels disponibles sur chantier</h2>
+      <p class="text-white-50">Des experts certifiés pour accompagner votre projet de construction</p>
+    </div>
+
+    <div class="row g-4">
+      {% for pro in professionnels %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="pro-card text-center p-4 rounded-4">
+          <div class="pro-avatar mx-auto mb-3">
+            {% if pro.photo %}
+              <img src="{{ pro.photo.url }}" alt="{{ pro.nom }}" class="rounded-circle" width="70" height="70" style="object-fit:cover;">
+            {% else %}
+              <div class="pro-avatar-placeholder rounded-circle d-flex align-items-center justify-content-center mx-auto"
+                   style="width:70px; height:70px; background: rgba(255,255,255,0.1);">
+                <i class="bi bi-person-fill" style="font-size:2rem;"></i>
+              </div>
+            {% endif %}
+          </div>
+          <div class="pro-metier-badge mb-2">{{ pro.metier }}</div>
+          <h6 class="text-white mb-1">{{ pro.nom }}</h6>
+          <div class="stars-row justify-content-center mb-2">
+            {% for i in "12345" %}
+              <i class="bi bi-star-fill text-warning" style="font-size:11px;"></i>
+            {% endfor %}
+            <small class="text-white-50 ms-1">({{ pro.nb_avis }})</small>
+          </div>
+          <p class="text-white-50 small mb-3">{{ pro.zone_intervention }}</p>
+          <div class="d-flex justify-content-center gap-2 mb-3">
+            <span class="badge bg-white bg-opacity-10 text-white small">
+              {{ pro.tarif|floatformat:0 }} FCFA/j
+            </span>
+            {% if pro.disponible %}
+            <span class="badge bg-success text-white small">Disponible</span>
+            {% else %}
+            <span class="badge bg-secondary text-white small">Occupé</span>
+            {% endif %}
+          </div>
+          <a href="{% url 'catalogue:profil_pro' pro.pk %}" class="btn btn-outline-light btn-sm w-100">
+            <i class="bi bi-calendar-check me-1"></i>Réserver
+          </a>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center">
+        <p class="text-white-50">Aucun professionnel disponible pour le moment</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="text-center mt-5">
+      <a href="{% url 'catalogue:professionnels_liste' %}" class="btn btn-outline-light btn-lg me-3">
+        Voir tous les professionnels
+      </a>
+      <a href="{% url 'catalogue:devenir_pro' %}" class="btn btn-meebo-primary btn-lg">
+        <i class="bi bi-person-plus me-2"></i>Devenir prestataire
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     COMMENT ÇA MARCHE
+═══════════════════════════════════════ -->
+<section class="section-howto py-5 bg-light">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Comment fonctionne l'achat groupé ?</h2>
+      <p class="text-muted">Simple, transparent, économique</p>
+    </div>
+    <div class="row g-4 text-center">
+      <div class="col-md-3">
+        <div class="howto-step">
+          <div class="howto-icon mb-3">
+            <i class="bi bi-search"></i>
+          </div>
+          <div class="howto-number">01</div>
+          <h6 class="fw-bold mt-2">Trouvez un groupe</h6>
+          <p class="text-muted small">Parcourez les groupes actifs ou créez le vôtre</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="howto-step">
+          <div class="howto-icon mb-3">
+            <i class="bi bi-people-fill"></i>
+          </div>
+          <div class="howto-number">02</div>
+          <h6 class="fw-bold mt-2">Rejoignez & payez</h6>
+          <p class="text-muted small">Réservez votre quantité, payez via Orange Money ou Wave</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="howto-step">
+          <div class="howto-icon mb-3">
+            <i class="bi bi-factory"></i>
+          </div>
+          <div class="howto-number">03</div>
+          <h6 class="fw-bold mt-2">Commande groupée</h6>
+          <p class="text-muted small">Une fois l'objectif atteint, on commande directement à l'usine</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="howto-step">
+          <div class="howto-icon mb-3">
+            <i class="bi bi-truck"></i>
+          </div>
+          <div class="howto-number">04</div>
+          <h6 class="fw-bold mt-2">Livraison chantier</h6>
+          <p class="text-muted small">Livré directement sur votre chantier au prix grossiste</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+// ─── COUNTDOWN TIMERS ───────────────────────────────────────────────
+document.querySelectorAll('.countdown-wrapper').forEach(function(el) {
+  var targetDate = new Date(el.dataset.date);
+  var timerEl = el.querySelector('.countdown-timer');
+
+  function updateCountdown() {
+    var now = new Date();
+    var diff = targetDate - now;
+    if (diff <= 0) {
+      timerEl.textContent = 'Fermé';
+      timerEl.classList.remove('text-warning');
+      timerEl.classList.add('text-danger');
+      return;
+    }
+    var days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    var hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    var mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+    if (days > 0) {
+      timerEl.textContent = days + 'j ' + hours + 'h';
+    } else if (hours > 0) {
+      timerEl.textContent = hours + 'h ' + mins + 'min';
+    } else {
+      timerEl.textContent = mins + ' min';
+      timerEl.classList.add('text-danger');
+    }
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 60000);
+});
+
+// ─── QUANTITÉ +/- ───────────────────────────────────────────────────
+document.querySelectorAll('.qty-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var input = this.closest('.input-group').querySelector('.qty-input');
+    var val = parseInt(input.value) || 1;
+    var max = parseInt(input.max) || 999;
+    var min = parseInt(input.min) || 1;
+
+    if (this.dataset.action === 'plus' && val < max) {
+      input.value = val + 1;
+    } else if (this.dataset.action === 'minus' && val > min) {
+      input.value = val - 1;
+    }
+  });
+});
+
+// ─── SWITCH GRILLE / LISTE ───────────────────────────────────────────
+document.getElementById('viewGrid').addEventListener('click', function() {
+  var grid = document.getElementById('products-grid');
+  grid.querySelectorAll('.product-item').forEach(function(item) {
+    item.className = 'col-sm-6 col-xl-4 product-item';
+  });
+  document.getElementById('viewGrid').classList.add('active');
+  document.getElementById('viewList').classList.remove('active');
+});
+
+document.getElementById('viewList').addEventListener('click', function() {
+  var grid = document.getElementById('products-grid');
+  grid.querySelectorAll('.product-item').forEach(function(item) {
+    item.className = 'col-12 product-item';
+  });
+  document.getElementById('viewList').classList.add('active');
+  document.getElementById('viewGrid').classList.remove('active');
+});
+
+// ─── FILTRE GROUPÉ UNIQUEMENT ────────────────────────────────────────
+document.getElementById('toggleGroupeOnly').addEventListener('change', function() {
+  var items = document.querySelectorAll('.product-item');
+  items.forEach(function(item) {
+    if (this.checked) {
+      var hasGroupe = item.querySelector('.badge-groupe');
+      item.style.display = hasGroupe ? '' : 'none';
+    } else {
+      item.style.display = '';
+    }
+  }.bind(this));
+});
+
+// ─── WISHLIST TOGGLE ─────────────────────────────────────────────────
+document.querySelectorAll('.btn-wishlist').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var icon = this.querySelector('i');
+    var produitId = this.dataset.produitId;
+
+    icon.classList.toggle('bi-heart');
+    icon.classList.toggle('bi-heart-fill');
+    icon.classList.toggle('text-danger');
+
+    fetch('/api/wishlist/toggle/', {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]') ?
+                       document.querySelector('[name=csrfmiddlewaretoken]').value : '',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ produit_id: produitId })
+    });
+  });
+});
+
+// ─── PARTAGE ─────────────────────────────────────────────────────────
+document.querySelectorAll('.partager-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var nom = this.dataset.groupeNom;
+    var id = this.dataset.groupeId;
+    var url = window.location.origin + '/meebo/groupe/' + id + '/';
+
+    if (navigator.share) {
+      navigator.share({
+        title: 'Groupe PolyMeebo — ' + nom,
+        text: 'Rejoins ce groupe d\'achat groupé sur Polyraaga !',
+        url: url
+      });
+    } else {
+      navigator.clipboard.writeText(url).then(function() {
+        alert('Lien copié !');
+      });
+    }
+  });
+});
+</script>
+{% endblock %}

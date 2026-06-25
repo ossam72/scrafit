@@ -1,71 +1,72 @@
 {% extends 'base.html' %}
-{% load humanize %}
-{% block title %}Accueil{% endblock %}
-{% block main_class %}{% endblock %}
+{% load static %}
+
+{% block title %}Polyraaga — Le marché burkinabè dans votre poche{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
 
 {% block content %}
 
-<!-- TICKER PRIX MARCHÉS -->
-<div class="price-ticker">
-  <div class="container-fluid px-3">
-    <div class="price-ticker-wrap">
-      <div class="price-ticker-inner" id="ticker">
-        {% for r in ticker_prices %}
-        <div class="price-ticker-item">
-          <span class="ticker-label">{{ r.product.name }}</span>
-          <span class="ticker-price">{{ r.price|intcomma }} FCFA</span>
-          <span class="ticker-market">📍 {{ r.market.name }}</span>
-        </div>
-        {% empty %}
-        <div class="price-ticker-item"><span class="ticker-label">🌾 Riz 50kg</span><span class="ticker-price">22 000 FCFA</span><span class="ticker-market">📍 Gounghin</span></div>
-        <div class="price-ticker-item"><span class="ticker-label">🌽 Maïs 50kg</span><span class="ticker-price">15 000 FCFA</span><span class="ticker-market">📍 Rood Woko</span></div>
-        <div class="price-ticker-item"><span class="ticker-label">🌾 Mil 25kg</span><span class="ticker-price">9 500 FCFA</span><span class="ticker-market">📍 Score</span></div>
-        {% endfor %}
-        {% for r in ticker_prices %}
-        <div class="price-ticker-item">
-          <span class="ticker-label">{{ r.product.name }}</span>
-          <span class="ticker-price">{{ r.price|intcomma }} FCFA</span>
-          <span class="ticker-market">📍 {{ r.market.name }}</span>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- HERO BANNER -->
-<section class="scrafit-hero">
+<!-- ═══════════════════════════════════════
+     HERO PRINCIPAL
+═══════════════════════════════════════ -->
+<section class="home-hero" id="homeHero">
   <div class="container">
-    <div class="row align-items-center">
-      <div class="col-lg-8">
-        <div class="hero-eyebrow">🌍 Plateforme e-commerce africaine #1</div>
-        <h1>Le marché africain<br>dans votre poche</h1>
-        <p>Achetez et vendez en ligne. Suivez les prix des marchés en temps réel.<br>
-        Paiement Orange Money, Moov, Wave. Livraison partout au Burkina.</p>
-        <div class="hero-cta-group">
-          <a href="{% url 'catalogue:product_list' %}" class="btn-hero-primary">
-            <i class="fas fa-shopping-bag me-2"></i>Acheter maintenant
+    <div class="row align-items-center min-vh-50">
+      <div class="col-lg-7" data-aos="fade-right" data-aos-duration="700">
+        <span class="home-hero__eyebrow">
+          <i class="ti ti-map-pin me-1"></i>Burkina Faso · Afrique de l'Ouest
+        </span>
+        <h1 class="home-hero__title">
+          Tout ce dont vous avez besoin,<br>
+          <span class="home-hero__accent">livré près de chez vous</span>
+        </h1>
+        <p class="home-hero__sub">
+          Matériaux de construction, médicaments, services et bien plus —
+          payez en FCFA via Orange Money, Wave ou Moov.
+        </p>
+        <div class="d-flex gap-3 mt-4 flex-wrap">
+          <a href="{% url 'catalogue:product_list' %}?pilier=global"
+             class="btn btn-home-primary btn-lg">
+            <i class="ti ti-shopping-bag me-2"></i>Commencer les achats
           </a>
-          <a href="{% url 'prices:dashboard' %}" class="btn-hero-secondary">
-            <i class="fas fa-chart-line me-2"></i>Prix du marché
+          <a href="{% url 'catalogue:product_list' %}?pilier=meebo"
+             class="btn btn-home-outline btn-lg">
+            <i class="ti ti-people me-2"></i>Achat groupé
           </a>
         </div>
-        <div class="hero-stats">
-          <div class="stat-item">
-            <div class="stat-num">{{ products_count }}+</div>
-            <div class="stat-lbl">Produits</div>
+        <!-- Indicateurs confiance -->
+        <div class="trust-row mt-5">
+          <div class="trust-item">
+            <i class="ti ti-shield-check"></i>
+            <span>Paiement sécurisé</span>
           </div>
-          <div class="stat-item">
-            <div class="stat-num">{{ markets_count }}</div>
-            <div class="stat-lbl">Marchés</div>
+          <div class="trust-item">
+            <i class="ti ti-truck-delivery"></i>
+            <span>Livraison sur chantier</span>
           </div>
-          <div class="stat-item">
-            <div class="stat-num">{{ price_records_count }}+</div>
-            <div class="stat-lbl">Relevés prix</div>
+          <div class="trust-item">
+            <i class="ti ti-users"></i>
+            <span>+12 000 acheteurs</span>
           </div>
-          <div class="stat-item">
-            <div class="stat-num">4</div>
-            <div class="stat-lbl">Villes</div>
+          <div class="trust-item">
+            <i class="ti ti-currency-franc"></i>
+            <span>Prix en FCFA</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-flex justify-content-center" data-aos="fade-left" data-aos-duration="700">
+        <div class="home-hero__visual">
+          <div class="pillar-orbit">
+            <div class="orbit-center">
+              <span class="orbit-logo">P</span>
+            </div>
+            <div class="orbit-item orbit-item--1">🌍<span>Global</span></div>
+            <div class="orbit-item orbit-item--2">🏗️<span>Meebo</span></div>
+            <div class="orbit-item orbit-item--3">💊<span>Laafi</span></div>
+            <div class="orbit-item orbit-item--4">🛠️<span>Service</span></div>
           </div>
         </div>
       </div>
@@ -73,137 +74,323 @@
   </div>
 </section>
 
-<div class="container">
+<!-- ═══════════════════════════════════════
+     4 PILIERS — style Airbnb nav
+═══════════════════════════════════════ -->
+<section class="section-piliers py-5 bg-white">
+  <div class="container">
+    <div class="text-center mb-5" data-aos="fade-up">
+      <h2 class="section-heading">Un marché, quatre univers</h2>
+      <p class="section-sub">Choisissez votre espace selon vos besoins</p>
+    </div>
+    <div class="row g-4">
 
-  <!-- STRIPS PROMO -->
-  <div class="row g-2 my-3">
-    <div class="col-6 col-md-3">
-      <a href="{% url 'prices:dashboard' %}" class="promo-strip">
-        <div class="icon">📊</div>
-        <div><div class="title">Prix en temps réel</div><div class="sub">4 marchés couverts</div></div>
-      </a>
-    </div>
-    <div class="col-6 col-md-3">
-      <a href="#" class="promo-strip">
-        <div class="icon">🛵</div>
-        <div><div class="title">Livraison rapide</div><div class="sub">24-48h à Ouagadougou</div></div>
-      </a>
-    </div>
-    <div class="col-6 col-md-3">
-      <a href="#" class="promo-strip">
-        <div class="icon">💳</div>
-        <div><div class="title">Mobile Money</div><div class="sub">Orange · Moov · Wave</div></div>
-      </a>
-    </div>
-    <div class="col-6 col-md-3">
-      <a href="{% url 'users:register' %}" class="promo-strip">
-        <div class="icon">🏪</div>
-        <div><div class="title">Vendez sur Scrafit</div><div class="sub">Inscription gratuite</div></div>
-      </a>
-    </div>
-  </div>
-
-  <!-- CATÉGORIES -->
-  <div class="section-hd">
-    <h2>🏷️ Toutes les catégories</h2>
-    <a href="{% url 'catalogue:product_list' %}">Voir tout →</a>
-  </div>
-  <div class="row g-2 mb-4">
-    {% for cat in categories %}
-    <div class="col-4 col-md-2">
-      <a href="{% url 'catalogue:product_list' %}?categorie={{ cat.slug }}" class="cat-pill">
-        <span class="icon">{% if cat.slug == 'cereales' %}🌾{% elif cat.slug == 'legumes' %}🥦{% elif cat.slug == 'electronique' %}📱{% elif cat.slug == 'artisanat' %}🎨{% elif cat.slug == 'vetements' %}👗{% else %}🏷️{% endif %}</span>
-        <span class="name">{{ cat.name }}</span>
-      </a>
-    </div>
-    {% endfor %}
-  </div>
-
-  <!-- PRODUITS VEDETTES -->
-  <div class="section-hd">
-    <h2>⭐ Produits vedettes</h2>
-    <a href="{% url 'catalogue:product_list' %}">Voir tout →</a>
-  </div>
-  <div class="row g-3 mb-4">
-    {% for p in featured_products %}
-    <div class="col-6 col-md-4 col-lg-3">
-      <div class="prod-card" onclick="window.location='{{ p.get_absolute_url }}'">
-        <div class="img-box">
-          {% if p.main_image %}<img src="{{ p.main_image.image.url }}" alt="{{ p.name }}">
-          {% else %}<div class="img-placeholder">🛒</div>{% endif %}
-          {% if p.is_on_sale %}<span class="badge-pct">-{{ p.discount_percent }}%</span>{% endif %}
-        </div>
-        <div class="prod-body">
-          <div class="prod-name">{{ p.name }}</div>
-          <div class="prod-stars">★★★★★ <span style="color:#999;font-size:11px">({{ p.views_count }})</span></div>
-          <div class="prod-price-row">
-            <span class="prod-currency">FCFA</span>
-            <span class="prod-price">{{ p.price|intcomma }}</span>
-            {% if p.is_on_sale %}<span class="prod-old">{{ p.compare_price|intcomma }}</span>{% endif %}
+      <!-- POLYGLOBAL -->
+      <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="0">
+        <a href="{% url 'catalogue:product_list' %}?pilier=global" class="pilier-card pilier-card--global">
+          <div class="pilier-card__icon">🌍</div>
+          <h4 class="pilier-card__name">Polyglobal</h4>
+          <p class="pilier-card__desc">
+            Marketplace généraliste — import/export, électronique, mode, alimentation.
+          </p>
+          <div class="pilier-card__cta">
+            Explorer <i class="ti ti-arrow-right ms-1"></i>
           </div>
-          <a href="{% url 'prices:product_prices' p.slug %}" onclick="event.stopPropagation()" class="prod-market-link">
-            <i class="fas fa-chart-line me-1"></i>Prix sur les marchés
-          </a>
-          <form action="{% url 'catalogue:cart_add' p.id %}" method="post" class="mt-2" onclick="event.stopPropagation()">
-            {% csrf_token %}<input type="hidden" name="quantity" value="1">
-            <button class="btn-add-cart"><i class="fas fa-cart-plus me-1"></i>Ajouter au panier</button>
-          </form>
-        </div>
-      </div>
-    </div>
-    {% endfor %}
-  </div>
-
-  <!-- PRIX DU JOUR -->
-  <div class="section-hd">
-    <h2>📊 Prix du jour sur les marchés</h2>
-    <a href="{% url 'prices:dashboard' %}">Tableau complet →</a>
-  </div>
-  <div class="row g-3 mb-4">
-    {% for r in latest_prices %}
-    <div class="col-6 col-md-3">
-      <div class="prix-card">
-        <div class="prod-nm">{{ r.product.name }}</div>
-        <div class="marche-nm">📍 {{ r.market.name }}</div>
-        <div class="prix-val">{{ r.price|intcomma }} FCFA</div>
-        <div class="prix-unit">/ {{ r.unit }}</div>
-        <a href="{% url 'prices:product_prices' r.product.slug %}" class="btn-historique">
-          <i class="fas fa-chart-line me-1"></i>Voir l'historique
         </a>
       </div>
-    </div>
-    {% endfor %}
-  </div>
 
-  <!-- NOUVEAUX PRODUITS -->
-  <div class="section-hd">
-    <h2>🆕 Nouveautés</h2>
-    <a href="{% url 'catalogue:product_list' %}">Voir tout →</a>
-  </div>
-  <div class="row g-3 mb-4">
-    {% for p in recent_products %}
-    <div class="col-6 col-md-4 col-lg-3">
-      <div class="prod-card" onclick="window.location='{{ p.get_absolute_url }}'">
-        <div class="img-box">
-          {% if p.main_image %}<img src="{{ p.main_image.image.url }}" alt="{{ p.name }}">
-          {% else %}<div class="img-placeholder">🛒</div>{% endif %}
-          <span class="badge-new-tag">Nouveau</span>
-        </div>
-        <div class="prod-body">
-          <div class="prod-name">{{ p.name }}</div>
-          <div class="prod-price-row">
-            <span class="prod-currency">FCFA</span>
-            <span class="prod-price">{{ p.price|intcomma }}</span>
+      <!-- POLYMEEBO -->
+      <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="80">
+        <a href="{% url 'catalogue:product_list' %}?pilier=meebo" class="pilier-card pilier-card--meebo">
+          <div class="pilier-card__badge">Groupé</div>
+          <div class="pilier-card__icon">🏗️</div>
+          <h4 class="pilier-card__name">PolyMeebo</h4>
+          <p class="pilier-card__desc">
+            Construction & décoration. Ciment usine, fer, carrelage — achat groupé jusqu'à −40 %.
+          </p>
+          <div class="pilier-card__cta">
+            Voir les groupes <i class="ti ti-arrow-right ms-1"></i>
           </div>
-          <form action="{% url 'catalogue:cart_add' p.id %}" method="post" class="mt-2" onclick="event.stopPropagation()">
-            {% csrf_token %}<input type="hidden" name="quantity" value="1">
-            <button class="btn-add-cart">Ajouter au panier</button>
-          </form>
+        </a>
+      </div>
+
+      <!-- POLYLAAFI -->
+      <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="160">
+        <a href="{% url 'catalogue:product_list' %}?pilier=laafi" class="pilier-card pilier-card--laafi">
+          <div class="pilier-card__icon">💊</div>
+          <h4 class="pilier-card__name">PolyLaafi</h4>
+          <p class="pilier-card__desc">
+            Santé & bien-être. Médicaments, compléments, matériel médical livrés rapidement.
+          </p>
+          <div class="pilier-card__cta">
+            Commander <i class="ti ti-arrow-right ms-1"></i>
+          </div>
+        </a>
+      </div>
+
+      <!-- POLYSERVICE -->
+      <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="240">
+        <a href="{% url 'catalogue:product_list' %}?pilier=service" class="pilier-card pilier-card--service">
+          <div class="pilier-card__icon">🛠️</div>
+          <h4 class="pilier-card__name">Polyservice</h4>
+          <p class="pilier-card__desc">
+            Tous les services : coiffure, cours, comptabilité, transport, informatique…
+          </p>
+          <div class="pilier-card__cta">
+            Trouver un pro <i class="ti ti-arrow-right ms-1"></i>
+          </div>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     VENTES FLASH
+═══════════════════════════════════════ -->
+{% if ventes_flash %}
+<section class="section-flash py-5" id="ventesFlash">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="section-heading mb-1">
+          <i class="ti ti-bolt text-warning me-2"></i>Ventes flash
+        </h2>
+        <p class="text-muted mb-0">Offres limitées — se terminent dans
+          <strong class="text-danger flash-countdown" data-end="{{ flash_end_time|date:'c' }}">...</strong>
+        </p>
+      </div>
+      <a href="{% url 'catalogue:ventes_flash' %}" class="btn btn-sm btn-outline-warning">
+        Tout voir <i class="ti ti-arrow-right ms-1"></i>
+      </a>
+    </div>
+    <div class="swiper flashSwiper">
+      <div class="swiper-wrapper">
+        {% for produit in ventes_flash %}
+        <div class="swiper-slide">
+          <div class="flash-card">
+            <div class="flash-card__remise">-{{ produit.remise_pct }}%</div>
+            <div class="flash-card__img-wrap">
+              {% if produit.image %}
+                <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" loading="lazy">
+              {% else %}
+                <div class="flash-card__placeholder"><i class="ti ti-photo"></i></div>
+              {% endif %}
+            </div>
+            <div class="flash-card__body">
+              <p class="flash-card__name">{{ produit.nom }}</p>
+              <div class="flash-card__prix">
+                <span class="flash-card__prix-actuel">{{ produit.prix|floatformat:0 }} FCFA</span>
+                <span class="flash-card__prix-barre">{{ produit.prix_barre|floatformat:0 }}</span>
+              </div>
+              <div class="flash-card__progress">
+                <div class="flash-card__progress-bar" style="width:{{ produit.stock_pct }}%"></div>
+              </div>
+              <small class="text-muted">{{ produit.stock_restant }} restants</small>
+              <form action="{% url 'orders:add_to_cart' %}" method="POST" class="mt-2">
+                {% csrf_token %}
+                <input type="hidden" name="produit_id" value="{{ produit.pk }}">
+                <input type="hidden" name="quantite" value="1">
+                <button type="submit" class="btn btn-home-primary btn-sm w-100">
+                  <i class="ti ti-shopping-cart-plus me-1"></i>Ajouter
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="swiper-button-next"></div>
+      <div class="swiper-button-prev"></div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ═══════════════════════════════════════
+     PRODUITS RÉCENTS — Polyglobal
+═══════════════════════════════════════ -->
+<section class="section-produits py-5 bg-white">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="section-heading mb-0">Nouveaux produits</h2>
+      <a href="{% url 'catalogue:product_list' %}" class="btn btn-sm btn-outline-secondary">
+        Voir tout <i class="ti ti-arrow-right ms-1"></i>
+      </a>
+    </div>
+    <div class="row g-3">
+      {% for produit in produits_recents %}
+      <div class="col-6 col-md-4 col-lg-3 col-xl-2" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:0 }}0">
+        <div class="prod-card">
+          {% if produit.remise_pct %}
+            <span class="prod-card__remise">-{{ produit.remise_pct }}%</span>
+          {% endif %}
+          <a href="{% url 'catalogue:detail_produit' produit.pk %}" class="prod-card__img-link">
+            {% if produit.image %}
+              <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" loading="lazy">
+            {% else %}
+              <div class="prod-card__no-img"><i class="ti ti-photo"></i></div>
+            {% endif %}
+          </a>
+          <div class="prod-card__body">
+            <p class="prod-card__pilier prod-card__pilier--{{ produit.pilier }}">{{ produit.get_pilier_display }}</p>
+            <a href="{% url 'catalogue:detail_produit' produit.pk %}" class="prod-card__name">
+              {{ produit.nom|truncatechars:45 }}
+            </a>
+            <div class="prod-card__stars">
+              {% for i in "12345" %}
+                <i class="ti ti-star{% if forloop.counter <= produit.note|floatformat:0|add:0 %}-filled text-warning{% endif %}" style="font-size:11px;"></i>
+              {% endfor %}
+              <small class="text-muted ms-1">({{ produit.nb_avis }})</small>
+            </div>
+            <div class="prod-card__prix">
+              {{ produit.prix|floatformat:0 }} <span class="fcfa">FCFA</span>
+            </div>
+            <form action="{% url 'orders:add_to_cart' %}" method="POST">
+              {% csrf_token %}
+              <input type="hidden" name="produit_id" value="{{ produit.pk }}">
+              <input type="hidden" name="quantite" value="1">
+              <button type="submit" class="prod-card__add-btn">
+                <i class="ti ti-shopping-cart-plus me-1"></i>Ajouter
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center py-5 text-muted">
+        <i class="ti ti-package-off" style="font-size:3rem;opacity:.3;"></i>
+        <p class="mt-2">Aucun produit pour le moment</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     GROUPES D'ACHAT ACTIFS (aperçu)
+═══════════════════════════════════════ -->
+{% if groupes_actifs %}
+<section class="section-groupes py-5" style="background:#f0f7f2;">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="section-heading mb-1">
+          <i class="ti ti-users me-2 text-success"></i>Groupes d'achat ouverts
+        </h2>
+        <p class="text-muted mb-0">Rejoignez avant la clôture — prix usine garanti</p>
+      </div>
+      <a href="{% url 'catalogue:groupes_liste' %}" class="btn btn-sm btn-outline-success">
+        Tous les groupes <i class="ti ti-arrow-right ms-1"></i>
+      </a>
+    </div>
+    <div class="row g-4">
+      {% for g in groupes_actifs %}
+      <div class="col-md-6 col-lg-4">
+        <div class="groupe-mini-card">
+          <div class="groupe-mini-card__header">
+            <span class="groupe-mini-card__cat">{{ g.categorie }}</span>
+            <span class="groupe-mini-card__remise">-{{ g.remise_pct }}%</span>
+          </div>
+          <h6 class="groupe-mini-card__nom">{{ g.nom }}</h6>
+          <div class="d-flex justify-content-between mb-1">
+            <small>{{ g.participants }}/{{ g.objectif }} participants</small>
+            <small class="text-success fw-bold">{{ g.progression_pct }}%</small>
+          </div>
+          <div class="progress mb-2" style="height:6px;border-radius:99px;">
+            <div class="progress-bar bg-success" style="width:{{ g.progression_pct }}%;"></div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="groupe-mini-card__prix">{{ g.prix_unitaire|floatformat:0 }} FCFA</span>
+            <a href="{% url 'catalogue:rejoindre_groupe' g.pk %}" class="btn btn-sm btn-success">
+              <i class="ti ti-users me-1"></i>Rejoindre
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ═══════════════════════════════════════
+     PAIEMENTS MOBILE MONEY
+═══════════════════════════════════════ -->
+<section class="section-payment py-5 bg-white">
+  <div class="container text-center">
+    <h2 class="section-heading mb-2">Payez comme vous voulez</h2>
+    <p class="text-muted mb-5">Tous les moyens de paiement locaux acceptés</p>
+    <div class="row justify-content-center g-4">
+      <div class="col-6 col-md-3">
+        <div class="pay-card pay-card--orange">
+          <i class="ti ti-device-mobile"></i>
+          <span>Orange Money</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="pay-card pay-card--moov">
+          <i class="ti ti-device-mobile"></i>
+          <span>Moov Money</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="pay-card pay-card--wave">
+          <i class="ti ti-device-mobile"></i>
+          <span>Wave</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="pay-card pay-card--cash">
+          <i class="ti ti-cash"></i>
+          <span>Cash agent</span>
         </div>
       </div>
     </div>
-    {% endfor %}
+    <p class="mt-4 text-muted small">
+      <i class="ti ti-lock me-1"></i>
+      Transactions sécurisées par <strong>ScrafitPay</strong> — paiement par séquestre
+    </p>
   </div>
+</section>
 
-</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+<script>
+AOS.init({ once: true, offset: 60 });
+
+// Flash Swiper
+{% if ventes_flash %}
+new Swiper('.flashSwiper', {
+  slidesPerView: 2,
+  spaceBetween: 16,
+  navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+  breakpoints: {
+    576:  { slidesPerView: 2 },
+    768:  { slidesPerView: 3 },
+    992:  { slidesPerView: 4 },
+    1200: { slidesPerView: 5 },
+  }
+});
+{% endif %}
+
+// Countdown ventes flash
+document.querySelectorAll('.flash-countdown').forEach(function(el) {
+  var end = new Date(el.dataset.end);
+  function update() {
+    var diff = end - new Date();
+    if (diff <= 0) { el.textContent = 'Terminé'; return; }
+    var h = Math.floor(diff / 3600000);
+    var m = Math.floor((diff % 3600000) / 60000);
+    var s = Math.floor((diff % 60000) / 1000);
+    el.textContent = h + 'h ' + String(m).padStart(2,'0') + 'min ' + String(s).padStart(2,'0') + 's';
+  }
+  update();
+  setInterval(update, 1000);
+});
+</script>
 {% endblock %}

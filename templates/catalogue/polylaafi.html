@@ -1,0 +1,396 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}PolyLaafi — Santé & Bien-être | Polyraaga{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/polylaafi.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══ HERO LAAFI ═══ -->
+<section class="laafi-hero">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <span class="laafi-eyebrow">
+          <i class="ti ti-heart-rate-monitor me-2"></i>Santé & Bien-être
+        </span>
+        <h1 class="laafi-title">
+          Vos médicaments et soins,<br>
+          <span class="laafi-accent">livrés rapidement</span>
+        </h1>
+        <p class="laafi-sub">
+          Commandez vos produits pharmaceutiques, compléments alimentaires
+          et matériel médical. Partenariats avec pharmacies et cliniques locales.
+        </p>
+        <div class="d-flex gap-3 mt-4 flex-wrap">
+          <a href="#produits-laafi" class="btn btn-laafi-primary btn-lg">
+            <i class="ti ti-pill me-2"></i>Voir les produits
+          </a>
+          <a href="#pharmacies" class="btn btn-laafi-outline btn-lg">
+            <i class="ti ti-building-hospital me-2"></i>Nos pharmacies
+          </a>
+        </div>
+        <div class="laafi-trust mt-4 d-flex gap-3 flex-wrap">
+          <span class="laafi-trust-item">
+            <i class="ti ti-certificate me-1"></i>Produits certifiés
+          </span>
+          <span class="laafi-trust-item">
+            <i class="ti ti-clock me-1"></i>Livraison &lt; 2h
+          </span>
+          <span class="laafi-trust-item">
+            <i class="ti ti-prescription me-1"></i>Ordonnance numérique
+          </span>
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-flex justify-content-center">
+        <div class="laafi-hero-icon">
+          <i class="ti ti-heart-rate-monitor"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CATÉGORIES RAPIDES ═══ -->
+<section class="laafi-cats py-4 bg-white border-bottom">
+  <div class="container">
+    <div class="d-flex gap-3 overflow-auto pb-1" style="scrollbar-width:none;">
+      <a href="?categorie=" class="laafi-cat-pill {% if not request.GET.categorie %}active{% endif %}">
+        <i class="ti ti-apps me-1"></i>Tous
+      </a>
+      <a href="?categorie=medicaments" class="laafi-cat-pill {% if request.GET.categorie == 'medicaments' %}active{% endif %}">
+        <i class="ti ti-pill me-1"></i>Médicaments
+      </a>
+      <a href="?categorie=complements" class="laafi-cat-pill {% if request.GET.categorie == 'complements' %}active{% endif %}">
+        <i class="ti ti-leaf me-1"></i>Compléments
+      </a>
+      <a href="?categorie=materiel" class="laafi-cat-pill {% if request.GET.categorie == 'materiel' %}active{% endif %}">
+        <i class="ti ti-stethoscope me-1"></i>Matériel médical
+      </a>
+      <a href="?categorie=hygiene" class="laafi-cat-pill {% if request.GET.categorie == 'hygiene' %}active{% endif %}">
+        <i class="ti ti-droplet me-1"></i>Hygiène & Soins
+      </a>
+      <a href="?categorie=bebe" class="laafi-cat-pill {% if request.GET.categorie == 'bebe' %}active{% endif %}">
+        <i class="ti ti-baby-carriage me-1"></i>Bébé & Maman
+      </a>
+      <a href="?categorie=parapharmacie" class="laafi-cat-pill {% if request.GET.categorie == 'parapharmacie' %}active{% endif %}">
+        <i class="ti ti-sparkles me-1"></i>Parapharmacie
+      </a>
+      <a href="?categorie=naturel" class="laafi-cat-pill {% if request.GET.categorie == 'naturel' %}active{% endif %}">
+        <i class="ti ti-plant me-1"></i>Remèdes naturels
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ALERTE ORDONNANCE ═══ -->
+<section class="py-3 bg-white">
+  <div class="container">
+    <div class="laafi-ordonnance-banner d-flex align-items-center gap-3 p-3 rounded-3">
+      <div class="laafi-ordo-icon">
+        <i class="ti ti-file-certificate"></i>
+      </div>
+      <div class="flex-grow-1">
+        <h6 class="mb-1 fw-bold">Vous avez une ordonnance ?</h6>
+        <p class="mb-0 small text-muted">
+          Téléchargez-la et notre pharmacien partenaire la valide sous 30 minutes.
+        </p>
+      </div>
+      <a href="{% url 'catalogue:upload_ordonnance' %}" class="btn btn-laafi-primary btn-sm flex-shrink-0">
+        <i class="ti ti-upload me-1"></i>Envoyer
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PRODUITS LAAFI ═══ -->
+<section class="py-5" id="produits-laafi">
+  <div class="container">
+    <div class="row">
+
+      <!-- SIDEBAR -->
+      <div class="col-lg-3 d-none d-lg-block">
+        <div class="laafi-sidebar">
+
+          <div class="laafi-filter-block">
+            <h6 class="laafi-filter-title">
+              <i class="ti ti-tag me-2"></i>Catégories
+            </h6>
+            <div class="list-group list-group-flush">
+              <a href="?categorie=" class="list-group-item list-group-item-action {% if not request.GET.categorie %}active-laafi{% endif %}">
+                Tout voir
+              </a>
+              <a href="?categorie=medicaments" class="list-group-item list-group-item-action {% if request.GET.categorie == 'medicaments' %}active-laafi{% endif %}">
+                <i class="ti ti-pill me-2"></i>Médicaments
+              </a>
+              <a href="?categorie=complements" class="list-group-item list-group-item-action {% if request.GET.categorie == 'complements' %}active-laafi{% endif %}">
+                <i class="ti ti-leaf me-2"></i>Compléments alimentaires
+              </a>
+              <a href="?categorie=materiel" class="list-group-item list-group-item-action {% if request.GET.categorie == 'materiel' %}active-laafi{% endif %}">
+                <i class="ti ti-stethoscope me-2"></i>Matériel médical
+              </a>
+              <a href="?categorie=hygiene" class="list-group-item list-group-item-action {% if request.GET.categorie == 'hygiene' %}active-laafi{% endif %}">
+                <i class="ti ti-droplet me-2"></i>Hygiène & Soins
+              </a>
+              <a href="?categorie=bebe" class="list-group-item list-group-item-action {% if request.GET.categorie == 'bebe' %}active-laafi{% endif %}">
+                <i class="ti ti-baby-carriage me-2"></i>Bébé & Maman
+              </a>
+              <a href="?categorie=parapharmacie" class="list-group-item list-group-item-action {% if request.GET.categorie == 'parapharmacie' %}active-laafi{% endif %}">
+                <i class="ti ti-sparkles me-2"></i>Parapharmacie
+              </a>
+            </div>
+          </div>
+
+          <div class="laafi-filter-block mt-4">
+            <h6 class="laafi-filter-title">
+              <i class="ti ti-cash me-2"></i>Prix (FCFA)
+            </h6>
+            <div class="d-flex gap-2 align-items-center">
+              <input type="number" class="form-control form-control-sm" placeholder="Min" id="laafiPrixMin">
+              <span>—</span>
+              <input type="number" class="form-control form-control-sm" placeholder="Max" id="laafiPrixMax">
+            </div>
+            <button class="btn btn-laafi-outline btn-sm w-100 mt-2" id="laafiFilterBtn">
+              Appliquer
+            </button>
+          </div>
+
+          <div class="laafi-filter-block mt-4">
+            <h6 class="laafi-filter-title">
+              <i class="ti ti-building-hospital me-2"></i>Source
+            </h6>
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" id="srcPharmacie">
+              <label class="form-check-label" for="srcPharmacie">
+                <i class="ti ti-building-cross me-1 text-laafi"></i>Pharmacie partenaire
+              </label>
+            </div>
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" id="srcClinique">
+              <label class="form-check-label" for="srcClinique">
+                <i class="ti ti-stethoscope me-1 text-laafi"></i>Clinique locale
+              </label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="srcNaturel">
+              <label class="form-check-label" for="srcNaturel">
+                <i class="ti ti-plant me-1 text-laafi"></i>Remèdes naturels
+              </label>
+            </div>
+          </div>
+
+          <div class="laafi-filter-block mt-4">
+            <h6 class="laafi-filter-title">
+              <i class="ti ti-truck me-2"></i>Livraison
+            </h6>
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" id="livExpress">
+              <label class="form-check-label" for="livExpress">
+                <i class="ti ti-bolt me-1 text-warning"></i>Express &lt; 2h
+              </label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="livGratuit">
+              <label class="form-check-label" for="livGratuit">
+                <i class="ti ti-gift me-1 text-success"></i>Livraison gratuite
+              </label>
+            </div>
+          </div>
+
+          <!-- Besoin conseil -->
+          <div class="laafi-conseil-box mt-4 p-3 rounded-3 text-center">
+            <i class="ti ti-user-heart" style="font-size:2rem; color:var(--laafi-teal);"></i>
+            <h6 class="mt-2 mb-1 fw-bold">Besoin d'un conseil ?</h6>
+            <p class="small text-muted mb-3">Notre pharmacien répond en ligne</p>
+            <a href="{% url 'catalogue:conseil_pharmacien' %}" class="btn btn-laafi-primary btn-sm w-100">
+              <i class="ti ti-message-circle me-1"></i>Demander conseil
+            </a>
+          </div>
+
+        </div>
+      </div><!-- /sidebar -->
+
+      <!-- GRILLE PRODUITS -->
+      <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <p class="mb-0 text-muted">
+            <strong class="text-dark">{{ produits.count }}</strong> produits
+          </p>
+          <select class="form-select form-select-sm" style="max-width:160px;">
+            <option>Plus récents</option>
+            <option>Prix croissant</option>
+            <option>Prix décroissant</option>
+            <option>Mieux notés</option>
+          </select>
+        </div>
+
+        <div class="row g-3" id="laafi-grid">
+          {% for produit in produits %}
+          <div class="col-sm-6 col-xl-4">
+            <div class="laafi-prod-card">
+
+              {% if produit.remise_pct %}
+                <span class="laafi-prod-card__remise">-{{ produit.remise_pct }}%</span>
+              {% endif %}
+
+              {% if produit.necessite_ordonnance %}
+                <span class="laafi-prod-card__ordo" title="Ordonnance requise">
+                  <i class="ti ti-prescription"></i>
+                </span>
+              {% endif %}
+
+              <div class="laafi-prod-card__img">
+                <a href="{% url 'catalogue:detail_produit' produit.pk %}">
+                  {% if produit.image %}
+                    <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" loading="lazy">
+                  {% else %}
+                    <div class="laafi-prod-card__no-img">
+                      <i class="ti ti-pill" style="font-size:2.5rem; color:#ccc;"></i>
+                    </div>
+                  {% endif %}
+                </a>
+              </div>
+
+              <div class="laafi-prod-card__body">
+                <small class="laafi-prod-card__source">{{ produit.vendeur.nom }}</small>
+                <a href="{% url 'catalogue:detail_produit' produit.pk %}" class="laafi-prod-card__name">
+                  {{ produit.nom|truncatechars:50 }}
+                </a>
+
+                {% if produit.dosage %}
+                  <small class="text-muted d-block mb-1">{{ produit.dosage }}</small>
+                {% endif %}
+
+                <div class="laafi-prod-card__stars mb-2">
+                  {% for i in "12345" %}
+                    <i class="ti ti-star{% if forloop.counter <= produit.note|floatformat:0|add:0 %}-filled text-warning{% endif %}" style="font-size:11px;"></i>
+                  {% endfor %}
+                  <small class="text-muted ms-1">({{ produit.nb_avis }})</small>
+                </div>
+
+                <div class="laafi-prod-card__prix mb-2">
+                  <span class="laafi-prod-card__prix-actuel">{{ produit.prix|floatformat:0 }} FCFA</span>
+                  {% if produit.prix_barre %}
+                    <span class="laafi-prod-card__prix-barre">{{ produit.prix_barre|floatformat:0 }}</span>
+                  {% endif %}
+                </div>
+
+                {% if produit.livraison_express %}
+                  <p class="text-success small mb-2">
+                    <i class="ti ti-bolt me-1"></i>Express &lt; 2h
+                  </p>
+                {% endif %}
+
+                {% if produit.necessite_ordonnance %}
+                  <a href="{% url 'catalogue:upload_ordonnance' %}?produit={{ produit.pk }}"
+                     class="btn btn-laafi-outline btn-sm w-100">
+                    <i class="ti ti-prescription me-1"></i>Commander avec ordonnance
+                  </a>
+                {% else %}
+                  <div class="d-flex gap-2">
+                    <form action="{% url 'orders:add_to_cart' %}" method="POST" class="flex-fill">
+                      {% csrf_token %}
+                      <input type="hidden" name="produit_id" value="{{ produit.pk }}">
+                      <input type="hidden" name="quantite" value="1">
+                      <button type="submit" class="btn btn-laafi-outline btn-sm w-100">
+                        <i class="ti ti-shopping-cart-plus me-1"></i>Panier
+                      </button>
+                    </form>
+                    <a href="{% url 'orders:acheter_maintenant' produit.pk %}"
+                       class="btn btn-laafi-primary btn-sm flex-fill">
+                      Acheter
+                    </a>
+                  </div>
+                {% endif %}
+
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="col-12 text-center py-5">
+            <i class="ti ti-mood-empty" style="font-size:3rem;opacity:.3;"></i>
+            <p class="mt-2 text-muted">Aucun produit trouvé</p>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if produits.has_other_pages %}
+        <nav class="mt-5">
+          <ul class="pagination justify-content-center">
+            {% if produits.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ produits.previous_page_number }}">
+                  <i class="ti ti-chevron-left"></i>
+                </a>
+              </li>
+            {% endif %}
+            {% for num in produits.paginator.page_range %}
+              {% if produits.number == num %}
+                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+              {% elif num > produits.number|add:'-3' and num < produits.number|add:'3' %}
+                <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+              {% endif %}
+            {% endfor %}
+            {% if produits.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ produits.next_page_number }}">
+                  <i class="ti ti-chevron-right"></i>
+                </a>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
+        {% endif %}
+
+      </div><!-- /col produits -->
+    </div><!-- /row -->
+  </div>
+</section>
+
+<!-- ═══ PHARMACIES PARTENAIRES ═══ -->
+<section class="py-5 bg-white" id="pharmacies">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="section-heading">Pharmacies & cliniques partenaires</h2>
+      <p class="text-muted">Toutes vérifiées et agréées par le ministère de la santé du Burkina Faso</p>
+    </div>
+    <div class="row g-4">
+      {% for pharmacie in pharmacies %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="pharmacie-card text-center p-4">
+          {% if pharmacie.logo %}
+            <img src="{{ pharmacie.logo.url }}" alt="{{ pharmacie.nom }}" class="mb-3 rounded-circle" width="64" height="64" style="object-fit:cover;">
+          {% else %}
+            <div class="pharmacie-card__icon mb-3">
+              <i class="ti ti-building-cross"></i>
+            </div>
+          {% endif %}
+          <h6 class="fw-bold mb-1">{{ pharmacie.nom }}</h6>
+          <p class="text-muted small mb-2">{{ pharmacie.quartier }}, {{ pharmacie.ville }}</p>
+          <span class="badge {% if pharmacie.ouverte %}bg-success{% else %}bg-secondary{% endif %} mb-3">
+            {% if pharmacie.ouverte %}Ouverte{% else %}Fermée{% endif %}
+          </span>
+          <div class="d-flex gap-2">
+            <a href="tel:{{ pharmacie.telephone }}" class="btn btn-sm btn-outline-secondary flex-fill">
+              <i class="ti ti-phone me-1"></i>Appeler
+            </a>
+            <a href="{% url 'catalogue:pharmacie_detail' pharmacie.pk %}" class="btn btn-sm btn-laafi-primary flex-fill">
+              Commander
+            </a>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center text-muted py-4">
+        Aucune pharmacie partenaire pour le moment
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

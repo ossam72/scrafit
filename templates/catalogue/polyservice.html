@@ -1,0 +1,435 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Polyservice — Tous les services | Polyraaga{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/polyservice.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══ HERO SERVICE ═══ -->
+<section class="service-hero">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-8 mx-auto text-center">
+        <span class="service-eyebrow">
+          <i class="ti ti-tool me-2"></i>Marketplace de services
+        </span>
+        <h1 class="service-title">
+          Trouvez le bon prestataire,<br>
+          <span class="service-accent">au bon moment</span>
+        </h1>
+        <p class="service-sub">
+          Coiffure, cours particuliers, comptabilité, gardiennage, transport, informatique —
+          n'importe quel service, n'importe quand.
+        </p>
+
+        <!-- Barre de recherche service -->
+        <div class="service-search-bar mt-4">
+          <div class="input-group input-group-lg">
+            <span class="input-group-text bg-white border-end-0">
+              <i class="ti ti-search text-muted"></i>
+            </span>
+            <input type="text"
+                   class="form-control border-start-0"
+                   id="serviceSearch"
+                   placeholder="Quel service cherchez-vous ? (ex: coiffure, plombier...)">
+            <select class="form-select border-start" style="max-width:160px;">
+              <option>Ouagadougou</option>
+              <option>Bobo-Dioulasso</option>
+              <option>Koudougou</option>
+              <option>Ouahigouya</option>
+              <option>Banfora</option>
+            </select>
+            <button class="btn btn-service-primary px-4">
+              Rechercher
+            </button>
+          </div>
+        </div>
+
+        <!-- Recherches populaires -->
+        <div class="service-popular-tags mt-3">
+          <span class="text-white-50 small me-2">Populaire :</span>
+          <a href="?categorie=coiffure" class="service-tag">Coiffure</a>
+          <a href="?categorie=plombier" class="service-tag">Plombier</a>
+          <a href="?categorie=cours" class="service-tag">Cours particuliers</a>
+          <a href="?categorie=informatique" class="service-tag">Informatique</a>
+          <a href="?categorie=transport" class="service-tag">Transport</a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CATÉGORIES SERVICES — style Airbnb ═══ -->
+<section class="service-cats py-4 bg-white border-bottom sticky-top" style="top:56px;z-index:99;">
+  <div class="container">
+    <div class="d-flex gap-3 overflow-auto pb-1" style="scrollbar-width:none;">
+      {% for cat in categories_service %}
+      <a href="?categorie={{ cat.slug }}"
+         class="service-cat-pill {% if request.GET.categorie == cat.slug %}active{% endif %}">
+        <span class="service-cat-pill__icon">{{ cat.icone }}</span>
+        <span>{{ cat.nom }}</span>
+      </a>
+      {% endfor %}
+      <!-- Fallback si pas de categories dynamiques -->
+      {% if not categories_service %}
+      <a href="?categorie=beaute" class="service-cat-pill {% if request.GET.categorie == 'beaute' %}active{% endif %}">
+        <span>💇</span><span>Beauté</span>
+      </a>
+      <a href="?categorie=education" class="service-cat-pill {% if request.GET.categorie == 'education' %}active{% endif %}">
+        <span>📚</span><span>Éducation</span>
+      </a>
+      <a href="?categorie=sante" class="service-cat-pill {% if request.GET.categorie == 'sante' %}active{% endif %}">
+        <span>🏥</span><span>Santé</span>
+      </a>
+      <a href="?categorie=transport" class="service-cat-pill {% if request.GET.categorie == 'transport' %}active{% endif %}">
+        <span>🚗</span><span>Transport</span>
+      </a>
+      <a href="?categorie=informatique" class="service-cat-pill {% if request.GET.categorie == 'informatique' %}active{% endif %}">
+        <span>💻</span><span>Informatique</span>
+      </a>
+      <a href="?categorie=menage" class="service-cat-pill {% if request.GET.categorie == 'menage' %}active{% endif %}">
+        <span>🧹</span><span>Ménage</span>
+      </a>
+      <a href="?categorie=cuisine" class="service-cat-pill {% if request.GET.categorie == 'cuisine' %}active{% endif %}">
+        <span>🍳</span><span>Cuisine</span>
+      </a>
+      <a href="?categorie=securite" class="service-cat-pill {% if request.GET.categorie == 'securite' %}active{% endif %}">
+        <span>🛡️</span><span>Sécurité</span>
+      </a>
+      <a href="?categorie=finance" class="service-cat-pill {% if request.GET.categorie == 'finance' %}active{% endif %}">
+        <span>💼</span><span>Finance</span>
+      </a>
+      <a href="?categorie=evenement" class="service-cat-pill {% if request.GET.categorie == 'evenement' %}active{% endif %}">
+        <span>🎉</span><span>Événements</span>
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SERVICES EN VEDETTE ═══ -->
+{% if services_vedette %}
+<section class="py-5 bg-light">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="section-heading mb-0">
+        <i class="ti ti-star-filled text-warning me-2"></i>Services en vedette
+      </h2>
+    </div>
+    <div class="row g-4">
+      {% for service in services_vedette %}
+      <div class="col-md-6 col-lg-4">
+        <div class="service-card service-card--vedette">
+          <div class="service-card__img-wrap">
+            {% if service.image %}
+              <img src="{{ service.image.url }}" alt="{{ service.titre }}" loading="lazy">
+            {% else %}
+              <div class="service-card__no-img">
+                <span style="font-size:3rem;">{{ service.categorie.icone }}</span>
+              </div>
+            {% endif %}
+            <div class="service-card__overlay">
+              <span class="service-card__cat">{{ service.categorie.nom }}</span>
+            </div>
+          </div>
+          <div class="service-card__body">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              {% if service.prestataire.photo %}
+                <img src="{{ service.prestataire.photo.url }}" class="service-avatar" alt="{{ service.prestataire.nom }}">
+              {% else %}
+                <div class="service-avatar service-avatar--initials">
+                  {{ service.prestataire.nom|first|upper }}
+                </div>
+              {% endif %}
+              <div>
+                <p class="mb-0 fw-semibold small">{{ service.prestataire.nom }}</p>
+                {% if service.prestataire.is_verified %}
+                  <small class="text-service"><i class="ti ti-rosette-discount-check me-1"></i>Vérifié</small>
+                {% endif %}
+              </div>
+            </div>
+            <h6 class="service-card__titre">{{ service.titre }}</h6>
+            <div class="service-card__stars mb-2">
+              {% for i in "12345" %}
+                <i class="ti ti-star{% if forloop.counter <= service.note|floatformat:0|add:0 %}-filled text-warning{% endif %}" style="font-size:11px;"></i>
+              {% endfor %}
+              <small class="text-muted ms-1">({{ service.nb_avis }} avis)</small>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <span class="service-card__prix">
+                  À partir de {{ service.prix_min|floatformat:0 }} FCFA
+                </span>
+              </div>
+              <a href="{% url 'catalogue:detail_service' service.pk %}" class="btn btn-service-primary btn-sm">
+                Réserver
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ═══ TOUS LES SERVICES — Grille ═══ -->
+<section class="py-5 bg-white" id="tous-services">
+  <div class="container">
+    <div class="row">
+
+      <!-- SIDEBAR FILTRES -->
+      <div class="col-lg-3 d-none d-lg-block">
+        <div class="service-sidebar">
+
+          <div class="service-filter-block">
+            <h6 class="service-filter-title">
+              <i class="ti ti-map-pin me-2"></i>Zone
+            </h6>
+            <select class="form-select form-select-sm" name="ville">
+              <option value="">Toutes les villes</option>
+              <option value="ouaga" {% if request.GET.ville == 'ouaga' %}selected{% endif %}>Ouagadougou</option>
+              <option value="bobo" {% if request.GET.ville == 'bobo' %}selected{% endif %}>Bobo-Dioulasso</option>
+              <option value="koudougou" {% if request.GET.ville == 'koudougou' %}selected{% endif %}>Koudougou</option>
+              <option value="ouahi" {% if request.GET.ville == 'ouahi' %}selected{% endif %}>Ouahigouya</option>
+            </select>
+          </div>
+
+          <div class="service-filter-block mt-4">
+            <h6 class="service-filter-title">
+              <i class="ti ti-cash me-2"></i>Budget (FCFA)
+            </h6>
+            <div class="d-flex gap-2">
+              <input type="number" class="form-control form-control-sm" placeholder="Min">
+              <span>—</span>
+              <input type="number" class="form-control form-control-sm" placeholder="Max">
+            </div>
+          </div>
+
+          <div class="service-filter-block mt-4">
+            <h6 class="service-filter-title">
+              <i class="ti ti-star me-2"></i>Note prestataire
+            </h6>
+            {% for i in "54321" %}
+            <div class="form-check mb-1">
+              <input class="form-check-input" type="checkbox" name="note_min" value="{{ i }}" id="snote{{ i }}">
+              <label class="form-check-label" for="snote{{ i }}">
+                {% for j in "12345" %}
+                  <i class="ti ti-star{% if forloop.counter <= i|add:0 %}-filled text-warning{% else %}{% endif %}" style="font-size:11px;"></i>
+                {% endfor %}
+                <small class="text-muted">& plus</small>
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="service-filter-block mt-4">
+            <h6 class="service-filter-title">
+              <i class="ti ti-calendar me-2"></i>Disponibilité
+            </h6>
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" id="dispAujourdhui">
+              <label class="form-check-label" for="dispAujourdhui">Disponible aujourd'hui</label>
+            </div>
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" id="dispWeekend">
+              <label class="form-check-label" for="dispWeekend">Disponible weekend</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="dispDomicile">
+              <label class="form-check-label" for="dispDomicile">Déplacement à domicile</label>
+            </div>
+          </div>
+
+          <!-- CTA devenir prestataire -->
+          <div class="service-become-pro mt-4 p-3 rounded-3 text-center">
+            <i class="ti ti-user-plus" style="font-size:2rem; color:var(--service-blue);"></i>
+            <h6 class="mt-2 mb-1 fw-bold">Vous proposez un service ?</h6>
+            <p class="small text-muted mb-3">Publiez gratuitement et touchez des milliers de clients</p>
+            <a href="{% url 'catalogue:publier_service' %}" class="btn btn-service-primary btn-sm w-100">
+              <i class="ti ti-plus me-1"></i>Publier mon service
+            </a>
+          </div>
+
+        </div>
+      </div><!-- /sidebar -->
+
+      <!-- GRILLE SERVICES -->
+      <div class="col-lg-9">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <p class="mb-0 text-muted">
+            <strong class="text-dark">{{ services.count }}</strong> services disponibles
+          </p>
+          <div class="d-flex gap-2 align-items-center">
+            <select class="form-select form-select-sm" style="max-width:160px;">
+              <option>Mieux notés</option>
+              <option>Prix croissant</option>
+              <option>Prix décroissant</option>
+              <option>Plus récents</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Cards services — style Airbnb Experiences -->
+        <div class="row g-4">
+          {% for service in services %}
+          <div class="col-sm-6 col-xl-4">
+            <div class="service-exp-card">
+              <div class="service-exp-card__img-wrap">
+                <a href="{% url 'catalogue:detail_service' service.pk %}">
+                  {% if service.image %}
+                    <img src="{{ service.image.url }}" alt="{{ service.titre }}" loading="lazy">
+                  {% else %}
+                    <div class="service-exp-card__no-img">
+                      <span style="font-size:3rem;">
+                        {% if service.categorie %}{{ service.categorie.icone }}{% else %}🛠️{% endif %}
+                      </span>
+                    </div>
+                  {% endif %}
+                </a>
+                <!-- Wishlist -->
+                <button class="service-wishlist-btn" data-service-id="{{ service.pk }}" aria-label="Favori">
+                  <i class="ti ti-heart"></i>
+                </button>
+              </div>
+
+              <div class="service-exp-card__body">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div class="flex-grow-1">
+                    <!-- Prestataire -->
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                      {% if service.prestataire.photo %}
+                        <img src="{{ service.prestataire.photo.url }}" class="service-avatar-sm" alt="">
+                      {% else %}
+                        <div class="service-avatar-sm service-avatar-sm--initials">
+                          {{ service.prestataire.nom|first|upper }}
+                        </div>
+                      {% endif %}
+                      <small class="text-muted">{{ service.prestataire.nom }}</small>
+                      {% if service.prestataire.is_verified %}
+                        <i class="ti ti-rosette-discount-check text-service" style="font-size:13px;" title="Vérifié"></i>
+                      {% endif %}
+                    </div>
+
+                    <a href="{% url 'catalogue:detail_service' service.pk %}" class="service-exp-card__titre">
+                      {{ service.titre|truncatechars:55 }}
+                    </a>
+
+                    <div class="service-exp-card__meta">
+                      <i class="ti ti-map-pin me-1"></i>{{ service.ville }}
+                      {% if service.domicile %} · <i class="ti ti-home me-1"></i>À domicile{% endif %}
+                    </div>
+
+                    <!-- Tags compétences -->
+                    <div class="service-exp-card__tags mt-1">
+                      {% for tag in service.tags_list|slice:":3" %}
+                        <span class="service-tag-mini">{{ tag }}</span>
+                      {% endfor %}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                  <div>
+                    <div class="service-exp-card__stars">
+                      <i class="ti ti-star-filled text-warning" style="font-size:12px;"></i>
+                      <span class="fw-semibold small">{{ service.note }}</span>
+                      <small class="text-muted">({{ service.nb_avis }})</small>
+                    </div>
+                    <div class="service-exp-card__prix">
+                      <strong>{{ service.prix_min|floatformat:0 }} FCFA</strong>
+                      <small class="text-muted"> / {{ service.unite }}</small>
+                    </div>
+                  </div>
+                  <a href="{% url 'catalogue:detail_service' service.pk %}"
+                     class="btn btn-service-primary btn-sm">
+                    Réserver
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="col-12 text-center py-5">
+            <i class="ti ti-tools" style="font-size:3rem;opacity:.3;"></i>
+            <p class="mt-2 text-muted">Aucun service trouvé — soyez le premier à publier !</p>
+            <a href="{% url 'catalogue:publier_service' %}" class="btn btn-service-primary mt-2">
+              <i class="ti ti-plus me-2"></i>Publier un service
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if services.has_other_pages %}
+        <nav class="mt-5">
+          <ul class="pagination justify-content-center">
+            {% if services.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ services.previous_page_number }}">
+                  <i class="ti ti-chevron-left"></i>
+                </a>
+              </li>
+            {% endif %}
+            {% for num in services.paginator.page_range %}
+              {% if services.number == num %}
+                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+              {% elif num > services.number|add:'-3' and num < services.number|add:'3' %}
+                <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+              {% endif %}
+            {% endfor %}
+            {% if services.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ services.next_page_number }}">
+                  <i class="ti ti-chevron-right"></i>
+                </a>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
+        {% endif %}
+
+      </div><!-- /col services -->
+    </div><!-- /row -->
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Wishlist toggle services
+document.querySelectorAll('.service-wishlist-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var icon = this.querySelector('i');
+    icon.classList.toggle('ti-heart');
+    icon.classList.toggle('ti-heart-filled');
+    icon.classList.toggle('text-danger');
+    fetch('/api/wishlist/toggle/', {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ service_id: this.dataset.serviceId })
+    });
+  });
+});
+
+// Recherche live services
+document.getElementById('serviceSearch').addEventListener('input', function() {
+  var q = this.value.toLowerCase();
+  document.querySelectorAll('.service-exp-card').forEach(function(card) {
+    var titre = card.querySelector('.service-exp-card__titre')?.textContent.toLowerCase() || '';
+    card.closest('.col-sm-6').style.display = titre.includes(q) ? '' : 'none';
+  });
+});
+</script>
+{% endblock %}

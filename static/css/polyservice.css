@@ -1,0 +1,82 @@
+:root {
+  --service-blue:  #2d5ad6;
+  --service-light: #e8eaf6;
+  --service-dark:  #1A1A2E;
+}
+.text-service { color: var(--service-blue) !important; }
+
+.service-hero {
+  background: linear-gradient(135deg, #0d1b5e 0%, #2d5ad6 100%);
+  padding: 80px 0 60px;
+  text-align: center;
+}
+.service-eyebrow { display: inline-block; background: rgba(255,255,255,.14); color: rgba(255,255,255,.88); border: 1px solid rgba(255,255,255,.25); padding: 5px 16px; border-radius: 99px; font-size: .82rem; margin-bottom: 1rem; }
+.service-title { font-size: 2.5rem; font-weight: 800; color: #fff; line-height: 1.2; }
+.service-accent { color: #90CAF9; }
+.service-sub { color: rgba(255,255,255,.72); font-size: 1rem; max-width: 560px; margin: 0 auto; line-height: 1.7; }
+
+/* Search bar hero */
+.service-search-bar .input-group { background: #fff; border-radius: 12px; overflow: hidden; max-width: 700px; margin: 0 auto; }
+.service-search-bar .form-control { border: none; box-shadow: none; }
+.service-search-bar .form-select { border: none; border-left: 1px solid #eee; }
+
+.btn-service-primary { background: var(--service-blue); border-color: var(--service-blue); color: #fff; border-radius: 8px; font-weight: 600; transition: all .2s; }
+.btn-service-primary:hover { background: #3d6de6; color: #fff; transform: translateY(-1px); }
+
+/* Popular tags */
+.service-popular-tags { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.service-tag { display: inline-block; background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.25); padding: 4px 12px; border-radius: 99px; font-size: .78rem; text-decoration: none; transition: background .2s; }
+.service-tag:hover { background: rgba(255,255,255,.25); color: #fff; }
+
+/* Category pills */
+.service-cat-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 99px; border: 1px solid #ddd; background: #fff; color: #555; font-size: .85rem; font-weight: 500; text-decoration: none; white-space: nowrap; transition: all .2s; }
+.service-cat-pill:hover { border-color: var(--service-blue); color: var(--service-blue); }
+.service-cat-pill.active { background: var(--service-blue); color: #fff; border-color: var(--service-blue); }
+.service-cat-pill__icon { font-size: 1.1rem; }
+
+/* Sidebar */
+.service-sidebar { background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 1.25rem; position: sticky; top: 130px; }
+.service-filter-block {}
+.service-filter-title { font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #888; margin-bottom: .75rem; padding-bottom: .5rem; border-bottom: 1px solid #eee; }
+.service-become-pro { background: var(--service-light); border: 1px solid #c5cae9; }
+
+/* Service card vedette */
+.service-card { background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid #eee; transition: transform .25s, box-shadow .25s; }
+.service-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+.service-card__img-wrap { height: 200px; overflow: hidden; position: relative; background: #f5f5f5; }
+.service-card__img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+.service-card:hover .service-card__img-wrap img { transform: scale(1.05); }
+.service-card__no-img { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.service-card__overlay { position: absolute; bottom: 10px; left: 10px; }
+.service-card__cat { background: rgba(0,0,0,.6); color: #fff; font-size: .72rem; padding: 4px 10px; border-radius: 99px; }
+.service-card__body { padding: 1rem; }
+.service-card__titre { font-size: .95rem; font-weight: 700; color: var(--service-dark); margin-bottom: .5rem; display: block; }
+.service-card__prix { font-size: .85rem; color: #444; }
+
+/* Avatars */
+.service-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+.service-avatar--initials { background: var(--service-light); color: var(--service-blue); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85rem; }
+.service-avatar-sm { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+.service-avatar-sm--initials { background: var(--service-light); color: var(--service-blue); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: .72rem; }
+
+/* Service exp card — style Airbnb Experiences */
+.service-exp-card { background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid #eee; transition: transform .22s, box-shadow .22s; position: relative; }
+.service-exp-card:hover { transform: translateY(-3px); box-shadow: 0 8px 26px rgba(0,0,0,.1); }
+.service-exp-card__img-wrap { height: 200px; overflow: hidden; position: relative; background: #f5f5f5; }
+.service-exp-card__img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+.service-exp-card:hover .service-exp-card__img-wrap img { transform: scale(1.05); }
+.service-exp-card__no-img { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.service-wishlist-btn { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,.9); border: none; border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .2s; color: #666; font-size: 1rem; }
+.service-wishlist-btn:hover { background: #fff; color: #D32F2F; transform: scale(1.1); }
+.service-exp-card__body { padding: 12px 14px 14px; }
+.service-exp-card__titre { font-size: .9rem; font-weight: 700; color: var(--service-dark); text-decoration: none; display: block; margin-bottom: 4px; line-height: 1.4; }
+.service-exp-card__titre:hover { color: var(--service-blue); }
+.service-exp-card__meta { font-size: .78rem; color: #888; margin-bottom: 4px; }
+.service-exp-card__tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.service-tag-mini { background: var(--service-light); color: var(--service-blue); font-size: .68rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+.service-exp-card__prix { font-size: .9rem; font-weight: 700; color: var(--service-dark); }
+
+@media (max-width: 768px) {
+  .service-title { font-size: 1.8rem; }
+  .service-hero { padding: 50px 0 40px; }
+}

@@ -1,0 +1,62 @@
+:root {
+  --laafi-teal:   #0c8a6b;
+  --laafi-light:  #e0f2f1;
+  --laafi-dark:   #1A1A2E;
+}
+.text-laafi { color: var(--laafi-teal) !important; }
+
+.laafi-hero {
+  background: linear-gradient(135deg, #063b2e 0%, #0c8a6b 100%);
+  padding: 70px 0 50px;
+}
+.laafi-eyebrow { display: inline-block; background: rgba(255,255,255,.15); color: rgba(255,255,255,.9); border: 1px solid rgba(255,255,255,.25); padding: 5px 16px; border-radius: 99px; font-size: .82rem; margin-bottom: 1rem; }
+.laafi-title { font-size: 2.3rem; font-weight: 800; color: #fff; line-height: 1.2; }
+.laafi-accent { color: #80CBC4; }
+.laafi-sub { color: rgba(255,255,255,.75); font-size: 1rem; max-width: 500px; line-height: 1.7; }
+.laafi-trust { margin-top: .5rem; }
+.laafi-trust-item { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,.12); color: rgba(255,255,255,.85); padding: 4px 12px; border-radius: 99px; font-size: .78rem; }
+.laafi-hero-icon { font-size: 10rem; color: rgba(255,255,255,.08); }
+
+.btn-laafi-primary { background: var(--laafi-teal); border-color: var(--laafi-teal); color: #fff; border-radius: 8px; font-weight: 600; transition: all .2s; }
+.btn-laafi-primary:hover { background: #0da882; color: #fff; transform: translateY(-1px); }
+.btn-laafi-outline { background: transparent; border: 2px solid var(--laafi-teal); color: var(--laafi-teal); border-radius: 8px; font-weight: 600; transition: all .2s; }
+.btn-laafi-outline:hover { background: var(--laafi-teal); color: #fff; }
+
+/* Cats pills */
+.laafi-cat-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; border-radius: 99px; border: 1px solid #ddd; background: #fff; color: #555; font-size: .85rem; font-weight: 500; text-decoration: none; white-space: nowrap; transition: all .2s; }
+.laafi-cat-pill:hover { border-color: var(--laafi-teal); color: var(--laafi-teal); }
+.laafi-cat-pill.active { background: var(--laafi-teal); color: #fff; border-color: var(--laafi-teal); }
+
+/* Ordonnance banner */
+.laafi-ordonnance-banner { background: #e0f2f1; border: 1px solid #b2dfdb; }
+.laafi-ordo-icon { width: 48px; height: 48px; background: var(--laafi-teal); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.3rem; flex-shrink: 0; }
+
+/* Sidebar */
+.laafi-sidebar { background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 1.25rem; position: sticky; top: 130px; }
+.laafi-filter-block {}
+.laafi-filter-title { font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #888; margin-bottom: .75rem; padding-bottom: .5rem; border-bottom: 1px solid #eee; }
+.list-group-item { border: none !important; border-radius: 8px !important; font-size: .88rem; padding: .4rem .75rem; color: #444; }
+.list-group-item:hover { background: var(--laafi-light); color: var(--laafi-teal); }
+.list-group-item.active-laafi { background: var(--laafi-teal) !important; color: #fff !important; font-weight: 600; }
+.laafi-conseil-box { background: var(--laafi-light); border: 1px solid #b2dfdb; }
+
+/* Product card laafi */
+.laafi-prod-card { background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid #eee; transition: transform .2s, box-shadow .2s; position: relative; }
+.laafi-prod-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.1); }
+.laafi-prod-card__remise { position: absolute; top: 8px; left: 8px; background: #D32F2F; color: #fff; font-size: .68rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; z-index: 2; }
+.laafi-prod-card__ordo { position: absolute; top: 8px; right: 8px; background: #fff3e0; color: #E65100; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .8rem; z-index: 2; border: 1px solid #FFD180; }
+.laafi-prod-card__img { height: 190px; overflow: hidden; background: #f5f5f5; }
+.laafi-prod-card__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+.laafi-prod-card:hover .laafi-prod-card__img img { transform: scale(1.05); }
+.laafi-prod-card__no-img { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.laafi-prod-card__body { padding: 12px; }
+.laafi-prod-card__source { color: var(--laafi-teal); font-size: .72rem; font-weight: 600; display: block; margin-bottom: 3px; }
+.laafi-prod-card__name { font-size: .88rem; font-weight: 600; color: #1a1a2e; text-decoration: none; display: block; line-height: 1.4; margin-bottom: 4px; }
+.laafi-prod-card__name:hover { color: var(--laafi-teal); }
+.laafi-prod-card__prix-actuel { font-size: 1rem; font-weight: 800; color: #1a1a2e; }
+.laafi-prod-card__prix-barre { font-size: .78rem; color: #999; text-decoration: line-through; margin-left: 5px; }
+
+/* Pharmacie card */
+.pharmacie-card { background: #fff; border-radius: 12px; border: 1px solid #eee; transition: box-shadow .2s; }
+.pharmacie-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,.1); }
+.pharmacie-card__icon { width: 64px; height: 64px; background: var(--laafi-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--laafi-teal); font-size: 1.8rem; }

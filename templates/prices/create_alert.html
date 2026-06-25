@@ -1,0 +1,585 @@
+{% extends 'base.html' %}
+{% block title %}Créer une alerte de prix{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm border-0 rounded-4 p-4">
+      <h3 class="fw-bold mb-4">🔔 Créer une alerte de prix</h3>
+      <p class="text-muted">Soyez notifié lorsque le prix de <strong>{{ product.name }}</strong> atteint votre seuil.</p>
+      
+      <form method="post">
+        {% csrf_token %}
+        
+        <div class="mb-4">
+          <div class="bg-light rounded-3 p-3">
+            <div class="d-flex align-items-center">
+              <div class="me-3">
+                {% if product.image %}
+                  <div class="product-image-zoom cursor-pointer" onclick="openImageModal('{{ product.image.url }}', '{{ product.name }}')">
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid rounded hover-scale" style="max-width: 80px; max-height: 80px; object-fit: cover;">
+                    <div class="zoom-indicator">
+                      <i class="fas fa-search-plus"></i>
+                    </div>
+                  </div>
+                {% else %}
+                  <div class="bg-secondary text-white d-flex align-items-center justify-content-center rounded" style="width: 80px; height: 80px;">
+                    <i class="fas fa-box fa-2x"></i>
+                  </div>
+                {% endif %}
+              </div>
+              <div>
+                <h6 class="mb-1 fw-bold">{{ product.name }}</h6>
+                <p class="mb-0 text-muted small">{{ product.description|truncatewords:15|default:"Produit sans description" }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Type d'alerte</label>
+          <select name="alert_type" class="form-select" required>
+            <option value="">-- Choisir un type d'alerte --</option>
+            <option value="price_drop">📉 Baisse de prix</option>
+            <option value="price_rise">📈 Hausse de prix</option>
+            <option value="below_threshold">⬇️ Prix inférieur au seuil</option>
+            <option value="above_threshold">⬆️ Prix supérieur au seuil</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Prix seuil (FCFA)</label>
+          <input type="number" name="threshold_price" class="form-control" placeholder="Ex: 1000" min="1">
+          <div class="form-text">Laissez vide si vous ne souhaitez pas définir de seuil spécifique</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Mode de notification</label>
+          <select name="notify_via" class="form-select">
+            <option value="email">📧 Email</option>
+            <option value="sms">📱 SMS</option>
+            <option value="both">📧 Email + SMS</option>
+          </select>
+        </div>
+
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-scrafit py-2">
+            <i class="fas fa-bell me-2"></i>Créer l'alerte
+          </button>
+          <a href="{% url 'prices:product_prices' slug=product.slug %}" class="btn btn-outline-secondary py-2">
+            <i class="fas fa-arrow-left me-2"></i>Retour au produit
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+<!-- Enhanced Image Zoom Modal -->
+<div class="modal fade" id="imageZoomModal" tabindex="-1" aria-labelledby="imageZoomModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-fullscreen modal-dialog-centered">
+    <div class="modal-content bg-dark">
+      <div class="modal-header border-0">
+        <h5 class="modal-title text-white" id="imageZoomModalLabel"></h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-0">
+        <div class="zoom-container-360">
+          <div class="image-wrapper" id="imageWrapper">
+            <img id="modalImage" src="" alt="" class="zoomable-image" style="cursor: grab;">
+          </div>
+          <div class="zoom-controls">
+            <div class="zoom-info">
+              <span id="zoomLevel">100%</span>
+              <span id="rotationInfo">0°</span>
+            </div>
+            <div class="zoom-buttons">
+              <button class="btn btn-outline-light btn-sm" onclick="zoomIn()" title="Zoomer">
+                <i class="fas fa-search-plus"></i>
+              </button>
+              <button class="btn btn-outline-light btn-sm" onclick="zoomOut()" title="Dézoomer">
+                <i class="fas fa-search-minus"></i>
+              </button>
+              <button class="btn btn-outline-light btn-sm" onclick="resetZoom()" title="Réinitialiser">
+                <i class="fas fa-compress"></i>
+              </button>
+              <button class="btn btn-outline-light btn-sm" onclick="rotateLeft()" title="Rotation gauche">
+                <i class="fas fa-undo"></i>
+              </button>
+              <button class="btn btn-outline-light btn-sm" onclick="rotateRight()" title="Rotation droite">
+                <i class="fas fa-redo"></i>
+              </button>
+              <button class="btn btn-outline-light btn-sm" onclick="toggleFullscreen()" title="Plein écran">
+                <i class="fas fa-expand"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <div class="instructions text-white-50 small">
+          <i class="fas fa-info-circle me-2"></i>
+          Utilisez la molette pour zoomer • Glissez pour déplacer • Ctrl+glissez pour rotation 360°
+        </div>
+        <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.product-image-zoom {
+  position: relative;
+  display: inline-block;
+}
+
+.hover-scale {
+  transition: transform 0.3s ease;
+}
+
+.product-image-zoom:hover .hover-scale {
+  transform: scale(1.05);
+}
+
+.zoom-indicator {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: rgba(0,0,0,0.7);
+  color: white;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.product-image-zoom:hover .zoom-indicator {
+  opacity: 1;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+/* Enhanced 360° Zoom Container */
+.zoom-container-360 {
+  position: relative;
+  width: 100%;
+  height: 85vh;
+  background: #000;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.image-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.zoomable-image {
+  max-width: 90%;
+  max-height: 90%;
+  object-fit: contain;
+  transition: transform 0.3s ease, filter 0.3s ease;
+  transform-origin: center center;
+  user-select: none;
+  -webkit-user-drag: none;
+  -khtml-user-drag: none;
+  -moz-user-drag: none;
+  -o-user-drag: none;
+}
+
+.zoom-controls {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.8);
+  border-radius: 25px;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  backdrop-filter: blur(10px);
+  z-index: 1000;
+}
+
+.zoom-info {
+  display: flex;
+  gap: 15px;
+  font-size: 12px;
+  color: #fff;
+  font-weight: 500;
+}
+
+.zoom-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.zoom-buttons .btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  padding: 0;
+}
+
+.instructions {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  font-size: 11px;
+}
+
+/* Fullscreen mode */
+.zoom-container-360.fullscreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+}
+
+.zoom-container-360.fullscreen .zoom-controls {
+  bottom: 30px;
+}
+
+/* Loading indicator */
+.loading-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  font-size: 24px;
+}
+
+/* Touch device optimizations */
+@media (max-width: 768px) {
+  .zoom-controls {
+    bottom: 10px;
+    padding: 8px 15px;
+    gap: 15px;
+  }
+  
+  .zoom-buttons .btn {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+  
+  .zoom-info {
+    font-size: 11px;
+  }
+}
+</style>
+
+<script>
+// Enhanced 360° Image Viewer
+let currentZoom = 1;
+let currentRotation = 0;
+let isDragging = false;
+let isRotating = false;
+let startX, startY;
+let translateX = 0, translateY = 0;
+
+function openImageModal(imageUrl, productName) {
+  const modal = new bootstrap.Modal(document.getElementById('imageZoomModal'));
+  const img = document.getElementById('modalImage');
+  const label = document.getElementById('imageZoomModalLabel');
+  
+  // Reset all values
+  currentZoom = 1;
+  currentRotation = 0;
+  translateX = 0;
+  translateY = 0;
+  img.style.maxWidth = '90%';
+  img.style.maxHeight = '90%';
+  img.style.width = 'auto';
+  img.style.height = 'auto';
+  
+  // Set image and label
+  img.src = imageUrl;
+  label.textContent = productName;
+  
+  // Wait for image to load then fit it perfectly
+  img.onload = function() {
+    fitImageToModal();
+  };
+  
+  // Show modal
+  modal.show();
+  
+  // Focus on image for keyboard events
+  setTimeout(() => img.focus(), 500);
+}
+
+function updateTransform() {
+  const img = document.getElementById('modalImage');
+  const zoomLevel = document.getElementById('zoomLevel');
+  const rotationInfo = document.getElementById('rotationInfo');
+  
+  img.style.transform = `translate(${translateX}px, ${translateY}px) scale(${currentZoom}) rotate(${currentRotation}deg)`;
+  zoomLevel.textContent = Math.round(currentZoom * 100) + '%';
+  rotationInfo.textContent = currentRotation + '°';
+}
+
+function zoomIn() {
+  currentZoom = Math.min(currentZoom + 0.25, 5);
+  updateTransform();
+}
+
+function zoomOut() {
+  currentZoom = Math.max(currentZoom - 0.25, 0.1);
+  updateTransform();
+}
+
+function resetZoom() {
+  currentZoom = 1;
+  currentRotation = 0;
+  translateX = 0;
+  translateY = 0;
+  updateTransform();
+  fitImageToModal();
+}
+
+function fitImageToModal() {
+  const img = document.getElementById('modalImage');
+  const container = document.querySelector('.zoom-container-360');
+  
+  // Wait for image to be fully loaded
+  if (!img.complete || img.naturalWidth === 0) {
+    setTimeout(() => fitImageToModal(), 100);
+    return;
+  }
+  
+  // Temporarily reset transform to get natural dimensions
+  img.style.transform = 'none';
+  img.style.maxWidth = 'none';
+  img.style.maxHeight = 'none';
+  img.style.width = 'auto';
+  img.style.height = 'auto';
+
+  const imgNaturalWidth = img.naturalWidth;
+  const imgNaturalHeight = img.naturalHeight;
+  const containerWidth = container.clientWidth * 0.95; // 95% of container width
+  const containerHeight = container.clientHeight * 0.95; // 95% of container height
+
+  const widthRatio = containerWidth / imgNaturalWidth;
+  const heightRatio = containerHeight / imgNaturalHeight;
+
+  // Calculate optimal zoom to fit image perfectly
+  currentZoom = Math.min(widthRatio, heightRatio);
+  
+  // Center the image perfectly
+  translateX = 0;
+  translateY = 0;
+  currentRotation = 0;
+  
+  // Apply the new zoom and centering
+  updateTransform();
+
+  // Set appropriate constraints for further zooming
+  img.style.maxWidth = '95%';
+  img.style.maxHeight = '95%';
+}
+
+function rotateLeft() {
+  currentRotation -= 15;
+  if (currentRotation < -180) currentRotation += 360;
+  updateTransform();
+}
+
+function rotateRight() {
+  currentRotation += 15;
+  if (currentRotation > 180) currentRotation -= 360;
+  updateTransform();
+}
+
+function toggleFullscreen() {
+  const container = document.querySelector('.zoom-container-360');
+  container.classList.toggle('fullscreen');
+  
+  const btn = event.target.closest('button');
+  const icon = btn.querySelector('i');
+  if (container.classList.contains('fullscreen')) {
+    icon.className = 'fas fa-compress';
+  } else {
+    icon.className = 'fas fa-expand';
+  }
+}
+
+// Enhanced mouse interactions
+const img = document.getElementById('modalImage');
+const container = document.querySelector('.zoom-container-360');
+
+// Mouse wheel zoom with smooth acceleration
+container.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  
+  const delta = e.deltaY;
+  const zoomSpeed = currentZoom > 2 ? 0.05 : 0.1;
+  
+  if (delta < 0) {
+    currentZoom = Math.min(currentZoom + zoomSpeed, 5);
+  } else {
+    currentZoom = Math.max(currentZoom - zoomSpeed, 0.1);
+  }
+  
+  updateTransform();
+});
+
+// Drag to pan
+container.addEventListener('mousedown', (e) => {
+  if (e.button === 0) { // Left click
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+drag for rotation
+      isRotating = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      container.style.cursor = 'crosshair';
+    } else {
+      // Normal drag for panning
+      isDragging = true;
+      startX = e.clientX - translateX;
+      startY = e.clientY - translateY;
+      container.style.cursor = 'grabbing';
+    }
+  }
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (isDragging) {
+    e.preventDefault();
+    translateX = e.clientX - startX;
+    translateY = e.clientY - startY;
+    updateTransform();
+  } else if (isRotating) {
+    e.preventDefault();
+    const deltaX = e.clientX - startX;
+    const deltaY = e.clientY - startY;
+    currentRotation += (deltaX + deltaY) * 0.5;
+    startX = e.clientX;
+    startY = e.clientY;
+    updateTransform();
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  isDragging = false;
+  isRotating = false;
+  container.style.cursor = 'default';
+});
+
+// Double click to zoom
+img.addEventListener('dblclick', (e) => {
+  e.preventDefault();
+  if (currentZoom === 1) {
+    currentZoom = 2;
+  } else {
+    currentZoom = 1;
+  }
+  updateTransform();
+});
+
+// Touch support for mobile devices
+let touchStartDistance = 0;
+let touchStartRotation = 0;
+
+container.addEventListener('touchstart', (e) => {
+  if (e.touches.length === 2) {
+    // Pinch to zoom
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    touchStartDistance = Math.sqrt(dx * dx + dy * dy);
+  } else if (e.touches.length === 1) {
+    // Single touch drag
+    startX = e.touches[0].clientX - translateX;
+    startY = e.touches[0].clientY - translateY;
+  }
+});
+
+container.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  
+  if (e.touches.length === 2) {
+    // Pinch zoom
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    
+    if (touchStartDistance > 0) {
+      currentZoom = Math.min(Math.max(currentZoom * (distance / touchStartDistance), 0.1), 5);
+      updateTransform();
+    }
+    touchStartDistance = distance;
+  } else if (e.touches.length === 1) {
+    // Single finger drag
+    translateX = e.touches[0].clientX - startX;
+    translateY = e.touches[0].clientY - startY;
+    updateTransform();
+  }
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  const modal = document.getElementById('imageZoomModal');
+  if (!modal.classList.contains('show')) return;
+  
+  switch(e.key) {
+    case '+':
+    case '=':
+      zoomIn();
+      break;
+    case '-':
+    case '_':
+      zoomOut();
+      break;
+    case '0':
+      resetZoom();
+      break;
+    case 'ArrowLeft':
+      rotateLeft();
+      break;
+    case 'ArrowRight':
+      rotateRight();
+      break;
+    case 'f':
+    case 'F':
+      toggleFullscreen();
+      break;
+    case 'Escape':
+      bootstrap.Modal.getInstance(modal).hide();
+      break;
+  }
+});
+
+// Reset when modal closes
+document.getElementById('imageZoomModal').addEventListener('hidden.bs.modal', function () {
+  resetZoom();
+  const container = document.querySelector('.zoom-container-360');
+  container.classList.remove('fullscreen');
+});
+
+// Prevent context menu on image
+img.addEventListener('contextmenu', (e) => e.preventDefault());
+</script>

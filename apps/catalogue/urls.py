@@ -14,4 +14,5 @@ urlpatterns = [
     path('vendeur/', views.seller_dashboard, name='seller_dashboard'),
     path('vendeur/nouveau-produit/', views.product_create, name='product_create'),
     path('produits/<uuid:product_id>/photo/', views.upload_product_image, name='upload_image'),
+    path('ventes-flash/', views.ventes_flash, name='ventes_flash'),
 ]

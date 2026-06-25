@@ -232,3 +232,13 @@ def upload_product_image(request, product_id):
         messages.success(request, 'Photo ajoutée !')
         return redirect('catalogue:product_detail', slug=product.slug)
     return render(request, 'catalogue/upload_image.html', {'product': product})
+
+def ventes_flash(request):
+    from django.db.models import F
+    produits = Product.objects.filter(
+        status='active',
+        compare_price__isnull=False,
+    ).filter(
+        compare_price__gt=F('price')
+    ).select_related('category').prefetch_related('images').order_by('-created_at')[:12]
+    return render(request, 'catalogue/ventes_flash.html', {'produits': produits})

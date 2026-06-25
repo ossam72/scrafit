@@ -1,0 +1,70 @@
+{% load static %}
+<article class="poly-card h-100">
+  <div class="poly-card__img-wrap">
+
+    {% if product.images.first %}
+      <img src="{{ product.images.first.image.url }}"
+           alt="{{ product.name }}"
+           class="poly-card__img"
+           loading="lazy" width="400" height="300">
+    {% elif product.image %}
+      <img src="{{ product.image.url }}"
+           alt="{{ product.name }}"
+           class="poly-card__img"
+           loading="lazy" width="400" height="300">
+    {% else %}
+      <div class="poly-card__img d-flex align-items-center justify-content-center"
+           style="background:{% if product.pilier == 'polyglobal' %}#FAEEDA{% elif product.pilier == 'polymeebo' %}#EEEDFE{% elif product.pilier == 'polylaafi' %}#E1F5EE{% else %}#FFF7E6{% endif %}">
+        <i class="ti {% if product.pilier == 'polyglobal' %}ti-world{% elif product.pilier == 'polymeebo' %}ti-music{% elif product.pilier == 'polylaafi' %}ti-heart-rate-monitor{% else %}ti-tool{% endif %}"
+           style="font-size:40px;opacity:.35"></i>
+      </div>
+    {% endif %}
+
+    <span class="poly-card__pilier poly-card__pilier--{{ product.pilier|default:'polyglobal' }}">
+      {{ product.pilier|default:'Polyglobal' }}
+    </span>
+
+    {% if product.original_price and product.original_price > product.price %}
+      <span class="poly-card__promo">Promo</span>
+    {% endif %}
+
+    <button class="poly-card__fav" aria-label="Favoris"
+            onclick="this.classList.toggle('is-fav'); event.stopPropagation();">
+      <i class="ti ti-heart"></i>
+    </button>
+
+    <button class="poly-card__cta" onclick="event.stopPropagation();">
+      <i class="ti ti-shopping-cart-plus"></i> Ajouter au panier
+    </button>
+
+  </div>
+
+  <a href="/produit/{{ product.slug }}/"
+     class="poly-card__body text-decoration-none d-flex flex-column gap-1">
+    <div class="poly-card__shop">
+      {% if product.shop %}{{ product.shop.name }}{% else %}Polyraaga{% endif %}
+    </div>
+    <div class="poly-card__name" title="{{ product.name }}">{{ product.name }}</div>
+    <div class="poly-card__pricing">
+      <span class="poly-card__price">{{ product.price|floatformat:0 }} FCFA</span>
+      {% if product.original_price and product.original_price > product.price %}
+        <span class="poly-card__price-old">{{ product.original_price|floatformat:0 }}</span>
+      {% endif %}
+    </div>
+    {% if product.average_rating %}
+    <div class="poly-card__rating">
+      <i class="ti ti-star-filled"></i>
+      {{ product.average_rating|floatformat:1 }}
+      <span>({{ product.review_count|default:0 }})</span>
+    </div>
+    {% endif %}
+    <div class="poly-card__agent">
+      <i class="ti ti-user-check"></i>
+      {% if product.is_digital %}
+        <span style="color:var(--poly-gold)">Livraison instantanée</span>
+      {% else %}
+        Agent disponible · Livraison sécurisée
+      {% endif %}
+    </div>
+  </a>
+</article>

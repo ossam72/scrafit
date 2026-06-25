@@ -1,0 +1,531 @@
+/* ════════════════════════════════════════
+   POLYRAAGA — Design System
+   Airbnb (apparence) × Amazon (conversion)
+════════════════════════════════════════ */
+
+:root {
+  --pr-ink:        #0f1111;
+  --pr-gray-700:   #444;
+  --pr-gray-500:   #767676;
+  --pr-gray-200:   #e5e5e5;
+  --pr-gray-100:   #f7f7f7;
+  --pr-white:      #ffffff;
+
+  /* Couleurs de marque par pilier */
+  --pr-global:     #1a6b3a;   /* Polyglobal — vert Scrafit historique */
+  --pr-meebo:      #c0622a;   /* PolyMeebo — terre cuite / BTP */
+  --pr-laafi:      #0c8a6b;   /* PolyLaafi — vert médical */
+  --pr-service:    #2d5ad6;   /* Polyservice — bleu confiance */
+
+  --pr-accent:     var(--pr-global);
+  --pr-radius-card: 16px;
+  --pr-radius-pill: 26px;
+  --pr-shadow-soft: 0 6px 20px rgba(0,0,0,.08);
+  --pr-shadow-hover: 0 12px 32px rgba(0,0,0,.14);
+  --pr-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: var(--pr-ink); background: var(--pr-white); }
+
+/* ═══ HEADER — Ligne 1 : utilitaire, aérée ═══ */
+.pr-header {
+  background: #fff;
+  box-shadow: 0 1px 0 rgba(0,0,0,.06);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+.pr-header__top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 32px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.pr-logo {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--pr-ink);
+  text-decoration: none;
+  letter-spacing: -0.5px;
+  flex-shrink: 0;
+}
+.pr-logo span { color: var(--pr-accent); }
+
+/* Pilule fusionnée : adresse + recherche, façon Airbnb */
+.pr-search-pill {
+  flex: 1;
+  max-width: 680px;
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--pr-gray-200);
+  border-radius: var(--pr-radius-pill);
+  box-shadow: var(--pr-shadow-soft);
+  transition: box-shadow .2s var(--pr-ease);
+  overflow: hidden;
+  background: #fff;
+}
+.pr-search-pill:hover { box-shadow: var(--pr-shadow-hover); }
+
+.pr-search-pill__location {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  border-right: 1px solid var(--pr-gray-200);
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: .85rem;
+  color: var(--pr-ink);
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--pr-gray-200);
+  height: 48px;
+}
+.pr-search-pill__location:hover { background: var(--pr-gray-100); }
+.pr-search-pill__location .pr-loc-label { color: var(--pr-gray-500); font-size: .7rem; display: block; }
+.pr-search-pill__location .pr-loc-value { font-weight: 700; }
+
+.pr-search-pill input {
+  flex: 1;
+  border: none;
+  padding: 0 16px;
+  font-size: .9rem;
+  outline: none;
+  background: transparent;
+}
+.pr-search-pill__btn {
+  background: var(--pr-accent);
+  border: none;
+  width: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #fff;
+  transition: background .2s;
+}
+.pr-search-pill__btn:hover { filter: brightness(1.1); }
+
+/* Icônes compte / panier — minimalistes, sans texte verbeux */
+.pr-header__icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.pr-icon-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--pr-ink);
+  text-decoration: none;
+  transition: background .15s;
+  position: relative;
+  border: 1px solid transparent;
+}
+.pr-icon-btn:hover { background: var(--pr-gray-100); border-color: var(--pr-gray-200); }
+.pr-icon-btn svg { width: 22px; height: 22px; stroke: var(--pr-ink); fill: none; stroke-width: 1.8; }
+.pr-icon-btn .pr-badge {
+  position: absolute; top: 2px; right: 2px;
+  background: var(--pr-accent); color: #fff;
+  font-size: 10px; font-weight: 700;
+  min-width: 16px; height: 16px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.pr-avatar-circle {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--pr-accent); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .8rem; font-weight: 700;
+}
+
+/* ═══ NAVIGATION PIVOT — Ligne 2 : les 4 piliers ═══ */
+.pr-pillars {
+  display: flex;
+  justify-content: center;
+  gap: 48px;
+  padding: 0 32px 12px;
+  border-top: 1px solid var(--pr-gray-100);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.pr-pillar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px 8px;
+  text-decoration: none;
+  color: var(--pr-gray-500);
+  border-bottom: 2px solid transparent;
+  transition: color .2s, border-color .2s;
+  position: relative;
+  cursor: pointer;
+}
+.pr-pillar:hover { color: var(--pr-ink); }
+.pr-pillar.active { color: var(--pr-ink); border-bottom-color: var(--pr-ink); }
+.pr-pillar__icon { font-size: 1.4rem; line-height: 1; }
+.pr-pillar__label { font-size: .72rem; font-weight: 600; white-space: nowrap; }
+.pr-pillar__badge {
+  position: absolute; top: 0; right: -8px;
+  background: var(--pr-meebo); color: #fff;
+  font-size: .55rem; font-weight: 800;
+  padding: 1px 5px; border-radius: 8px;
+  text-transform: uppercase;
+}
+
+/* Variantes de couleur par pilier au hover/actif */
+.pr-pillar[data-pillar="global"]:hover,
+.pr-pillar[data-pillar="global"].active { color: var(--pr-global); border-color: var(--pr-global); }
+.pr-pillar[data-pillar="meebo"]:hover,
+.pr-pillar[data-pillar="meebo"].active { color: var(--pr-meebo); border-color: var(--pr-meebo); }
+.pr-pillar[data-pillar="laafi"]:hover,
+.pr-pillar[data-pillar="laafi"].active { color: var(--pr-laafi); border-color: var(--pr-laafi); }
+.pr-pillar[data-pillar="service"]:hover,
+.pr-pillar[data-pillar="service"].active { color: var(--pr-service); border-color: var(--pr-service); }
+
+/* ═══ Bandeau d'ambiance dynamique selon pilier actif ═══ */
+.pr-ambient-band {
+  height: 4px;
+  background: var(--pr-accent);
+  transition: background .4s ease;
+}
+
+/* ═══ HERO IMMERSIF — respiration Airbnb ═══ */
+.pr-hero {
+  position: relative;
+  min-height: 420px;
+  display: flex;
+  align-items: center;
+  padding: 0 64px;
+  background: linear-gradient(135deg, var(--pr-accent) 0%, #0d4a28 100%);
+  color: #fff;
+  overflow: hidden;
+  transition: background 1s ease;
+}
+.pr-hero__content { max-width: 560px; position: relative; z-index: 2; }
+.pr-hero__eyebrow {
+  font-size: .8rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; opacity: .85; margin-bottom: 12px;
+}
+.pr-hero h1 { font-size: 2.6rem; font-weight: 800; line-height: 1.15; margin-bottom: 16px; }
+.pr-hero p { font-size: 1.05rem; opacity: .92; margin-bottom: 28px; line-height: 1.6; }
+.pr-hero__cta {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: #fff; color: var(--pr-ink);
+  padding: 14px 28px; border-radius: var(--pr-radius-pill);
+  font-weight: 700; font-size: .95rem;
+  text-decoration: none;
+  transition: transform .2s var(--pr-ease), box-shadow .2s var(--pr-ease);
+}
+.pr-hero__cta:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+
+/* ═══ BANDEAU 4 PILIERS — cards larges, respiration ═══ */
+.pr-pillars-band {
+  padding: 56px 32px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.pr-pillars-band__title {
+  font-size: 1.5rem; font-weight: 800; margin-bottom: 24px; text-align: center;
+}
+.pr-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+@media (max-width: 900px) { .pr-pillars-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.pr-pillar-card {
+  border-radius: var(--pr-radius-card);
+  padding: 28px 22px;
+  text-decoration: none;
+  display: flex; flex-direction: column; gap: 10px;
+  transition: transform .25s var(--pr-ease), box-shadow .25s var(--pr-ease);
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  min-height: 180px;
+  position: relative;
+  overflow: hidden;
+}
+.pr-pillar-card:hover { transform: translateY(-6px); box-shadow: var(--pr-shadow-hover); }
+.pr-pillar-card__icon { font-size: 2.2rem; }
+.pr-pillar-card__name { font-size: 1.15rem; font-weight: 800; color: var(--pr-ink); }
+.pr-pillar-card__desc { font-size: .82rem; color: var(--pr-gray-700); line-height: 1.5; }
+.pr-pillar-card--global  { background: #eaf5ee; }
+.pr-pillar-card--meebo   { background: #fbece1; }
+.pr-pillar-card--laafi   { background: #e6f7f1; }
+.pr-pillar-card--service { background: #e8ecfb; }
+.pr-pillar-card__tag {
+  position: absolute; top: 16px; right: 16px;
+  background: rgba(255,255,255,.85); color: var(--pr-ink);
+  font-size: .65rem; font-weight: 800; padding: 3px 9px; border-radius: 12px;
+}
+
+/* ═══ CARROUSEL produit — card Airbnb, densité Amazon ═══ */
+.pr-carousel-section { padding: 8px 32px 48px; max-width: 1400px; margin: 0 auto; }
+.pr-carousel-header {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 18px;
+}
+.pr-carousel-header h2 { font-size: 1.3rem; font-weight: 800; margin: 0; }
+.pr-carousel-header a { font-size: .85rem; color: var(--pr-ink); text-decoration: underline; font-weight: 600; }
+
+.pr-carousel-wrap { position: relative; }
+.pr-carousel-track {
+  display: flex; gap: 20px; overflow-x: auto; scroll-behavior: smooth;
+  scrollbar-width: none; padding-bottom: 4px;
+}
+.pr-carousel-track::-webkit-scrollbar { display: none; }
+
+.pr-carousel-nav {
+  position: absolute; top: 38%; transform: translateY(-50%);
+  width: 38px; height: 38px; border-radius: 50%;
+  background: #fff; border: 1px solid var(--pr-gray-200);
+  box-shadow: 0 2px 8px rgba(0,0,0,.12);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; opacity: 0; transition: opacity .2s, transform .15s;
+  z-index: 5;
+}
+.pr-carousel-wrap:hover .pr-carousel-nav { opacity: 1; }
+.pr-carousel-nav:hover { transform: translateY(-50%) scale(1.08); }
+.pr-carousel-nav.prev { left: -10px; }
+.pr-carousel-nav.next { right: -10px; }
+.pr-carousel-nav svg { width: 16px; height: 16px; stroke: var(--pr-ink); }
+
+/* Card produit — signature Airbnb */
+.pr-acard {
+  flex: 0 0 240px;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pr-acard__media {
+  position: relative;
+  border-radius: var(--pr-radius-card);
+  overflow: hidden;
+  aspect-ratio: 1/1;
+  background: var(--pr-gray-100);
+  transition: box-shadow .25s var(--pr-ease);
+}
+.pr-acard:hover .pr-acard__media { box-shadow: var(--pr-shadow-hover); }
+.pr-acard__media img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform .4s var(--pr-ease);
+}
+.pr-acard:hover .pr-acard__media img { transform: scale(1.04); }
+.pr-acard:hover .pr-acard { transform: translateY(-4px); }
+.pr-acard__media .pr-emoji-ph { display:flex; align-items:center; justify-content:center; height:100%; font-size:3rem; opacity:.25; }
+
+.pr-acard__badge {
+  position: absolute; top: 10px; left: 10px;
+  background: var(--pr-accent); color: #fff;
+  font-size: .68rem; font-weight: 800;
+  padding: 4px 9px; border-radius: 14px;
+}
+.pr-acard__heart {
+  position: absolute; top: 10px; right: 10px;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(255,255,255,.85);
+  display: flex; align-items: center; justify-content: center;
+  border: none; cursor: pointer;
+  opacity: 0; transition: opacity .2s;
+}
+.pr-acard:hover .pr-acard__heart { opacity: 1; }
+.pr-acard__heart svg { width: 14px; height: 14px; stroke: var(--pr-ink); fill: none; }
+
+.pr-acard__cart {
+  position: absolute; bottom: 10px; right: 10px;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.18);
+  display: flex; align-items: center; justify-content: center;
+  border: none; cursor: pointer;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity .15s, transform .15s, background .15s;
+}
+.pr-acard:hover .pr-acard__cart { opacity: 1; transform: translateY(0); }
+.pr-acard__cart svg { width: 16px; height: 16px; stroke: var(--pr-ink); fill: none; stroke-width: 2; }
+.pr-acard__cart.added { background: var(--pr-global); }
+.pr-acard__cart.added svg { stroke: #fff; }
+
+.pr-acard__body { padding: 0 2px; }
+.pr-acard__title {
+  font-size: .88rem; font-weight: 600; color: var(--pr-ink);
+  line-height: 1.4; margin: 0 0 4px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.pr-acard__meta { font-size: .76rem; color: var(--pr-gray-500); margin-bottom: 6px; }
+.pr-acard__price-row { display: flex; align-items: baseline; gap: 6px; }
+.pr-acard__price { font-size: .95rem; font-weight: 800; color: var(--pr-ink); }
+.pr-acard__old { font-size: .76rem; color: var(--pr-gray-500); text-decoration: line-through; }
+
+/* ═══ BANDEAU NARRATIF — respiration ═══ */
+.pr-story-band {
+  display: grid; grid-template-columns: 1fr 1fr; align-items: center;
+  gap: 48px; padding: 64px 64px; background: var(--pr-gray-100);
+}
+@media (max-width: 900px) { .pr-story-band { grid-template-columns: 1fr; padding: 40px 24px; } }
+.pr-story-band__visual { font-size: 6rem; text-align: center; opacity: .85; }
+.pr-story-band__text h3 { font-size: 1.6rem; font-weight: 800; margin-bottom: 14px; }
+.pr-story-band__text p { font-size: .95rem; color: var(--pr-gray-700); line-height: 1.7; margin-bottom: 20px; }
+
+/* ═══ MODE DONNÉES RÉDUITES (signature Polyraaga) ═══ */
+.pr-databtn {
+  display: flex; align-items: center; gap: 6px;
+  font-size: .7rem; font-weight: 700; color: var(--pr-gray-500);
+  border: 1px solid var(--pr-gray-200); border-radius: 14px;
+  padding: 4px 10px; cursor: pointer; background: #fff;
+  transition: border-color .2s, color .2s;
+}
+.pr-databtn:hover { border-color: var(--pr-ink); color: var(--pr-ink); }
+.pr-databtn.active { background: var(--pr-accent); color: #fff; border-color: var(--pr-accent); }
+body.pr-light-mode .pr-acard__media img { filter: contrast(0.95); }
+body.pr-light-mode .pr-hero { background: var(--pr-accent) !important; }
+body.pr-light-mode .pr-carousel-nav,
+body.pr-light-mode .pr-acard__heart,
+body.pr-light-mode .pr-acard__cart { transition: none !important; }
+
+@media (max-width: 768px) {
+  .pr-header__top { padding: 10px 16px; gap: 8px; }
+  .pr-pillars { gap: 24px; padding: 0 16px 10px; }
+  .pr-pillar__label { font-size: .65rem; }
+  .pr-hero { padding: 0 24px; min-height: 320px; }
+  .pr-hero h1 { font-size: 1.8rem; }
+}
+
+/* ═══════════════════════════════════════
+   FOOTER — Polyraaga
+═══════════════════════════════════════ */
+.poly-footer {
+  background: var(--pr-ink);
+  color: #ccc;
+  margin-top: 48px;
+}
+.poly-footer__inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 48px 32px 24px;
+}
+.poly-footer__brand {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 8px;
+}
+.poly-footer__tagline {
+  font-size: .85rem;
+  color: #aaa;
+  line-height: 1.6;
+  margin-bottom: 4px;
+}
+.poly-footer__title {
+  color: #fff;
+  font-weight: 700;
+  font-size: .85rem;
+  margin-bottom: 14px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.poly-footer__list { list-style: none; padding: 0; margin: 0; }
+.poly-footer__list li { margin-bottom: 8px; }
+.poly-footer__list a {
+  color: #bbb;
+  text-decoration: none;
+  font-size: .85rem;
+  transition: color .15s;
+}
+.poly-footer__list a:hover { color: #fff; }
+.poly-footer__divider {
+  border-color: rgba(255,255,255,.1);
+  margin: 32px 0 20px;
+}
+.poly-footer__copy { font-size: .78rem; color: #888; }
+
+.poly-badge-fcfa,
+.poly-badge-agent {
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.15);
+  color: #ddd;
+  font-size: .75rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.poly-pay-badge {
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.15);
+  color: #ddd;
+  font-size: .75rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 6px;
+}
+
+/* ═══════════════════════════════════════
+   MODAL — Localisation
+═══════════════════════════════════════ */
+.poly-modal {
+  border-radius: var(--pr-radius-card);
+  border: none;
+  box-shadow: var(--pr-shadow-hover);
+}
+.poly-city-btn {
+  text-align: left;
+  border: 1px solid var(--pr-gray-200);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-weight: 600;
+  color: var(--pr-ink);
+  background: #fff;
+  transition: border-color .15s, background .15s;
+}
+.poly-city-btn:hover { border-color: var(--pr-accent); background: var(--pr-gray-100); }
+.poly-city-btn--active {
+  border-color: var(--pr-accent);
+  background: var(--pr-gray-100);
+  color: var(--pr-accent);
+}
+
+/* ═══════════════════════════════════════
+   OFFCANVAS — Menu mobile
+═══════════════════════════════════════ */
+.poly-offcanvas {
+  background: var(--pr-ink);
+  color: #fff;
+  width: 280px;
+}
+.poly-offcanvas .poly-logo { color: #fff; font-weight: 800; }
+.poly-mobile-pilier {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #ddd;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: .95rem;
+  padding: 12px 8px;
+  border-radius: 8px;
+  transition: background .15s;
+}
+.poly-mobile-pilier:hover { background: rgba(255,255,255,.08); color: #fff; }
+.poly-mobile-pilier i { font-size: 1.2rem; width: 24px; text-align: center; }
+
+/* ═══════════════════════════════════════
+   RESPONSIVE — Header / Nav pivot mobile
+═══════════════════════════════════════ */
+@media (max-width: 991px) {
+  .pr-pillars { display: none; }   /* on masque la nav desktop, remplacée par l'offcanvas */
+}
+@media (max-width: 576px) {
+  .pr-header__top { flex-wrap: wrap; }
+  .pr-search-pill { order: 3; flex: 1 0 100%; margin-top: 8px; max-width: 100%; }
+  .poly-footer__inner { padding: 32px 20px 16px; }
+}

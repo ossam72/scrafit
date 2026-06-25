@@ -1,217 +1,263 @@
-{% load static %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Scrafit{% endblock %} — Marché africain en ligne</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Polyraaga{% endblock %}</title>
+
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
-  <link href="{% static 'css/scrafit.css' %}" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  {% load static %}
+  <link href="{% static 'css/polyraaga.css' %}" rel="stylesheet">
   {% block extra_css %}{% endblock %}
 </head>
 <body>
 
-<!-- TOP BAR -->
-<div class="scrafit-topbar">
-  <div class="container d-flex justify-content-between align-items-center">
-    <div>
-      <i class="fas fa-map-marker-alt me-1"></i>
-      Livraison dans tout le Burkina Faso &nbsp;|&nbsp;
-      <i class="fas fa-phone me-1"></i> +226 00 00 00 00
-    </div>
-    <div>
-      {% if user.is_authenticated %}
-        <a href="{% url 'users:profile' %}">Mon compte</a> &nbsp;|&nbsp;
-        <a href="{% url 'orders:list' %}">Mes commandes</a> &nbsp;|&nbsp;
-        <a href="{% url 'users:logout' %}">Déconnexion</a>
-      {% else %}
-        <a href="{% url 'users:login' %}">Connexion</a> &nbsp;|&nbsp;
-        <a href="{% url 'users:register' %}">Créer un compte</a>
-      {% endif %}
-    </div>
-  </div>
-</div>
+<!-- ═══ HEADER POLYRAAGA ═══ -->
+<header class="pr-header">
+  <div class="pr-header__top">
 
-<!-- NAVBAR PRINCIPALE -->
-<nav class="scrafit-nav navbar navbar-expand-lg sticky-top">
-  <div class="container d-flex align-items-center gap-3">
+    <a href="{% url 'catalogue:home' %}" class="pr-logo">Poly<span>raaga</span></a>
 
-    <!-- Logo -->
-    <a class="navbar-brand me-0" href="{% url 'catalogue:home' %}">
-      Scra<span>fit</span>
-    </a>
-
-    <!-- Livraison -->
-    <a href="#" class="nav-link-white text-decoration-none d-none d-xl-block" style="min-width:90px">
-      <div class="nav-top"><i class="fas fa-map-marker-alt me-1"></i>Livrer à</div>
-      <div class="nav-bot">Ouagadougou</div>
-    </a>
-
-    <!-- Barre de recherche -->
-    <div class="scrafit-search flex-grow-1">
-      <form action="{% url 'catalogue:search' %}" method="get">
-        <div class="input-group">
-          <input class="form-control" type="search" name="q"
-            placeholder="Cherchez un produit, une marque..."
-            value="{{ request.GET.q }}">
-          <button class="btn" type="submit">
-            <i class="fas fa-search"></i>
-          </button>
-        </div>
+    <div class="pr-search-pill">
+      <button type="button" class="pr-search-pill__location" onclick="document.getElementById('locationModal').style.display='flex'">
+        <span>
+          <span class="pr-loc-label">Livrer à</span>
+          <span class="pr-loc-value" id="navCity">{% if user.is_authenticated and user.city %}{{ user.city }}{% else %}Burkina Faso{% endif %}</span>
+        </span>
+      </button>
+      <form action="{% url 'catalogue:search' %}" method="get" style="flex:1;display:flex">
+        <input type="search" name="q" placeholder="Rechercher sur Polyraaga..." value="{{ request.GET.q }}">
+        <button type="submit" class="pr-search-pill__btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
       </form>
     </div>
 
-    <!-- Compte -->
-    {% if user.is_authenticated %}
-    <div class="dropdown d-none d-lg-block">
-      <a class="nav-link-white text-decoration-none dropdown-toggle" href="#" data-bs-toggle="dropdown">
-        <div class="nav-top">Bonjour, {{ user.first_name|default:user.username }}</div>
-        <div class="nav-bot">Compte & listes</div>
-      </a>
-      <ul class="dropdown-menu dropdown-menu-end shadow">
-        <li><a class="dropdown-item" href="{% url 'users:profile' %}"><i class="fas fa-user me-2 text-success"></i>Mon profil</a></li>
-        <li><a class="dropdown-item" href="{% url 'orders:list' %}"><i class="fas fa-box me-2 text-success"></i>Mes commandes</a></li>
-        <li><a class="dropdown-item" href="{% url 'users:my_price_alerts' %}"><i class="fas fa-bell me-2 text-warning"></i>Alertes prix</a></li>
-        {% if user.is_seller %}
-        <li><a class="dropdown-item" href="{% url 'catalogue:seller_dashboard' %}"><i class="fas fa-store me-2 text-success"></i>Espace vendeur</a></li>
-        {% endif %}
-        {% if user.is_staff %}
-        <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="fas fa-cog me-2 text-secondary"></i>Administration</a></li>
-        {% endif %}
-        <li><hr class="dropdown-divider"></li>
-        <li><a class="dropdown-item text-danger" href="{% url 'users:logout' %}"><i class="fas fa-sign-out-alt me-2"></i>Déconnexion</a></li>
-      </ul>
-    </div>
-    {% else %}
-    <a href="{% url 'users:login' %}" class="nav-link-white text-decoration-none d-none d-lg-block">
-      <div class="nav-top">Bonjour</div>
-      <div class="nav-bot">Connexion</div>
-    </a>
-    {% endif %}
+    <div class="pr-header__icons">
+      <button class="pr-databtn" id="dataModeBtn" onclick="toggleDataMode()" title="Mode données réduites">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h2M6 12h2M10 12h2M14 12h2M18 12h2"/></svg>
+        Léger
+      </button>
 
-    <!-- Commandes -->
-    <a href="{% url 'orders:list' %}" class="nav-link-white text-decoration-none d-none d-lg-block">
-      <div class="nav-top">Retours &</div>
-      <div class="nav-bot">Commandes</div>
-    </a>
-
-    <!-- Panier -->
-    <a href="{% url 'catalogue:cart' %}" class="nav-link-white text-decoration-none d-flex align-items-center gap-1 position-relative">
-      <div class="position-relative">
-        <i class="fas fa-shopping-cart" style="font-size:1.7rem"></i>
-        {% if cart_item_count %}
-        <span class="cart-count-badge">{{ cart_item_count }}</span>
-        {% endif %}
+      {% if user.is_authenticated %}
+      <div class="dropdown">
+        <a href="#" class="pr-icon-btn" data-bs-toggle="dropdown">
+          <span class="pr-avatar-circle">{{ user.first_name|first|default:user.username|first|upper }}</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end shadow">
+          <li><a class="dropdown-item" href="{% url 'users:profile' %}">Mon profil</a></li>
+          <li><a class="dropdown-item" href="{% url 'orders:list' %}">Mes commandes</a></li>
+          <li><a class="dropdown-item" href="{% url 'users:my_price_alerts' %}">Alertes prix</a></li>
+          {% if user.is_seller %}<li><a class="dropdown-item" href="{% url 'catalogue:seller_dashboard' %}">Espace vendeur</a></li>{% endif %}
+          {% if user.is_staff %}<li><a class="dropdown-item" href="{% url 'admin:index' %}">Admin</a></li>{% endif %}
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="{% url 'users:logout' %}">Déconnexion</a></li>
+        </ul>
       </div>
-      <span class="nav-bot d-none d-lg-inline">Panier</span>
-    </a>
+      {% else %}
+      <a href="{% url 'users:login' %}" class="pr-icon-btn" title="Connexion">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </a>
+      {% endif %}
 
+      <a href="{% url 'catalogue:cart' %}" class="pr-icon-btn" title="Panier">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        {% if cart_item_count %}<span class="pr-badge">{{ cart_item_count }}</span>{% endif %}
+      </a>
+    </div>
   </div>
-</nav>
 
-<!-- BARRE CATEGORIES -->
-<div class="scrafit-catbar d-none d-md-block">
-  <div class="container overflow-hidden">
-    <a href="{% url 'catalogue:product_list' %}">
-      <i class="fas fa-bars me-1"></i>Tout voir
+  <nav class="pr-pillars">
+    <a href="{% url 'catalogue:product_list' %}?pilier=global" class="pr-pillar {% if request.GET.pilier == 'global' or not request.GET.pilier %}active{% endif %}" data-pillar="global">
+      <span class="pr-pillar__icon">🌍</span>
+      <span class="pr-pillar__label">Polyglobal</span>
     </a>
-    <a href="{% url 'catalogue:product_list' %}?categorie=cereales">🌾 Céréales</a>
-    <a href="{% url 'catalogue:product_list' %}?categorie=legumes">🥦 Légumes</a>
-    <a href="{% url 'catalogue:product_list' %}?categorie=electronique">📱 Électronique</a>
-    <a href="{% url 'catalogue:product_list' %}?categorie=artisanat">🎨 Artisanat</a>
-    <a href="{% url 'catalogue:product_list' %}?categorie=vetements">👗 Vêtements</a>
-    <a href="{% url 'prices:dashboard' %}">
-      <i class="fas fa-chart-line me-1"></i>Prix marchés
+    <a href="{% url 'catalogue:product_list' %}?pilier=meebo" class="pr-pillar {% if request.GET.pilier == 'meebo' %}active{% endif %}" data-pillar="meebo">
+      <span class="pr-pillar__icon">🏗️</span>
+      <span class="pr-pillar__label">PolyMeebo</span>
+      <span class="pr-pillar__badge">Groupé</span>
     </a>
-    {% if user.is_authenticated and user.is_seller %}
-    <a href="{% url 'catalogue:seller_dashboard' %}">🏪 Mon espace</a>
-    {% endif %}
-    {% if not user.is_authenticated %}
-    <a href="{% url 'users:register' %}">
-      <i class="fas fa-store me-1"></i>Vendre sur Scrafit
+    <a href="{% url 'catalogue:product_list' %}?pilier=laafi" class="pr-pillar {% if request.GET.pilier == 'laafi' %}active{% endif %}" data-pillar="laafi">
+      <span class="pr-pillar__icon">💊</span>
+      <span class="pr-pillar__label">PolyLaafi</span>
     </a>
-    {% endif %}
-  </div>
-</div>
+    <a href="{% url 'catalogue:product_list' %}?pilier=service" class="pr-pillar {% if request.GET.pilier == 'service' %}active{% endif %}" data-pillar="service">
+      <span class="pr-pillar__icon">🛠️</span>
+      <span class="pr-pillar__label">Polyservice</span>
+    </a>
+  </nav>
+</header>
+<div class="pr-ambient-band" id="ambientBand"></div>
 
-<!-- MESSAGES -->
-{% if messages %}
-<div class="container mt-2">
-  {% for msg in messages %}
-  <div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show py-2 mb-1" role="alert">
-    {{ msg }}
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-  </div>
-  {% endfor %}
-</div>
-{% endif %}
-
-<!-- CONTENU PRINCIPAL -->
-<main class="{% block main_class %}container py-3{% endblock %}">
+<!-- CONTENU -->
+<main id="main-content">
+  {% if messages %}
+    <div class="container-fluid px-4 pt-3">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
   {% block content %}{% endblock %}
 </main>
 
 <!-- FOOTER -->
-<footer class="scrafit-footer">
-  <div class="footer-back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
-    <i class="fas fa-chevron-up me-2"></i>Retour en haut de page
-  </div>
-  <div class="footer-main">
-    <div class="container">
-      <div class="row g-4">
-        <div class="col-6 col-md-3">
-          <h6>À propos de Scrafit</h6>
-          <a href="#">Qui sommes-nous</a>
-          <a href="#">Carrières</a>
-          <a href="#">Presse & Médias</a>
-          <a href="#">Relations investisseurs</a>
-          <a href="#">Développement durable</a>
+<footer class="poly-footer">
+  <div class="poly-footer__inner">
+    <div class="row g-4">
+      <div class="col-lg-3 col-md-6">
+        <div class="poly-footer__brand">Polyraaga</div>
+        <p class="poly-footer__tagline">Le marché burkinabè dans votre poche. Livré par votre communauté.</p>
+        <div class="d-flex gap-2 mt-3 flex-wrap">
+          <span class="poly-badge-fcfa"><i class="ti ti-currency-franc"></i> FCFA natif</span>
+          <span class="poly-badge-agent"><i class="ti ti-user-check"></i> Agents vérifiés</span>
         </div>
-        <div class="col-6 col-md-3">
-          <h6>Gagnez de l'argent</h6>
-          <a href="{% url 'users:register' %}">Vendre sur Scrafit</a>
-          <a href="#">Devenir agent terrain</a>
-          <a href="#">Programme affilié</a>
-          <a href="#">Publicitez vos produits</a>
-        </div>
-        <div class="col-6 col-md-3">
-          <h6>Service client</h6>
-          <a href="#">Centre d'aide</a>
-          <a href="#">Suivi de commande</a>
-          <a href="#">Retours & remboursements</a>
-          <a href="#">Signaler un problème</a>
-          <a href="#">Contact</a>
-        </div>
-        <div class="col-6 col-md-3">
-          <h6>Paiements acceptés</h6>
-          <div class="mb-2">
-            <span class="pay-badge">🟠 Orange Money</span>
-            <span class="pay-badge">🔵 Moov Flooz</span>
-            <span class="pay-badge">💙 Wave</span>
-            <span class="pay-badge">💵 Cash livraison</span>
-          </div>
-          <h6 class="mt-3">Téléchargez l'app</h6>
-          <a href="#"><i class="fab fa-google-play me-1"></i>Google Play</a>
-          <a href="#"><i class="fab fa-apple me-1"></i>App Store</a>
-          <h6 class="mt-3">Suivez-nous</h6>
-          <a href="#"><i class="fab fa-facebook me-1"></i>Facebook</a>
-          <a href="#"><i class="fab fa-whatsapp me-1"></i>WhatsApp</a>
+      </div>
+      <div class="col-lg-2 col-md-6">
+        <h6 class="poly-footer__title">Nos piliers</h6>
+        <ul class="poly-footer__list">
+          <li><a href="{% url 'catalogue:product_list' %}?pilier=global">Polyglobal</a></li>
+<li><a href="{% url 'catalogue:product_list' %}?pilier=meebo">PolyMeebo</a></li>
+<li><a href="{% url 'catalogue:product_list' %}?pilier=laafi">PolyLaafi</a></li>
+<li><a href="{% url 'catalogue:product_list' %}?pilier=service">Polyservice</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2 col-md-6">
+        <h6 class="poly-footer__title">Vendeurs</h6>
+        <ul class="poly-footer__list">
+          <li><a href="/vendre/">Vendre sur Polyraaga</a></li>
+          <li><a href="/vendeur/dashboard/">Tableau de bord</a></li>
+          <li><a href="/wallet/">ScrafitPay</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2 col-md-6">
+        <h6 class="poly-footer__title">Aide</h6>
+        <ul class="poly-footer__list">
+          <li><a href="#">Comment ça marche</a></li>
+          <li><a href="#">Devenir agent</a></li>
+          <li><a href="#">Paiement Mobile Money</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3">
+        <h6 class="poly-footer__title">Paiements acceptés</h6>
+        <div class="d-flex gap-2 flex-wrap mt-2">
+          <span class="poly-pay-badge">Orange Money</span>
+          <span class="poly-pay-badge">Moov Money</span>
+          <span class="poly-pay-badge">Wave</span>
+          <span class="poly-pay-badge">Cash agent</span>
         </div>
       </div>
     </div>
-  </div>
-  <div class="footer-bottom">
-    <div class="container">
-      <span style="color:#fff;font-weight:800;font-size:15px">Scrafit</span> &nbsp;·&nbsp;
-      © 2025 Scrafit — Université Virtuelle du Burkina Faso &nbsp;·&nbsp;
-      Conçu au Burkina Faso 🇧🇫 pour l'Afrique et le monde 🌍
+    <hr class="poly-footer__divider">
+    <div class="d-flex justify-content-between flex-wrap gap-2">
+      <span class="poly-footer__copy">© 2025 Polyraaga · UVBF · Burkina Faso</span>
+      <span class="poly-footer__copy">Sécurisé par ScrafitPay — Paiement par séquestre</span>
     </div>
   </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist@2.32.0/plotly.min.js"></script>
+<!-- MODAL LOCALISATION -->
+<div class="modal fade" id="locationModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content poly-modal">
+      <div class="modal-header border-0">
+        <h5 class="modal-title">
+          <i class="ti ti-map-pin me-2 text-warning"></i>Choisir votre ville
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small mb-3">
+          Votre ville permet d'afficher les agents Polyraaga disponibles près de vous.
+        </p>
+        <form method="POST" action="/set-location/">
+          {% csrf_token %}
+          <div class="d-grid gap-2">
+            <button type="submit" name="city" value="Ouagadougou"
+                    class="btn poly-city-btn {% if request.session.city == 'Ouagadougou' %}poly-city-btn--active{% endif %}">
+              <i class="ti ti-building me-2"></i>Ouagadougou
+            </button>
+            <button type="submit" name="city" value="Bobo-Dioulasso"
+                    class="btn poly-city-btn {% if request.session.city == 'Bobo-Dioulasso' %}poly-city-btn--active{% endif %}">
+              <i class="ti ti-building me-2"></i>Bobo-Dioulasso
+            </button>
+            <button type="submit" name="city" value="Koudougou"
+                    class="btn poly-city-btn {% if request.session.city == 'Koudougou' %}poly-city-btn--active{% endif %}">
+              <i class="ti ti-building me-2"></i>Koudougou
+            </button>
+            <button type="submit" name="city" value="Ouahigouya"
+                    class="btn poly-city-btn {% if request.session.city == 'Ouahigouya' %}poly-city-btn--active{% endif %}">
+              <i class="ti ti-building me-2"></i>Ouahigouya
+            </button>
+            <button type="submit" name="city" value="Banfora"
+                    class="btn poly-city-btn {% if request.session.city == 'Banfora' %}poly-city-btn--active{% endif %}">
+              <i class="ti ti-building me-2"></i>Banfora
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OFFCANVAS MOBILE -->
+<div class="offcanvas offcanvas-start poly-offcanvas" id="mobileNav" tabindex="-1">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title poly-logo">Polyraaga</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body">
+    <div class="d-flex flex-column gap-2">
+      <a href="/catalogue/polyglobal/" class="poly-mobile-pilier">
+        <i class="ti ti-world"></i> Polyglobal
+      </a>
+      <a href="/catalogue/polymeebo/" class="poly-mobile-pilier">
+        <i class="ti ti-music"></i> PolyMeebo
+      </a>
+      <a href="/catalogue/polylaafi/" class="poly-mobile-pilier">
+        <i class="ti ti-heart-rate-monitor"></i> PolyLaafi
+      </a>
+      <a href="/catalogue/polyservice/" class="poly-mobile-pilier">
+        <i class="ti ti-tool"></i> Polyservice
+      </a>
+      <hr style="border-color:rgba(255,255,255,.1)">
+      <a href="/auth/connexion/" class="poly-mobile-pilier" style="color:#E8820C">
+        <i class="ti ti-login"></i> Se connecter
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+// Couleur d'ambiance selon le pilier actif
+const pillarColors = { global:'#1a6b3a', meebo:'#c0622a', laafi:'#0c8a6b', service:'#2d5ad6' };
+const activePillar = document.querySelector('.pr-pillar.active');
+if (activePillar) {
+  const key = activePillar.dataset.pillar;
+  document.getElementById('ambientBand').style.background = pillarColors[key] || pillarColors.global;
+  document.documentElement.style.setProperty('--pr-accent', pillarColors[key] || pillarColors.global);
+}
+
+// Mode données réduites — signature Polyraaga
+function toggleDataMode() {
+  const btn = document.getElementById('dataModeBtn');
+  document.body.classList.toggle('pr-light-mode');
+  const active = document.body.classList.contains('pr-light-mode');
+  btn.classList.toggle('active', active);
+  localStorage.setItem('pr_light_mode', active ? '1' : '0');
+}
+if (localStorage.getItem('pr_light_mode') === '1') {
+  document.body.classList.add('pr-light-mode');
+  document.getElementById('dataModeBtn')?.classList.add('active');
+}
+</script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

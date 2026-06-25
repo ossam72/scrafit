@@ -1,0 +1,478 @@
+/* ═══════════════════════════════════════════
+   POLYMEEBO — Variables & couleurs
+═══════════════════════════════════════════ */
+:root {
+  --meebo-green:       #2E7D32;
+  --meebo-green-light: #4CAF50;
+  --meebo-green-pale:  #E8F5E9;
+  --meebo-orange:      #FF6B35;
+  --meebo-dark:        #1A1A2E;
+  --meebo-sand:        #F7F3EE;
+  --meebo-border:      #E0E0E0;
+  --meebo-radius:      12px;
+  --meebo-radius-sm:   8px;
+  --shadow-card:       0 2px 12px rgba(0,0,0,.08);
+  --shadow-hover:      0 8px 28px rgba(0,0,0,.14);
+}
+
+/* ─── UTILITAIRES COULEUR ─────────────────── */
+.text-meebo  { color: var(--meebo-green) !important; }
+.bg-meebo    { background-color: var(--meebo-green) !important; }
+
+/* ─── BOUTONS ─────────────────────────────── */
+.btn-meebo-primary {
+  background-color: var(--meebo-green);
+  border-color:     var(--meebo-green);
+  color: #fff;
+  border-radius: var(--meebo-radius-sm);
+  font-weight: 600;
+  transition: background .2s, transform .1s;
+}
+.btn-meebo-primary:hover {
+  background-color: var(--meebo-green-light);
+  border-color:     var(--meebo-green-light);
+  color: #fff;
+  transform: translateY(-1px);
+}
+.btn-meebo-primary:active { transform: scale(.98); }
+
+.btn-meebo-outline {
+  background-color: transparent;
+  border: 2px solid var(--meebo-green);
+  color: var(--meebo-green);
+  border-radius: var(--meebo-radius-sm);
+  font-weight: 600;
+  transition: all .2s;
+}
+.btn-meebo-outline:hover {
+  background-color: var(--meebo-green);
+  color: #fff;
+}
+
+/* ═══════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════ */
+.hero-banner {
+  min-height: 420px;
+  background: linear-gradient(135deg, var(--meebo-dark) 0%, #1B5E20 100%);
+  padding: 60px 0;
+}
+
+.hero-badge {
+  background: rgba(255,255,255,.15);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.3);
+  padding: 6px 16px;
+  border-radius: 99px;
+  font-size: .85rem;
+  font-weight: 500;
+}
+
+.hero-title {
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.2;
+}
+
+.hero-title .highlight {
+  color: var(--meebo-orange);
+  position: relative;
+}
+
+.hero-subtitle {
+  color: rgba(255,255,255,.75);
+  font-size: 1.05rem;
+  max-width: 520px;
+  line-height: 1.7;
+}
+
+.hero-icon {
+  font-size: 9rem;
+  color: rgba(255,255,255,.08);
+  display: block;
+}
+
+/* Stats hero */
+.hero-stats { margin-top: 2rem; }
+.stat-item { display: flex; flex-direction: column; }
+.stat-number {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--meebo-orange);
+  line-height: 1;
+}
+.stat-label {
+  font-size: .78rem;
+  color: rgba(255,255,255,.6);
+  margin-top: 2px;
+}
+.stat-divider {
+  width: 1px;
+  background: rgba(255,255,255,.2);
+  align-self: stretch;
+}
+
+/* ═══════════════════════════════════════════
+   SECTION TITRES
+═══════════════════════════════════════════ */
+.section-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--meebo-dark);
+}
+
+/* ═══════════════════════════════════════════
+   GROUPE CARD
+═══════════════════════════════════════════ */
+.groupe-card {
+  border-radius: var(--meebo-radius) !important;
+  transition: transform .25s, box-shadow .25s;
+  background: #fff;
+}
+.groupe-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover) !important;
+}
+
+.groupe-img-wrapper {
+  height: 180px;
+  overflow: hidden;
+  border-radius: var(--meebo-radius) var(--meebo-radius) 0 0;
+  position: relative;
+  background: var(--meebo-sand);
+}
+
+.groupe-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .4s;
+}
+.groupe-card:hover .groupe-img { transform: scale(1.04); }
+
+.groupe-img-placeholder {
+  width: 100%;
+  height: 100%;
+  background: var(--meebo-sand);
+}
+
+.groupe-overlay {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+}
+
+.tag-usine {
+  background: rgba(0,0,0,.65);
+  color: #fff;
+  font-size: .75rem;
+  padding: 4px 10px;
+  border-radius: 99px;
+}
+
+.urgency-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  background: #D32F2F;
+  color: #fff;
+  font-size: .72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 99px;
+}
+
+.groupe-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--meebo-dark);
+}
+
+.badge-categorie {
+  background: var(--meebo-green-pale);
+  color: var(--meebo-green);
+  font-size: .7rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+/* Prix comparatif */
+.prix-groupe {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--meebo-green);
+}
+.badge-remise {
+  background: #FFECB3;
+  color: #E65100;
+  font-size: .72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+
+/* Progress bar */
+.progress-bar.bg-meebo { background-color: var(--meebo-green) !important; }
+
+/* Avatars mini */
+.avatars-mini { display: flex; }
+.avatar-mini {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  margin-right: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+/* CTA créer groupe */
+.cta-creer-groupe {
+  background: var(--meebo-green-pale);
+  border: 2px dashed var(--meebo-green);
+}
+
+/* ═══════════════════════════════════════════
+   SIDEBAR FILTRES
+═══════════════════════════════════════════ */
+.sidebar-filtres {
+  background: #fff;
+  border: 1px solid var(--meebo-border);
+  border-radius: var(--meebo-radius);
+  padding: 1.25rem;
+}
+
+.filter-title {
+  font-size: .85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: #666;
+  margin-bottom: .75rem;
+  padding-bottom: .5rem;
+  border-bottom: 1px solid var(--meebo-border);
+}
+
+.list-group-item {
+  border: none !important;
+  border-radius: var(--meebo-radius-sm) !important;
+  font-size: .9rem;
+  padding: .45rem .75rem;
+  display: flex;
+  align-items: center;
+  transition: background .15s;
+  color: #444;
+}
+.list-group-item:hover { background: var(--meebo-green-pale); color: var(--meebo-green); }
+.list-group-item.active-filter {
+  background: var(--meebo-green) !important;
+  color: #fff !important;
+  font-weight: 600;
+}
+
+.badge-count {
+  background: #eee;
+  color: #666;
+  font-size: .7rem;
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+
+/* ═══════════════════════════════════════════
+   PRODUCT CARD
+═══════════════════════════════════════════ */
+.product-card {
+  border-radius: var(--meebo-radius) !important;
+  transition: transform .22s, box-shadow .22s;
+  background: #fff;
+}
+.product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-hover) !important;
+}
+
+.product-img-wrapper {
+  height: 200px;
+  overflow: hidden;
+  border-radius: var(--meebo-radius) var(--meebo-radius) 0 0;
+  background: var(--meebo-sand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.product-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .4s;
+}
+.product-card:hover .product-img { transform: scale(1.05); }
+
+.product-img-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--meebo-sand);
+}
+
+/* Badges produit */
+.badge-promo {
+  background: #D32F2F;
+  color: #fff;
+  font-size: .7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  display: inline-block;
+}
+.badge-groupe {
+  background: var(--meebo-green);
+  color: #fff;
+  font-size: .68rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  display: inline-block;
+}
+.badge-usine {
+  background: var(--meebo-orange);
+  color: #fff;
+  font-size: .68rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+/* Wishlist */
+.btn-wishlist {
+  background: rgba(255,255,255,.9);
+  border: none;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all .2s;
+  font-size: 1rem;
+  color: #666;
+}
+.btn-wishlist:hover { background: #fff; color: #D32F2F; transform: scale(1.1); }
+
+/* Prix produit */
+.product-name a:hover { color: var(--meebo-green) !important; }
+.prix-actuel {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--meebo-dark);
+}
+.prix-barre {
+  font-size: .82rem;
+  color: #999;
+  text-decoration: line-through;
+  margin-left: 6px;
+}
+
+/* ═══════════════════════════════════════════
+   PROFESSIONNELS SECTION
+═══════════════════════════════════════════ */
+.pro-card {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.12);
+  transition: background .2s, transform .2s;
+}
+.pro-card:hover {
+  background: rgba(255,255,255,.1);
+  transform: translateY(-3px);
+}
+
+.pro-metier-badge {
+  display: inline-block;
+  background: var(--meebo-orange);
+  color: #fff;
+  font-size: .72rem;
+  font-weight: 700;
+  padding: 3px 12px;
+  border-radius: 99px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+/* ═══════════════════════════════════════════
+   HOW-TO STEPS
+═══════════════════════════════════════════ */
+.howto-step { padding: 1.5rem 1rem; }
+
+.howto-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--meebo-green-pale);
+  color: var(--meebo-green);
+  font-size: 1.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  transition: all .3s;
+}
+.howto-step:hover .howto-icon {
+  background: var(--meebo-green);
+  color: #fff;
+  transform: scale(1.08);
+}
+
+.howto-number {
+  font-size: .75rem;
+  font-weight: 800;
+  color: var(--meebo-green);
+  letter-spacing: .1em;
+}
+
+/* ═══════════════════════════════════════════
+   PAGINATION
+═══════════════════════════════════════════ */
+.pagination-meebo .page-link {
+  border-radius: var(--meebo-radius-sm) !important;
+  margin: 0 2px;
+  color: var(--meebo-green);
+  border-color: var(--meebo-border);
+}
+.pagination-meebo .page-item.active .page-link {
+  background-color: var(--meebo-green);
+  border-color: var(--meebo-green);
+  color: #fff;
+}
+.pagination-meebo .page-link:hover {
+  background-color: var(--meebo-green-pale);
+  color: var(--meebo-green);
+}
+
+/* ═══════════════════════════════════════════
+   EMPTY STATE
+═══════════════════════════════════════════ */
+.empty-state {
+  background: var(--meebo-sand);
+  border-radius: var(--meebo-radius);
+  padding: 3rem;
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .hero-title { font-size: 1.7rem; }
+  .hero-banner { padding: 40px 0; min-height: auto; }
+  .stat-number { font-size: 1.2rem; }
+  .product-img-wrapper { height: 160px; }
+}

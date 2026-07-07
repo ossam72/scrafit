@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}{{ brand.name }} — Scrafit{% endblock %}
+
+{% block extra_css %}
+<style>
+.brand-hero {
+  background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('{{ brand.banner_url }}');
+  background-size: cover;
+  background-position: center;
+  height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  text-align: center;
+}
+.brand-logo-big {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  border: 5px solid white;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+  object-fit: contain;
+}
+.product-card {
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transition: transform 0.2s;
+}
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+}
+.product-img {
+  height: 180px;
+  object-fit: cover;
+  background: #f5f5f5;
+}
+.upload-zone {
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  padding: 40px;
+  text-align: center;
+  background: #fafafa;
+  transition: all 0.2s;
+}
+.upload-zone:hover {
+  border-color: #1a6b3a;
+  background: #f0f8f0;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- HERO BOUTIQUE -->
+<div class="brand-hero" style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('{{ brand.banner_url|default:'' }}'); background-size: cover; background-position: center; height: 300px; display: flex; align-items: center; justify-content: center; color: white; text-align: center;">
+  <div class="text-center">
+    <div class="brand-logo-big d-flex align-items-center justify-content-center mb-3" style="background:{{ brand.background }}">{{ brand.icon }}</div>
+    <h1 class="display-5 fw-bold">{{ brand.name }}</h1>
+    {% if brand.tagline %}
+      <p class="lead opacity-75">{{ brand.tagline }}</p>
+    {% endif %}
+    <span class="badge bg-light text-dark fs-6 py-2 px-4">{{ brand.products_count }} produits</span>
+  </div>
+</div>
+
+<div class="container py-4">
+  {% if brand.description %}
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <p class="mb-0 lead">{{ brand.description }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- FILTRES -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="input-group">
+        <select class="form-select" onchange="location.href='?tri='+this.value">
+          <option value="-created_at" {% if not request.GET.tri or request.GET.tri == '-created_at' %}selected{% endif %}>Nouveautés</option>
+          <option value="price" {% if request.GET.tri == 'price' %}selected{% endif %}>Prix: Croissant</option>
+          <option value="-price" {% if request.GET.tri == '-price' %}selected{% endif %}>Prix: Décroissant</option>
+          <option value="-views_count" {% if request.GET.tri == '-views_count' %}selected{% endif %}>Plus populaires</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRILLE PRODUITS -->
+  <div class="row g-4">
+    {% for p in products %}
+    <div class="col-6 col-md-4 col-lg-3">
+      <div class="card product-card h-100">
+        <a href="{{ p.get_absolute_url }}" class="text-decoration-none">
+          <div class="position-relative">
+            {% if p.main_image %}
+              <img src="{{ p.main_image.image.url }}" class="product-img w-100" alt="{{ p.name }}">
+            {% else %}
+              <div class="product-img w-100 d-flex align-items-center justify-content-center" style="font-size:3rem;color:#ddd">
+                📦
+              </div>
+            {% endif %}
+            {% if p.is_on_sale %}
+              <span class="badge bg-danger position-absolute top-0 start-0 m-2">-{{ p.discount_percent }}%</span>
+            {% endif %}
+          </div>
+          <div class="card-body">
+            <h6 class="card-title text-truncate">{{ p.name }}</h6>
+            <div class="d-flex align-items-center gap-2">
+              <span class="fw-bold text-danger fs-5">{{ p.price|intcomma }} FCFA</span>
+              {% if p.is_on_sale %}
+                <span class="text-muted small"><del>{{ p.compare_price|intcomma }} FCFA</del></span>
+              {% endif %}
+            </div>
+          </div>
+        </a>
+        <div class="card-footer bg-white border-0 pt-0">
+          <form action="{% url 'catalogue:cart_add' p.id %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="btn btn-success w-100">
+              <i class="fas fa-cart-plus me-1"></i> Ajouter
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+      <div class="text-center py-5">
+        <div class="display-1 text-muted mb-3">🏪</div>
+        <p class="lead text-muted">Aucun produit pour le moment</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- PAGINATION -->
+  {% if products.has_pages %}
+  <nav class="mt-5">
+    <ul class="pagination justify-content-center">
+      {% if products.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ products.previous_page_number }}{% if request.GET.tri %}&tri={{ request.GET.tri }}{% endif %}">‹</a>
+        </li>
+      {% endif %}
+      {% for num in products.paginator.page_range %}
+        <li class="page-item {% if products.number == num %}active{% endif %}">
+          <a class="page-link" href="?page={{ num }}{% if request.GET.tri %}&tri={{ request.GET.tri }}{% endif %}">{{ num }}</a>
+        </li>
+      {% endfor %}
+      {% if products.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ products.next_page_number }}{% if request.GET.tri %}&tri={{ request.GET.tri }}{% endif %}">›</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Animation au scroll
+document.addEventListener('DOMContentLoaded', function() {
+  const cards = document.querySelectorAll('.product-card');
+  cards.forEach((card, i) => {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(20px)';
+    setTimeout(() => {
+      card.style.transition = 'all 0.4s ease';
+      card.style.opacity = '1';
+      card.style.transform = 'translateY(0)';
+    }, i * 100);
+  });
+});
+</script>
+<style>
+.jumia-card:hover .img-wrap img { transform:scale(1.05); }
+</style>
+{% endblock %}

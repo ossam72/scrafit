@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+<<<<<<< HEAD
 {% load humanize static %}
 
 {% block title %}Polyraaga — Le marché burkinabè dans votre poche{% endblock %}
@@ -117,9 +118,168 @@
   }
 </style>
 {% endblock %}
+=======
+{% load humanize %}
+{% block title %}Accueil — Scrafit{% endblock %}
+{% block main_class %}{% endblock %}
+>>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
+
+{% block extra_css %}
+<style>
+/* ═══ SCRAFIT JUMIA STYLE ═══ */
+body { background: #f0f0f0; }
+
+/* Ticker */
+.price-ticker { background:#fff; border-bottom:2px solid #080909; padding:5px 0; overflow:hidden; }
+.price-ticker-inner { display:flex; animation:ticker 35s linear infinite; white-space:nowrap; }
+.price-ticker-item { padding:3px 20px; border-right:1px solid #eee; display:inline-flex; align-items:center; gap:8px; font-size:13px; }
+.ticker-label { font-weight:700; color:#222; }
+.ticker-price { color:#1a6b3a; font-weight:800; }
+.ticker-market { color:#888; font-size:11px; }
+@keyframes ticker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+/* Layout principal */
+.main-layout { display:grid; grid-template-columns:220px 1fr; gap:12px; padding:12px 0; }
+@media(max-width:768px){ .main-layout { grid-template-columns:1fr; } .cat-sidebar{display:none;} }
+
+/* Sidebar catégories */
+.cat-sidebar { background:#fff; border-radius:6px; overflow:hidden; height:fit-content; box-shadow:0 1px 3px rgba(0,0,0,.1); }
+.cat-sidebar-title { background:#1a6b3a; color:#fff; padding:12px 16px; font-weight:700; font-size:14px; display:flex; align-items:center; gap:8px; }
+.cat-sidebar-item { padding:10px 16px; border-bottom:1px solid #f5f5f5; font-size:13px; color:#333; text-decoration:none; display:flex; align-items:center; gap:10px; transition:background .15s; }
+.cat-sidebar-item:hover { background:#f9f9f9; color:#1a6b3a; }
+.cat-sidebar-item .icon { font-size:16px; width:20px; }
+
+/* Zone droite */
+.main-right {}
+
+/* Hero slider */
+.hero-slider { position:relative; border-radius:8px; overflow:hidden; margin-bottom:12px; }
+.hero-slide { background:linear-gradient(135deg,#001A26 0%,#00A8E1 50%,#F5A623 100%); padding:40px; color:#fff; min-height:280px; display:flex; align-items:center; }
+.hero-slide h1 { font-size:2rem; font-weight:900; margin-bottom:8px; }
+.hero-slide p { font-size:14px; opacity:.9; margin-bottom:20px; }
+.hero-badge { background:#e8a020; color:#000; font-weight:800; font-size:11px; padding:4px 12px; border-radius:20px; display:inline-block; margin-bottom:10px; text-transform:uppercase; }
+.hero-cta { background:#e8a020; color:#000 !important; font-weight:800; padding:10px 24px; border-radius:4px; text-decoration:none; font-size:14px; display:inline-block; }
+.hero-cta:hover { background:#ffa500; }
+.hero-discount { font-size:3.5rem; font-weight:900; color:#e8a020; line-height:1; }
+.hero-stats { display:flex; gap:20px; margin-top:16px; }
+.stat-box { text-align:center; }
+.stat-num { font-size:1.4rem; font-weight:900; color:#ffc107; }
+.stat-lbl { font-size:10px; opacity:.8; }
+
+/* Strips services */
+.services-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px; }
+@media(max-width:576px){ .services-strip { grid-template-columns:repeat(2,1fr); } }
+.service-item { background:#fff; border-radius:6px; padding:12px; display:flex; align-items:center; gap:10px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+.service-item .sicon { font-size:1.8rem; }
+.service-item .stitle { font-weight:700; font-size:12px; color:#222; }
+.service-item .ssub { font-size:11px; color:#888; }
+
+/* Section titres style Jumia */
+.section-jumia { display:flex; justify-content:space-between; align-items:center; background:#fff; padding:12px 16px; border-radius:6px 6px 0 0; border-bottom:3px solid #e8a020; margin-top:16px; }
+.section-jumia h2 { font-size:15px; font-weight:800; color:#222; margin:0; display:flex; align-items:center; gap:8px; }
+.section-jumia a { font-size:12px; color:#1a6b3a; text-decoration:none; font-weight:700; }
+.section-jumia a:hover { text-decoration:underline; }
+
+/* Flash sale */
+.flash-sale-hd { background:#e74c3c; color:#fff; padding:10px 16px; display:flex; align-items:center; justify-content:space-between; border-radius:6px 6px 0 0; margin-top:16px; }
+.flash-title { font-size:15px; font-weight:800; display:flex; align-items:center; gap:8px; }
+.flash-timer { background:rgba(0,0,0,.2); padding:4px 12px; border-radius:20px; font-size:12px; font-weight:700; }
+
+/* Produits grille */
+.products-grid { background:#fff; padding:12px; display:grid; grid-template-columns:repeat(5,1fr); gap:10px; border-radius:0 0 6px 6px; }
+@media(max-width:992px){ .products-grid { grid-template-columns:repeat(3,1fr); } }
+@media(max-width:576px){ .products-grid { grid-template-columns:repeat(2,1fr); } }
+
+/* Carte produit style Jumia */
+.jumia-card { border:1px solid #eee; border-radius:6px; overflow:hidden; cursor:pointer; transition:box-shadow .2s; background:#fff; }
+.jumia-card:hover { box-shadow:0 4px 16px rgba(0,0,0,.15); }
+.jumia-card .img-wrap { position:relative; height:160px; background:#fafafa; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.jumia-card .img-wrap img { width:100%; height:100%; object-fit:cover; transition:transform .3s; }
+.jumia-card:hover .img-wrap img { transform:scale(1.05); }
+.jumia-card .img-placeholder { font-size:3rem; opacity:.2; }
+.pct-badge { position:absolute; top:6px; left:6px; background:#e74c3c; color:#fff; font-size:10px; font-weight:800; padding:2px 5px; border-radius:3px; }
+.new-badge { position:absolute; top:6px; right:6px; background:#1a6b3a; color:#fff; font-size:10px; font-weight:700; padding:2px 5px; border-radius:3px; }
+.jumia-card .card-info { padding:8px; }
+.jumia-card .pname { font-size:12px; color:#222; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-bottom:4px; min-height:2.4em; line-height:1.2; }
+.jumia-card .price-now { font-size:14px; font-weight:900; color:#e74c3c; }
+.jumia-card .price-old { font-size:11px; color:#aaa; text-decoration:line-through; }
+.jumia-card .market-link { font-size:10px; color:#1a6b3a; font-weight:600; text-decoration:none; display:block; margin:3px 0; }
+.btn-jumia-add { width:100%; background:#e8a020; color:#000; border:none; border-radius:20px; padding:5px 0; font-size:11px; font-weight:800; cursor:pointer; margin-top:4px; transition:background .15s; }
+.btn-jumia-add:hover { background:#ffa500; }
+
+/* Catégories rondes style Jumia */
+.round-cats { background:#fff; padding:16px; border-radius:0 0 6px 6px; }
+.round-cats-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; }
+@media(max-width:768px){ .round-cats-grid { grid-template-columns:repeat(3,1fr); } }
+.round-cat-item { text-align:center; text-decoration:none; }
+.round-cat-circle { width:80px; height:80px; border-radius:50%; background:linear-gradient(135deg,#e8a020,#ffc107); display:flex; align-items:center; justify-content:center; margin:0 auto 6px; font-size:2rem; box-shadow:0 2px 8px rgba(232,160,32,.3); transition:transform .2s; }
+.round-cat-item:hover .round-cat-circle { transform:scale(1.08); }
+.round-cat-name { font-size:11px; font-weight:700; color:#222; }
+.round-cat-promo { font-size:10px; color:#e74c3c; font-weight:700; }
+
+/* Prix marchés */
+.prix-grid { background:#fff; padding:12px; display:grid; grid-template-columns:repeat(4,1fr); gap:10px; border-radius:0 0 6px 6px; }
+@media(max-width:576px){ .prix-grid { grid-template-columns:repeat(2,1fr); } }
+.prix-item { border:1px solid #eee; border-radius:6px; padding:12px; border-left:3px solid #1a6b3a; }
+.prix-item .pitem-name { font-weight:700; font-size:12px; color:#222; margin-bottom:2px; }
+.prix-item .pitem-market { font-size:10px; color:#888; margin-bottom:6px; }
+.prix-item .pitem-price { font-size:16px; font-weight:900; color:#1a6b3a; }
+.prix-item .pitem-unit { font-size:10px; color:#888; }
+.btn-voir-hist { display:block; margin-top:8px; background:#1a6b3a; color:#fff; text-align:center; border-radius:4px; padding:4px; font-size:11px; font-weight:700; text-decoration:none; }
+.btn-voir-hist:hover { background:#2d9653; color:#fff; }
+
+/* Bannière promo */
+.promo-banner-full { border-radius:8px; padding:24px 28px; color:#fff; margin-top:16px; display:flex; align-items:center; justify-content:space-between; }
+.promo-banner-full h3 { font-size:1.3rem; font-weight:800; margin:0 0 6px; }
+.promo-banner-full p { font-size:13px; opacity:.9; margin:0 0 12px; }
+
+/* Carrousel accueil (style Amazon) */
+.home-hero-carousel { background:#131921; }
+.home-hero-carousel .carousel-inner { min-height:280px; }
+.home-hero-slide {
+  min-height:280px;
+  display:flex;
+  align-items:center;
+  background-size:cover;
+  background-position:center;
+  color:#fff;
+  padding:32px 0;
+}
+.home-hero-slide .hero-badge { background:#febd69; color:#111; }
+.home-hero-slide .hero-cta { background:#febd69; color:#111 !important; }
+.home-hero-slide .hero-cta:hover { background:#f3a847; }
+.home-hero-slide h1 { font-size:clamp(1.35rem, 3vw, 2rem); font-weight:900; margin-bottom:8px; text-shadow:0 1px 8px rgba(0,0,0,.35); }
+.home-hero-slide p { font-size:14px; opacity:.95; margin-bottom:18px; text-shadow:0 1px 4px rgba(0,0,0,.4); }
+.home-hero-slide.slide-dark-text h1,
+.home-hero-slide.slide-dark-text p { color:#111; text-shadow:none; }
+.home-hero-slide.slide-dark-text .hero-badge { background:#131921; color:#fff; }
+.home-hero-slide.slide-dark-text .hero-cta { background:#131921; color:#fff !important; }
+.home-hero-carousel .carousel-indicators { margin-bottom:12px; }
+.home-hero-carousel .carousel-indicators [data-bs-target] {
+  width:10px; height:10px; border-radius:50%; border:0; opacity:.5;
+}
+.home-hero-carousel .carousel-indicators .active { opacity:1; background:#febd69; }
+.home-hero-carousel .carousel-control-prev,
+.home-hero-carousel .carousel-control-next {
+  width:48px; opacity:1;
+}
+.home-hero-carousel .carousel-control-prev-icon,
+.home-hero-carousel .carousel-control-next-icon {
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));
+  width:2.2rem; height:2.2rem;
+}
+.home-hero-carousel .carousel-control-prev { left:8px; }
+.home-hero-carousel .carousel-control-next { right:8px; }
+@media(max-width:576px){
+  .home-hero-carousel .carousel-inner { min-height:240px; }
+  .home-hero-slide { min-height:240px; padding:24px 0; }
+}
+</style>
+{% endblock %}
 
 {% block content %}
 
+<<<<<<< HEAD
 <div class="pr-hero-carousel">
   <div class="swiper heroSwiper">
     <div class="swiper-wrapper">
@@ -168,6 +328,29 @@
         </a>
       </div>
 
+=======
+<!-- TICKER PRIX -->
+<div class="price-ticker">
+  <div class="container-fluid px-3">
+    <div class="price-ticker-inner">
+      {% for r in ticker_prices %}
+      <div class="price-ticker-item">
+        <span class="ticker-label">{{ r.product.name }}</span>
+        <span class="ticker-price">{{ r.price|intcomma }} FCFA</span>
+        <span class="ticker-market">📍 {{ r.market.name }}</span>
+      </div>
+      {% empty %}
+      <div class="price-ticker-item"><span class="ticker-label">🌾 Riz 50kg</span><span class="ticker-price">22 000 FCFA</span><span class="ticker-market">📍 Gounghin</span></div>
+      <div class="price-ticker-item"><span class="ticker-label">🌽 Maïs 50kg</span><span class="ticker-price">15 000 FCFA</span><span class="ticker-market">📍 Rood Woko</span></div>
+      {% endfor %}
+      {% for r in ticker_prices %}
+      <div class="price-ticker-item">
+        <span class="ticker-label">{{ r.product.name }}</span>
+        <span class="ticker-price">{{ r.price|intcomma }} FCFA</span>
+        <span class="ticker-market">📍 {{ r.market.name }}</span>
+      </div>
+      {% endfor %}
+>>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
     </div>
 
     <div class="swiper-button-prev pr-hero-nav"></div>
@@ -176,6 +359,7 @@
   </div>
 </div>
 
+<<<<<<< HEAD
 <section class="section-piliers py-5 bg-white">
   <div class="container">
     <div class="text-center mb-5">
@@ -215,11 +399,80 @@
           <p class="pilier-card__desc">Tous les services : artisans, transport, prestations diverses.</p>
           <div class="pilier-card__cta">Trouver un pro <i class="ti ti-arrow-right ms-1"></i></div>
         </a>
+=======
+<!-- CARROUSEL PRINCIPAL (images / promos défilantes, façon Amazon) -->
+<div id="homeHeroCarousel" class="carousel slide home-hero-carousel" data-bs-ride="carousel" data-bs-interval="5500" data-bs-pause="hover">
+  <div class="carousel-indicators">
+    <button type="button" data-bs-target="#homeHeroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+    <button type="button" data-bs-target="#homeHeroCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+    <button type="button" data-bs-target="#homeHeroCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+    <button type="button" data-bs-target="#homeHeroCarousel" data-bs-slide-to="3" aria-label="Slide 4"></button>
+  </div>
+  <div class="carousel-inner">
+    <div class="carousel-item active">
+      <div class="home-hero-slide" style="background-image:linear-gradient(105deg, rgba(19,25,33,.88) 0%, rgba(35,47,62,.65) 45%, rgba(0,86,120,.4) 100%), url('https://images.unsplash.com/photo-1488459716781-31db52582fe1?auto=format&amp;fit=crop&amp;w=1600&amp;q=80');">
+        <div class="container">
+          <div class="row align-items-center">
+            <div class="col-lg-8">
+              <div class="hero-badge">🌍 Plateforme africaine</div>
+              <h1>Le marché africain dans votre poche</h1>
+              <p>Achetez en ligne, payez Orange Money, Moov ou Wave. Livraison partout au Burkina Faso.</p>
+              <a href="{% url 'catalogue:product_list' %}" class="hero-cta"><i class="fas fa-shopping-bag me-2"></i>Acheter maintenant</a>
+            </div>
+            <div class="col-lg-4 d-none d-md-block text-center">
+              <div class="hero-stats justify-content-center" style="display:flex;gap:16px;margin-top:8px">
+                <div class="stat-box"><div class="stat-num">{{ products_count }}+</div><div class="stat-lbl">Produits</div></div>
+                <div class="stat-box"><div class="stat-num">{{ markets_count }}</div><div class="stat-lbl">Marchés</div></div>
+                <div class="stat-box"><div class="stat-num">{{ price_records_count }}+</div><div class="stat-lbl">Prix suivis</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+>>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
+      </div>
+    </div>
+    <div class="carousel-item">
+      <div class="home-hero-slide slide-dark-text" style="background-image:linear-gradient(135deg, rgba(245,255,235,.94) 0%, rgba(210,245,215,.93) 100%), url('https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&amp;fit=crop&amp;w=1600&amp;q=80'); background-size:cover; background-position:center;">
+        <div class="container py-4">
+          <div class="hero-badge">Nouveau</div>
+          <h1>Santé &amp; bien-être</h1>
+          <p>Prenez soin de vous et de votre famille — compléments, soins, épicerie saine.</p>
+          <a href="{% url 'catalogue:product_list' %}" class="hero-cta">Découvrir</a>
+        </div>
+      </div>
+    </div>
+    <div class="carousel-item">
+      <div class="home-hero-slide" style="background-image:linear-gradient(to right, rgba(19,25,33,.92), rgba(19,25,33,.55)), url('https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&amp;fit=crop&amp;w=1600&amp;q=80');">
+        <div class="container py-4">
+          <div class="hero-badge">High-tech</div>
+          <h1>Électronique &amp; accessoires</h1>
+          <p>Smartphones, accessoires et gadgets — livrés chez vous.</p>
+          <a href="{% url 'catalogue:product_list' %}?categorie=electronique" class="hero-cta">Voir les offres</a>
+        </div>
+      </div>
+    </div>
+    <div class="carousel-item">
+      <div class="home-hero-slide" style="background-image:linear-gradient(120deg, rgba(230,126,34,.9) 0%, rgba(211,84,0,.85) 100%), url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&amp;fit=crop&amp;w=1600&amp;q=80');">
+        <div class="container py-4">
+          <div class="hero-badge">Produits locaux</div>
+          <h1>Céréales, légumes &amp; artisanat</h1>
+          <p>Soutenez les producteurs burkinabè — qualité du terroir.</p>
+          <a href="{% url 'catalogue:product_list' %}?categorie=cereales" class="hero-cta">Explorer</a>
+        </div>
       </div>
     </div>
   </div>
-</section>
+  <button class="carousel-control-prev" type="button" data-bs-target="#homeHeroCarousel" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Précédent</span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#homeHeroCarousel" data-bs-slide="next">
+    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Suivant</span>
+  </button>
+</div>
 
+<<<<<<< HEAD
 <div style="text-align:center;margin:-20px 0 32px">
   <a href="{% url 'catalogue:group_buy_list' %}" style="background:#c0622a;color:#fff;padding:12px 28px;border-radius:99px;text-decoration:none;font-weight:700;font-size:.95rem;">
     🏗️ Voir tous les groupements PolyMeebo →
@@ -358,5 +611,233 @@ const heroSwiper = new Swiper('.heroSwiper', {
 function scrollCarousel(trackId, direction) {
   document.getElementById(trackId).scrollBy({ left: direction * 280, behavior: 'smooth' });
 }
+=======
+<div class="container">
+
+  <!-- LAYOUT PRINCIPAL -->
+  <div class="main-layout">
+
+    <!-- SIDEBAR CATÉGORIES -->
+    <aside class="cat-sidebar">
+      <div class="cat-sidebar-title">
+        <i class="fas fa-bars"></i> Toutes les catégories
+      </div>
+      <a href="{% url 'catalogue:product_list' %}?categorie=cereales" class="cat-sidebar-item">
+        <span class="icon">🌾</span> Céréales & Farines
+      </a>
+      <a href="{% url 'catalogue:product_list' %}?categorie=legumes" class="cat-sidebar-item">
+        <span class="icon">🥦</span> Légumes & Fruits
+      </a>
+      <a href="{% url 'catalogue:product_list' %}?categorie=electronique" class="cat-sidebar-item">
+        <span class="icon">📱</span> Téléphones & Tech
+      </a>
+      <a href="{% url 'catalogue:product_list' %}?categorie=artisanat" class="cat-sidebar-item">
+        <span class="icon">🎨</span> Artisanat local
+      </a>
+      <a href="{% url 'catalogue:product_list' %}?categorie=vetements" class="cat-sidebar-item">
+        <span class="icon">👗</span> Vêtements & Mode
+      </a>
+      <a href="{% url 'catalogue:product_list' %}" class="cat-sidebar-item">
+        <span class="icon">🏠</span> Maison & Cuisine
+      </a>
+      <a href="{% url 'catalogue:product_list' %}" class="cat-sidebar-item">
+        <span class="icon">🌿</span> Agriculture & Élevage
+      </a>
+      <a href="{% url 'catalogue:product_list' %}" class="cat-sidebar-item">
+        <span class="icon">⚽</span> Sports & Loisirs
+      </a>
+      <a href="{% url 'catalogue:product_list' %}" class="cat-sidebar-item">
+        <span class="icon">🧴</span> Beauté & Santé
+      </a>
+      <a href="{% url 'prices:dashboard' %}" class="cat-sidebar-item" style="color:#1a6b3a;font-weight:700">
+        <span class="icon">📊</span> Prix des marchés
+      </a>
+    </aside>
+
+    <!-- ZONE DROITE -->
+    <div class="main-right">
+
+      <!-- STRIPS SERVICES -->
+      <div class="services-strip">
+        <div class="service-item">
+          <span class="sicon">⚡</span>
+          <div><div class="stitle">Ventes Flash</div><div class="ssub">Jusqu'à -50%</div></div>
+        </div>
+        <div class="service-item">
+          <span class="sicon">🛵</span>
+          <div><div class="stitle">Livraison rapide</div><div class="ssub">24-48h Ouaga</div></div>
+        </div>
+        <div class="service-item">
+          <span class="sicon">💳</span>
+          <div><div class="stitle">Mobile Money</div><div class="ssub">Orange · Moov · Wave</div></div>
+        </div>
+        <div class="service-item">
+          <span class="sicon">📊</span>
+          <div><div class="stitle">Prix marchés</div><div class="ssub">Temps réel</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- VENTES FLASH -->
+  <div class="flash-sale-hd">
+    <div class="flash-title">
+      <i class="fas fa-bolt"></i> Ventes Flash
+    </div>
+    <div class="flash-timer" id="timer">⏱ 02:00:00</div>
+    <a href="{% url 'catalogue:product_list' %}" style="color:#fff;font-size:12px;font-weight:700;text-decoration:none">Voir plus ›</a>
+  </div>
+  <div class="products-grid">
+    {% for p in featured_products %}
+    <div class="jumia-card" onclick="window.location='{{ p.get_absolute_url }}'">
+      <div class="img-wrap">
+        {% if p.main_image %}<img src="{{ p.main_image.image.url }}" alt="{{ p.name }}">
+        {% else %}<div class="img-placeholder">🛒</div>{% endif %}
+        {% if p.is_on_sale %}<span class="pct-badge">-{{ p.discount_percent }}%</span>{% endif %}
+      </div>
+      <div class="card-info">
+        <div class="pname">{{ p.name }}</div>
+        <div class="price-now">{{ p.price|intcomma }} FCFA</div>
+        {% if p.is_on_sale %}<div class="price-old">{{ p.compare_price|intcomma }} FCFA</div>{% endif %}
+        <a href="{% url 'prices:product_prices' p.slug %}" onclick="event.stopPropagation()" class="market-link">
+          <i class="fas fa-chart-line me-1"></i>Prix sur les marchés
+        </a>
+        <form action="{% url 'catalogue:cart_add' p.id %}" method="post" onclick="event.stopPropagation()">
+          {% csrf_token %}<input type="hidden" name="quantity" value="1">
+          <button class="btn-jumia-add"><i class="fas fa-cart-plus me-1"></i>Ajouter</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+<!-- TOUS VOS ESSENTIELS -->
+  <div class="section-jumia">
+    <h2>🛍️ Tous vos essentiels</h2>
+    <a href="{% url 'catalogue:product_list' %}">Voir tout ›</a>
+  </div>
+  <div class="round-cats" style="padding:20px; background:white; border-radius:0 0 12px 12px">
+    <div class="round-cats-grid">
+      {% for cat in essentials %}
+      <a href="{{ cat.get_target_url }}" class="round-cat-item">
+        <div class="round-cat-circle" style="background:linear-gradient(135deg,#e8a020,#ffc107); width:90px; height:90px; display:flex; align-items:center; justify-content:center; margin:0 auto 8px; border-radius:50%; box-shadow:0 3px 10px rgba(0,0,0,0.15)">
+          <span style="font-size:1.8rem">{{ cat.icon|default:'📦' }}</span>
+        </div>
+        <div class="round-cat-name" style="font-size:12px; font-weight:700; color:#222; text-align:center; display:block">{{ cat.name }}</div>
+        {% if cat.promo_label %}
+          <div class="round-cat-promo" style="font-size:9px; background:#e74c3c; color:white; padding:2px 6px; border-radius:10px; display:inline-block; margin-top:4px">{{ cat.promo_label }}</div>
+        {% endif %}
+      </a>
+      {% endfor %}
+      <a href="{% url 'prices:dashboard' %}" class="round-cat-item" style="text-decoration:none">
+        <div class="round-cat-circle" style="background:linear-gradient(135deg,#1a6b3a,#2d9653); width:90px; height:90px; display:flex; align-items:center; justify-content:center; margin:0 auto 8px; border-radius:50%; box-shadow:0 3px 10px rgba(0,0,0,0.15)">
+          <span style="font-size:1.8rem">📈</span>
+        </div>
+        <div class="round-cat-name" style="font-size:12px; font-weight:700; color:#222; text-align:center; display:block">Prix marchés</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- BOUTIQUES OFFICIELLES -->
+  {% if brands %}
+  <div class="section-jumia mt-3" style="background:linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius:12px; padding:1px">
+    <div class="section-jumia" style="background:none; border:none; padding:12px 16px; margin:0">
+      <h2 style="color:white; text-shadow:0 1px 3px rgba(0,0,0,0.3)">🏪 Boutiques officielles</h2>
+      <a href="#" style="color:#ffc107; font-weight:700">Voir toutes ›</a>
+    </div>
+    <div class="products-grid" style="border-radius:0 0 12px 12px; background:white; padding:12px">
+      {% for b in brands %}
+      <div class="jumia-card" onclick="window.location='{{ b.get_absolute_url }}'" style="cursor:pointer">
+        <div class="img-wrap" style="height:140px; background:#f8f9fa; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden">
+          <span style="font-size:3rem; opacity:.3">{{ b.icon }}</span>
+        </div>
+        <div class="card-info p-2">
+          <div class="pname" style="font-size:13px; font-weight:700; color:#222">{{ b.name }}</div>
+          <div style="font-size:11px; color:#888; margin:3px 0">{{ b.products_count }} produits</div>
+          {% if b.tagline %}
+            <div style="font-size:10px; color:#e8a020; font-weight:600; line-height:1.3">{{ b.tagline }}</div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- PRIX DU JOUR -->
+  <div class="section-jumia">
+    <h2>📊 Prix du jour sur les marchés</h2>
+    <a href="{% url 'prices:dashboard' %}">Tableau complet ›</a>
+  </div>
+  <div class="prix-grid">
+    {% for r in latest_prices %}
+    <div class="prix-item">
+      <div class="pitem-name">{{ r.product.name }}</div>
+      <div class="pitem-market">📍 {{ r.market.name }}</div>
+      <div class="pitem-price">{{ r.price|intcomma }} FCFA</div>
+      <div class="pitem-unit">/ {{ r.unit }}</div>
+      <a href="{% url 'prices:product_prices' r.product.slug %}" class="btn-voir-hist">
+        <i class="fas fa-chart-line me-1"></i>Voir l'historique
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- BANNIÈRE VENDEUR -->
+  <div class="promo-banner-full mt-4" style="background:linear-gradient(90deg,#1a6b3a,#2d9653)">
+    <div>
+      <h3>🏪 Vendez sur Scrafit</h3>
+      <p>Rejoignez des milliers de vendeurs et touchez des acheteurs partout au Burkina.</p>
+      <a href="{% url 'users:register' %}" class="hero-cta">S'inscrire gratuitement →</a>
+    </div>
+    <div style="font-size:5rem;opacity:.2" class="d-none d-md-block">🌍</div>
+  </div>
+
+  <!-- NOUVEAUTÉS -->
+  <div class="section-jumia">
+    <h2>🆕 Nouveaux produits</h2>
+    <a href="{% url 'catalogue:product_list' %}">Voir tout ›</a>
+  </div>
+  <div class="products-grid" style="border-radius:0 0 6px 6px;margin-bottom:20px">
+    {% for p in recent_products %}
+    <div class="jumia-card" onclick="window.location='{{ p.get_absolute_url }}'">
+      <div class="img-wrap">
+        {% if p.main_image %}<img src="{{ p.main_image.image.url }}" alt="{{ p.name }}">
+        {% else %}<div class="img-placeholder">🛒</div>{% endif %}
+        <span class="new-badge">Nouveau</span>
+      </div>
+      <div class="card-info">
+        <div class="pname">{{ p.name }}</div>
+        <div class="price-now">{{ p.price|intcomma }} FCFA</div>
+        <form action="{% url 'catalogue:cart_add' p.id %}" method="post" onclick="event.stopPropagation()">
+          {% csrf_token %}<input type="hidden" name="quantity" value="1">
+          <button class="btn-jumia-add">Ajouter au panier</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Compte à rebours ventes flash
+function updateTimer() {
+  const now = new Date();
+  const end = new Date(now);
+  end.setHours(23, 59, 59, 0);
+  let diff = Math.floor((end - now) / 1000);
+  const h = Math.floor(diff / 3600).toString().padStart(2,'0');
+  const m = Math.floor((diff % 3600) / 60).toString().padStart(2,'0');
+  const s = (diff % 60).toString().padStart(2,'0');
+  const el = document.getElementById('timer');
+  if(el) el.textContent = `⏱ ${h}:${m}:${s}`;
+}
+updateTimer();
+setInterval(updateTimer, 1000);
+>>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
 </script>
 {% endblock %}

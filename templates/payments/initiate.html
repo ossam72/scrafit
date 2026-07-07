@@ -4,6 +4,7 @@
 {% block title %}Paiement — Polyraaga{% endblock %}
 
 {% block content %}
+<<<<<<< HEAD
 <style>
   .pay-wrap { max-width: 520px; margin: 40px auto; padding: 0 16px; font-family: 'Inter', sans-serif; }
   .pay-card { background: #fff; border-radius: 20px; padding: 32px; border: 1px solid #eee; }
@@ -94,6 +95,68 @@
         <span>Total à payer</span>
         <span>{{ order.total|intcomma }} FCFA</span>
       </div>
+=======
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm border-0 rounded-4 p-4">
+      <h3 class="fw-bold mb-2">💳 Choisir le mode de paiement</h3>
+      <p class="text-muted mb-4">Commande <strong>#{{ order.reference }}</strong> — Total : <strong class="text-success">{{ order.total|intcomma }} FCFA</strong></p>
+
+      <!-- Zone de service -->
+      {% if service_zone %}
+      <div class="alert alert-info border-0 rounded-3 mb-3">
+        <div class="d-flex align-items-center gap-2">
+          <span class="fs-5">📍</span>
+          <div>
+            <strong>{{ service_zone.name }} ({{ service_zone.city }})</strong>
+            {% if service_available %}
+              <span class="badge bg-success ms-2">✓ Service disponible</span>
+            {% elif service_zone.status == 'coming_soon' %}
+              <span class="badge bg-warning text-dark ms-2">⏳ Bientôt disponible</span>
+            {% else %}
+              <span class="badge bg-secondary ms-2">En attente</span>
+            {% endif %}
+          </div>
+        </div>
+        {% if not service_available and zone_message %}
+          <small class="text-muted d-block mt-1">{{ zone_message }}</small>
+        {% endif %}
+        {% if payment_allowed %}
+          <small class="text-success d-block mt-1">💳 Paiement autorisé</small>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="alert alert-warning border-0 rounded-3 mb-3">
+        <div class="d-flex align-items-center gap-2">
+          <span class="fs-5">📍</span>
+          <div>
+            <strong>Zone non détectée</strong>
+            <span class="badge bg-info ms-2">Géolocalisation en cours...</span>
+          </div>
+        </div>
+        <small class="text-muted d-block mt-1">Le paiement est autorisé partout au Burkina Faso</small>
+      </div>
+      {% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Mode de paiement</label>
+          <div class="d-grid gap-2">
+            {% for val, label in payment_methods %}
+            <label class="border rounded-3 p-3 d-flex align-items-center gap-3 cursor-pointer" style="cursor:pointer">
+              <input type="radio" name="method" value="{{ val }}" {% if forloop.first %}checked{% endif %}>
+              <span>{{ label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="mb-3" id="phone-field">
+          <label class="form-label fw-semibold">Numéro de téléphone Mobile Money</label>
+          <input type="tel" name="phone" class="form-control" placeholder="Ex: 0022670000000">
+        </div>
+        <button class="btn btn-scrafit-gold w-100 py-2 fw-bold">Payer {{ order.total|intcomma }} FCFA →</button>
+      </form>
+>>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
     </div>
 
     <form method="post">
@@ -151,6 +214,7 @@
 </div>
 {% endblock %}
 
+<<<<<<< HEAD
 {% extends 'base.html' %}
 {% block content %}
 <div class="container py-5" style="max-width:480px">
@@ -164,3 +228,82 @@
   </form>
 </div>
 {% endblock %}
+=======
+{% block extra_js %}
+<script>
+// Géolocalisation automatique
+document.addEventListener('DOMContentLoaded', function() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+
+                // Mettre à jour la session
+                fetch('/api/users/location/update/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    },
+                    body: JSON.stringify({
+                        latitude: lat,
+                        longitude: lng
+                    })
+                }).then(response => response.json()).then(data => {
+                    if (data.success) {
+                        console.log('Localisation mise à jour:', lat, lng);
+                        // Recharger la page pour afficher la nouvelle zone
+                        location.reload();
+                    }
+                }).catch(error => {
+                    console.error('Erreur géolocalisation:', error);
+                });
+            },
+            function(error) {
+                console.log('Géolocalisation refusée ou indisponible:', error.message);
+                // Afficher un message pour demander la permission
+                showLocationPrompt();
+            }
+        );
+    } else {
+        console.log('Géolocalisation non supportée par ce navigateur');
+    }
+});
+
+function showLocationPrompt() {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = 'alert alert-info border-0 rounded-3 mb-3';
+    alertDiv.innerHTML = `
+        <div class="d-flex align-items-center gap-2">
+            <span class="fs-5">📍</span>
+            <div>
+                <strong>Activer la géolocalisation</strong>
+                <span class="badge bg-primary ms-2">Améliorer l'expérience</span>
+            </div>
+        </div>
+        <small class="text-muted d-block mt-1">
+            Autorisez l'accès à votre position pour bénéficier d'un service personnalisé dans votre zone
+        </small>
+        <button class="btn btn-sm btn-primary mt-2" onclick="requestLocation()">Activer maintenant</button>
+    `;
+
+    const container = document.querySelector('.card');
+    container.insertBefore(alertDiv, container.firstChild.nextSibling);
+}
+
+function requestLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                location.reload(); // Recharger pour appliquer la nouvelle localisation
+            },
+            function(error) {
+                alert('Impossible d\'accéder à votre position. Le paiement reste possible.');
+            }
+        );
+    }
+}
+</script>
+{% endblock %}
+>>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36

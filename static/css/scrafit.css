@@ -4,6 +4,11 @@
 ═══════════════════════════════════════ */
 
 :root {
+  /* Header façon Amazon (barre principale + sous-barre + bouton recherche) */
+  --amazon-header:      #131921;
+  --amazon-header-sub:  #232f3e;
+  --amazon-search:      #febd69;
+  --amazon-search-hover:#f3a847;
   --green:       #1a6b3a;
   --green-light: #2d9653;
   --green-dark:  #0d4a28;
@@ -28,9 +33,9 @@ body {
   font-size: 14px;
 }
 
-/* ── TOP BAR ── */
+/* ── TOP BAR (palette Amazon : #131921) ── */
 .scrafit-topbar {
-  background: var(--green-dark);
+  background-color: #131921 !important;
   color: #fff;
   font-size: 12px;
   padding: 5px 0;
@@ -40,10 +45,15 @@ body {
 .scrafit-topbar a:hover { color: #fff; text-decoration: underline; }
 
 /* ── NAVBAR ── */
-.scrafit-nav {
-  background: var(--green) !important;
+.scrafit-nav,
+nav.scrafit-nav.navbar,
+nav.navbar.scrafit-nav.sticky-top {
+  background: #131921 !important;
+  background-color: #131921 !important;
+  background-image: none !important;
   padding: 10px 0 !important;
   box-shadow: 0 2px 6px rgba(0,0,0,.2);
+  --bs-navbar-bg: #131921;
 }
 .scrafit-nav .navbar-brand {
   font-size: 1.8rem;
@@ -51,21 +61,32 @@ body {
   color: #fff !important;
   letter-spacing: -1px;
 }
-.scrafit-nav .navbar-brand span { color: var(--gold-light); }
+.scrafit-nav .navbar-brand span { color: var(--amazon-search); }
 
-/* Search */
+/* Search (bouton jaune-orangé type Amazon.fr) */
 .scrafit-search { flex: 1; max-width: 680px; margin: 0 16px; }
-.scrafit-search .input-group { border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 2px var(--gold); }
+.scrafit-search .input-group {
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px var(--amazon-search);
+}
 .scrafit-search input {
   border: none; height: 42px; font-size: 14px;
   padding: 0 14px;
 }
 .scrafit-search input:focus { box-shadow: none; outline: none; }
 .scrafit-search .btn {
-  background: var(--gold); border: none;
-  width: 50px; height: 42px; color: #fff; font-size: 1rem;
+  background: var(--amazon-search);
+  border: none;
+  width: 50px;
+  height: 42px;
+  color: #111;
+  font-size: 1rem;
 }
-.scrafit-search .btn:hover { background: var(--gold-light); }
+.scrafit-search .btn:hover {
+  background: var(--amazon-search-hover);
+  color: #111;
+}
 
 /* Nav links */
 .nav-link-white {
@@ -96,9 +117,9 @@ body {
   right: -8px;
 }
 
-/* ── CATEGORY NAV BAR ── */
+/* ── CATEGORY NAV BAR (Amazon : #232f3e) ── */
 .scrafit-catbar {
-  background: var(--green-dark);
+  background-color: #232f3e !important;
   padding: 0;
 }
 .scrafit-catbar .container { display: flex; align-items: center; }

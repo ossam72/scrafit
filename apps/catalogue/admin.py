@@ -1,9 +1,21 @@
 from django.contrib import admin
 from .models import (
     Category, Product, ProductImage, Review,
+<<<<<<< HEAD
     Cart, CartItem, GroupBuy, GroupBuyParticipant,
     WishlistItem, GroupDemand
 )
+=======
+    Cart, CartItem, EssentialCategory, Brand,
+)
+
+
+class ProductImageInline(admin.TabularInline):
+    model = ProductImage
+    extra = 3
+    fields = ['image', 'alt_text', 'is_main', 'order']
+
+>>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -32,6 +44,7 @@ class ProductImageAdmin(admin.ModelAdmin):
 @admin.register(Review)
 class ReviewAdmin(admin.ModelAdmin):
     list_display  = ['product', 'user', 'rating', 'is_approved', 'created_at']
+<<<<<<< HEAD
     list_filter   = ['is_approved', 'rating']
     list_editable = ['is_approved']
     search_fields = ['product__name', 'user__email']
@@ -60,3 +73,30 @@ class GroupDemandAdmin(admin.ModelAdmin):
 class WishlistItemAdmin(admin.ModelAdmin):
     list_display = ['user', 'product', 'city', 'created_at']
     list_filter  = ['city']
+=======
+    list_editable = ['is_approved']
+
+
+@admin.register(EssentialCategory)
+class EssentialCategoryAdmin(admin.ModelAdmin):
+    list_display        = ['name', 'promo_label', 'order', 'is_active']
+    list_editable       = ['order', 'is_active']
+    list_filter         = ['is_active']
+    prepopulated_fields = {'slug': ('name',)}
+    search_fields       = ['name']
+
+
+@admin.register(Brand)
+class BrandAdmin(admin.ModelAdmin):
+    list_display        = ['name', 'is_official', 'is_featured', 'order']
+    list_editable       = ['is_featured', 'order']
+    list_filter         = ['is_official', 'is_featured']
+    prepopulated_fields = {'slug': ('name',)}
+    filter_horizontal   = ['products']
+    search_fields       = ['name']
+    readonly_fields     = ['products_count']
+
+    def products_count(self, obj):
+        return obj.products.filter(status='active').count()
+    products_count.short_description = 'Produits actifs'
+>>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36

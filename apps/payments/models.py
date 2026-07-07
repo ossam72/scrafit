@@ -16,7 +16,11 @@ class Payment(models.Model):
         WAVE         = 'wave',         _('Wave')
         CASH         = 'cash',         _('Paiement à la livraison')
         CINETPAY     = 'cinetpay',     _('CinetPay (carte)')
+<<<<<<< HEAD
         YENGAPAY     = 'yengapay',     _('Yenga Pay')
+=======
+        SCRAFITPAY   = 'scrafit_wallet', _('ScrafitPay Wallet')
+>>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
 
     class Status(models.TextChoices):
         PENDING   = 'pending',   _('En attente')
@@ -83,3 +87,7 @@ class Refund(models.Model):
 
     def __str__(self):
         return f"Remboursement {self.amount} FCFA — {self.payment}"
+
+
+# ScrafitPay (portefeuille & séquestre) — import pour migrations Django
+from .wallet_models import Escrow, Wallet, WalletTransaction  # noqa: E402,F401

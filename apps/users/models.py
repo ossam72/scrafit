@@ -30,6 +30,15 @@ class User(AbstractUser):
     orange_money_number = models.CharField(max_length=20, blank=True)
     moov_money_number   = models.CharField(max_length=20, blank=True)
     wave_number         = models.CharField(max_length=20, blank=True)
+
+    # Géolocalisation
+    latitude          = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True,
+                                           verbose_name=_('Latitude'))
+    longitude         = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True,
+                                           verbose_name=_('Longitude'))
+    location_updated  = models.DateTimeField(null=True, blank=True,
+                                             verbose_name=_('Dernière mise à jour de la localisation'))
+
     created_at        = models.DateTimeField(auto_now_add=True)
     updated_at        = models.DateTimeField(auto_now=True)
 

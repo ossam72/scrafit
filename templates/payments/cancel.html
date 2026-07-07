@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5 text-center">
+  <h1 class="h3 text-warning fw-bold">Paiement annulé</h1>
+  <p>Votre commande #{{ order.reference }} reste en attente.</p>
+  <a href="{% url 'catalogue:cart' %}" class="btn btn-scrafit mt-3">Retour au panier</a>
+</div>
+{% endblock %}

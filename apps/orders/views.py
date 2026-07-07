@@ -88,7 +88,7 @@ def checkout(request):
 
         cart.items.all().delete()
         messages.success(request, f'Commande #{order.reference} créée !')
-        return redirect('payments:initiate', order_id=order.id)
+        return redirect('payments:payment', order_id=order.id)
 
     context = {
         'cart': cart,

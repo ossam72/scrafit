@@ -1,26 +1,52 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm
 from .models import User
 
 
-class UserRegistrationForm(UserCreationForm):
-    email      = forms.EmailField(required=True)
-    first_name = forms.CharField(max_length=100, required=True, label='Prénom')
-    last_name  = forms.CharField(max_length=100, required=True, label='Nom')
-    phone      = forms.CharField(max_length=20, required=False, label='Téléphone')
-    role       = forms.ChoiceField(choices=[
-        ('buyer', 'Acheteur'), ('seller', 'Vendeur'),
-    ], label='Je suis')
+class LoginForm(AuthenticationForm):
+    username = forms.EmailField(
+        widget=forms.EmailInput(attrs={
+            'class':       'auth-input',
+            'placeholder': 'vous@exemple.com',
+        })
+    )
+    password = forms.CharField(
+        widget=forms.PasswordInput(attrs={
+            'class':       'auth-input',
+            'placeholder': '••••••••',
+        })
+    )
+
+
+class RegisterForm(forms.ModelForm):
+    password1 = forms.CharField(
+        widget=forms.PasswordInput(attrs={'class': 'auth-input', 'placeholder': '••••••••'})
+    )
+    password2 = forms.CharField(
+        widget=forms.PasswordInput(attrs={'class': 'auth-input', 'placeholder': '••••••••'})
+    )
+    phone        = forms.CharField(required=False, max_length=20)
+    city         = forms.CharField(required=False, max_length=100)
+    account_type = forms.ChoiceField(choices=[
+        ('buyer',    'Acheteur'),
+        ('seller',   'Vendeur'),
+        ('provider', 'Prestataire'),
+    ], required=False)
 
     class Meta:
-        model = User
-        fields = ['username', 'email', 'first_name', 'last_name',
-                  'phone', 'role', 'password1', 'password2']
+        model  = User
+        fields = ['first_name', 'last_name', 'email']
 
+    def clean(self):
+        cleaned = super().clean()
+        p1 = cleaned.get('password1')
+        p2 = cleaned.get('password2')
+        if p1 and p2 and p1 != p2:
+            raise forms.ValidationError('Les mots de passe ne correspondent pas.')
+        return cleaned
 
-class UserProfileForm(forms.ModelForm):
-    class Meta:
-        model = User
-        fields = ['first_name', 'last_name', 'email', 'phone', 'city',
-                  'address', 'avatar', 'language_pref',
-                  'orange_money_number', 'moov_money_number', 'wave_number']
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        if User.objects.filter(email=email).exists():
+            raise forms.ValidationError('Un compte existe déjà avec cet email.')
+        return email

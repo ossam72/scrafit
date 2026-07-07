@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Polyraaga{% endblock %}</title>
-
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
   <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
@@ -14,18 +13,23 @@
   {% block extra_css %}{% endblock %}
 </head>
 <body>
+{% csrf_token %}
 
-<!-- ═══ HEADER POLYRAAGA ═══ -->
 <header class="pr-header">
-  <div class="pr-header__top">
 
+  <!-- LIGNE 1 -->
+  <div class="pr-header__top">
     <a href="{% url 'catalogue:home' %}" class="pr-logo">Poly<span>raaga</span></a>
 
     <div class="pr-search-pill">
-      <button type="button" class="pr-search-pill__location" onclick="document.getElementById('locationModal').style.display='flex'">
+      <button type="button" class="pr-search-pill__location" data-bs-toggle="modal" data-bs-target="#locationModal">
         <span>
           <span class="pr-loc-label">Livrer à</span>
-          <span class="pr-loc-value" id="navCity">{% if user.is_authenticated and user.city %}{{ user.city }}{% else %}Burkina Faso{% endif %}</span>
+          <span class="pr-loc-value" id="navCity">
+            {% if user.is_authenticated and user.city %}{{ user.city }}
+            {% elif request.session.city %}{{ request.session.city }}
+            {% else %}Burkina Faso{% endif %}
+          </span>
         </span>
       </button>
       <form action="{% url 'catalogue:search' %}" method="get" style="flex:1;display:flex">
@@ -51,10 +55,16 @@
           <li><a class="dropdown-item" href="{% url 'users:profile' %}">Mon profil</a></li>
           <li><a class="dropdown-item" href="{% url 'orders:list' %}">Mes commandes</a></li>
           <li><a class="dropdown-item" href="{% url 'users:my_price_alerts' %}">Alertes prix</a></li>
+          <li><a class="dropdown-item" href="{% url 'catalogue:wishlist' %}"><i class="ti ti-heart me-2 text-danger"></i>Ma wishlist</a></li>
           {% if user.is_seller %}<li><a class="dropdown-item" href="{% url 'catalogue:seller_dashboard' %}">Espace vendeur</a></li>{% endif %}
           {% if user.is_staff %}<li><a class="dropdown-item" href="{% url 'admin:index' %}">Admin</a></li>{% endif %}
           <li><hr class="dropdown-divider"></li>
-          <li><a class="dropdown-item text-danger" href="{% url 'users:logout' %}">Déconnexion</a></li>
+          <li>
+            <form method="post" action="{% url 'users:logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="dropdown-item text-danger">Déconnexion</button>
+            </form>
+          </li>
         </ul>
       </div>
       {% else %}
@@ -70,36 +80,147 @@
     </div>
   </div>
 
-  <nav class="pr-pillars">
-    <a href="{% url 'catalogue:product_list' %}?pilier=global" class="pr-pillar {% if request.GET.pilier == 'global' or not request.GET.pilier %}active{% endif %}" data-pillar="global">
+  <!-- LIGNE 2 : Piliers -->
+  <nav class="pr-pillars" id="pr-pillars">
+
+    <div class="pr-nav__all-wrap">
+      <button class="pr-nav__all-btn" id="megaMenuBtn" aria-expanded="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        Tout
+      </button>
+
+      <div class="pr-mega" id="megaMenu">
+        <div class="pr-mega__left">
+          <div class="pr-mega__left-header">
+            {% if user.is_authenticated %}
+            <div class="pr-mega__user">
+              <div class="pr-mega__avatar">{{ user.first_name|first|default:'U'|upper }}</div>
+              <span>Bonjour, {{ user.first_name|default:user.username }}</span>
+            </div>
+            {% else %}
+            <a href="{% url 'users:login' %}" class="pr-mega__signin">
+              <i class="ti ti-login me-2"></i>Se connecter
+            </a>
+            {% endif %}
+          </div>
+          <div class="pr-mega__cats">
+            <a href="/produits/?pilier=global&categorie=electronique" class="pr-mega__cat"><i class="ti ti-device-laptop me-2"></i>Électronique</a>
+            <a href="/produits/?pilier=global&categorie=mode" class="pr-mega__cat"><i class="ti ti-shirt me-2"></i>Mode & Vêtements</a>
+            <a href="/produits/?pilier=global&categorie=alimentation" class="pr-mega__cat"><i class="ti ti-apple me-2"></i>Alimentation</a>
+            <a href="/produits/?pilier=global&categorie=maison" class="pr-mega__cat"><i class="ti ti-home me-2"></i>Maison & Cuisine</a>
+            <a href="/produits/?pilier=meebo&categorie=ciment" class="pr-mega__cat"><i class="ti ti-building me-2"></i>Ciment & Béton</a>
+            <a href="/produits/?pilier=meebo&categorie=fer" class="pr-mega__cat"><i class="ti ti-tool me-2"></i>Fer & Métaux</a>
+            <a href="/produits/?pilier=meebo&categorie=carrelage" class="pr-mega__cat"><i class="ti ti-grid-dots me-2"></i>Carrelage & Sol</a>
+            <a href="/produits/?pilier=laafi&categorie=medicaments" class="pr-mega__cat"><i class="ti ti-pill me-2"></i>Médicaments</a>
+            <a href="/produits/?pilier=laafi&categorie=complements" class="pr-mega__cat"><i class="ti ti-leaf me-2"></i>Compléments alimentaires</a>
+            <a href="/services/?categorie=beaute" class="pr-mega__cat"><i class="ti ti-scissors me-2"></i>Coiffure & Beauté</a>
+            <a href="/services/?categorie=informatique" class="pr-mega__cat"><i class="ti ti-cpu me-2"></i>Informatique</a>
+            <a href="/services/?categorie=transport" class="pr-mega__cat"><i class="ti ti-car me-2"></i>Transport</a>
+            <a href="/produits/?categorie=agriculture" class="pr-mega__cat"><i class="ti ti-plant me-2"></i>Agriculture & Élevage</a>
+            <a href="/produits/?categorie=sport" class="pr-mega__cat"><i class="ti ti-ball-football me-2"></i>Sport & Loisirs</a>
+          </div>
+        </div>
+        <div class="pr-mega__right">
+          <div class="pr-mega__grid">
+            <div class="pr-mega__section">
+              <h4 class="pr-mega__section-title">🌍 Polyglobal</h4>
+              <a href="/produits/?pilier=global&categorie=electronique">Électronique & High-Tech</a>
+              <a href="/produits/?pilier=global&categorie=mode">Mode & Textile</a>
+              <a href="/produits/?pilier=global&categorie=alimentation">Alimentation & Boissons</a>
+              <a href="/produits/?pilier=global&categorie=maison">Maison & Décoration</a>
+              <a href="/produits/?pilier=global" class="pr-mega__see-all">Voir tout Polyglobal →</a>
+            </div>
+            <div class="pr-mega__section">
+              <h4 class="pr-mega__section-title">🏗️ PolyMeebo</h4>
+              <a href="/produits/?pilier=meebo&categorie=ciment">Ciment & Béton</a>
+              <a href="/produits/?pilier=meebo&categorie=fer">Fer à béton & Métaux</a>
+              <a href="/produits/?pilier=meebo&categorie=carrelage">Carrelage & Revêtement</a>
+              <a href="/meebo/groupes/">Groupes d'achat actifs</a>
+              <a href="/produits/?pilier=meebo" class="pr-mega__see-all">Voir tout PolyMeebo →</a>
+            </div>
+            <div class="pr-mega__section">
+              <h4 class="pr-mega__section-title">💊 PolyLaafi</h4>
+              <a href="/produits/?pilier=laafi&categorie=medicaments">Médicaments</a>
+              <a href="/produits/?pilier=laafi&categorie=complements">Compléments & Vitamines</a>
+              <a href="/produits/?pilier=laafi&categorie=materiel">Matériel médical</a>
+              <a href="/laafi/pharmacies/">Pharmacies partenaires</a>
+              <a href="/produits/?pilier=laafi" class="pr-mega__see-all">Voir tout PolyLaafi →</a>
+            </div>
+            <div class="pr-mega__section">
+              <h4 class="pr-mega__section-title">🛠️ Polyservice</h4>
+              <a href="/services/?categorie=beaute">Coiffure & Beauté</a>
+              <a href="/services/?categorie=informatique">Informatique & Tech</a>
+              <a href="/services/?categorie=education">Cours particuliers</a>
+              <a href="/services/?categorie=transport">Transport & Livraison</a>
+              <a href="/services/" class="pr-mega__see-all">Voir tout Polyservice →</a>
+            </div>
+          </div>
+          <div class="pr-mega__quick">
+            <a href="/ventes-flash/"><i class="ti ti-bolt me-1"></i>Ventes flash</a>
+            <a href="/polyriibo/"><i class="ti ti-star me-1"></i>PolyRiibo</a>
+            <a href="/polypay/"><i class="ti ti-credit-card me-1"></i>PolyPay</a>
+            <a href="/polybusiness/"><i class="ti ti-briefcase me-1"></i>PolyBusiness</a>
+            <a href="/polynews/"><i class="ti ti-news me-1"></i>PolyNews</a>
+            <a href="/polypoints/"><i class="ti ti-coin me-1"></i>PolyPoints</a>
+            <a href="/meebo/groupes/"><i class="ti ti-users me-1"></i>Achat groupé</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pr-pillars__sep"></div>
+
+    <a href="{% url 'catalogue:product_list' %}?pilier=global"
+       class="pr-pillar {% if request.GET.pilier == 'global' or not request.GET.pilier %}active{% endif %}"
+       data-pillar="global" data-color="#1a6b3a">
       <span class="pr-pillar__icon">🌍</span>
       <span class="pr-pillar__label">Polyglobal</span>
     </a>
-    <a href="{% url 'catalogue:product_list' %}?pilier=meebo" class="pr-pillar {% if request.GET.pilier == 'meebo' %}active{% endif %}" data-pillar="meebo">
+    <a href="{% url 'catalogue:product_list' %}?pilier=meebo"
+       class="pr-pillar {% if request.GET.pilier == 'meebo' %}active{% endif %}"
+       data-pillar="meebo" data-color="#c0622a">
       <span class="pr-pillar__icon">🏗️</span>
       <span class="pr-pillar__label">PolyMeebo</span>
       <span class="pr-pillar__badge">Groupé</span>
     </a>
-    <a href="{% url 'catalogue:product_list' %}?pilier=laafi" class="pr-pillar {% if request.GET.pilier == 'laafi' %}active{% endif %}" data-pillar="laafi">
+    <a href="{% url 'catalogue:product_list' %}?pilier=laafi"
+       class="pr-pillar {% if request.GET.pilier == 'laafi' %}active{% endif %}"
+       data-pillar="laafi" data-color="#0c8a6b">
       <span class="pr-pillar__icon">💊</span>
       <span class="pr-pillar__label">PolyLaafi</span>
     </a>
-    <a href="{% url 'catalogue:product_list' %}?pilier=service" class="pr-pillar {% if request.GET.pilier == 'service' %}active{% endif %}" data-pillar="service">
+    <a href="{% url 'catalogue:product_list' %}?pilier=service"
+       class="pr-pillar {% if request.GET.pilier == 'service' %}active{% endif %}"
+       data-pillar="service" data-color="#2d5ad6">
       <span class="pr-pillar__icon">🛠️</span>
       <span class="pr-pillar__label">Polyservice</span>
     </a>
+
   </nav>
+
+  <!-- LIGNE 3 : Subnav -->
+  <div class="pr-subnav">
+    <a href="/ventes-flash/" class="pr-subnav__link pr-subnav__link--flash"><i class="ti ti-bolt"></i> Ventes flash</a>
+    <a href="/polyriibo/" class="pr-subnav__link"><i class="ti ti-star"></i> PolyRiibo</a>
+    <a href="/polypay/" class="pr-subnav__link"><i class="ti ti-credit-card"></i> PolyPay</a>
+    <a href="/polybusiness/" class="pr-subnav__link"><i class="ti ti-briefcase"></i> PolyBusiness</a>
+    <a href="/polynews/" class="pr-subnav__link"><i class="ti ti-news"></i> PolyNews</a>
+    <a href="/polypoints/" class="pr-subnav__link"><i class="ti ti-coin"></i> PolyPoints</a>
+    <a href="/meebo/groupes/" class="pr-subnav__link"><i class="ti ti-users"></i> Achat groupé</a>
+  </div>
+
 </header>
+
+<div class="pr-mega-overlay" id="megaOverlay"></div>
 <div class="pr-ambient-band" id="ambientBand"></div>
 
-<!-- CONTENU -->
 <main id="main-content">
   {% if messages %}
     <div class="container-fluid px-4 pt-3">
       {% for message in messages %}
         <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
           {{ message }}
-          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
         </div>
       {% endfor %}
     </div>
@@ -107,7 +228,6 @@
   {% block content %}{% endblock %}
 </main>
 
-<!-- FOOTER -->
 <footer class="poly-footer">
   <div class="poly-footer__inner">
     <div class="row g-4">
@@ -123,17 +243,16 @@
         <h6 class="poly-footer__title">Nos piliers</h6>
         <ul class="poly-footer__list">
           <li><a href="{% url 'catalogue:product_list' %}?pilier=global">Polyglobal</a></li>
-<li><a href="{% url 'catalogue:product_list' %}?pilier=meebo">PolyMeebo</a></li>
-<li><a href="{% url 'catalogue:product_list' %}?pilier=laafi">PolyLaafi</a></li>
-<li><a href="{% url 'catalogue:product_list' %}?pilier=service">Polyservice</a></li>
+          <li><a href="{% url 'catalogue:product_list' %}?pilier=meebo">PolyMeebo</a></li>
+          <li><a href="{% url 'catalogue:product_list' %}?pilier=laafi">PolyLaafi</a></li>
+          <li><a href="{% url 'catalogue:product_list' %}?pilier=service">Polyservice</a></li>
         </ul>
       </div>
       <div class="col-lg-2 col-md-6">
         <h6 class="poly-footer__title">Vendeurs</h6>
         <ul class="poly-footer__list">
-          <li><a href="/vendre/">Vendre sur Polyraaga</a></li>
-          <li><a href="/vendeur/dashboard/">Tableau de bord</a></li>
-          <li><a href="/wallet/">ScrafitPay</a></li>
+          <li><a href="{% url 'users:register' %}">Vendre sur Polyraaga</a></li>
+          <li><a href="{% url 'catalogue:seller_dashboard' %}">Tableau de bord</a></li>
         </ul>
       </div>
       <div class="col-lg-2 col-md-6">
@@ -157,49 +276,34 @@
     </div>
     <hr class="poly-footer__divider">
     <div class="d-flex justify-content-between flex-wrap gap-2">
-      <span class="poly-footer__copy">© 2025 Polyraaga · UVBF · Burkina Faso</span>
+      <span class="poly-footer__copy">© 2026 Polyraaga · UVBF · Burkina Faso</span>
       <span class="poly-footer__copy">Sécurisé par ScrafitPay — Paiement par séquestre</span>
     </div>
   </div>
 </footer>
 
 <!-- MODAL LOCALISATION -->
-<div class="modal fade" id="locationModal" tabindex="-1">
+<div class="modal fade" id="locationModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content poly-modal">
       <div class="modal-header border-0">
-        <h5 class="modal-title">
-          <i class="ti ti-map-pin me-2 text-warning"></i>Choisir votre ville
-        </h5>
+        <h5 class="modal-title"><i class="ti ti-map-pin me-2 text-warning"></i>Choisir votre ville</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
-        <p class="text-muted small mb-3">
-          Votre ville permet d'afficher les agents Polyraaga disponibles près de vous.
-        </p>
-        <form method="POST" action="/set-location/">
+        <p class="text-muted small mb-3">Votre ville permet d'afficher les agents disponibles près de vous.</p>
+        <form method="POST" action="{% url 'catalogue:set_location' %}">
           {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.path }}">
           <div class="d-grid gap-2">
-            <button type="submit" name="city" value="Ouagadougou"
-                    class="btn poly-city-btn {% if request.session.city == 'Ouagadougou' %}poly-city-btn--active{% endif %}">
-              <i class="ti ti-building me-2"></i>Ouagadougou
-            </button>
-            <button type="submit" name="city" value="Bobo-Dioulasso"
-                    class="btn poly-city-btn {% if request.session.city == 'Bobo-Dioulasso' %}poly-city-btn--active{% endif %}">
-              <i class="ti ti-building me-2"></i>Bobo-Dioulasso
-            </button>
-            <button type="submit" name="city" value="Koudougou"
-                    class="btn poly-city-btn {% if request.session.city == 'Koudougou' %}poly-city-btn--active{% endif %}">
-              <i class="ti ti-building me-2"></i>Koudougou
-            </button>
-            <button type="submit" name="city" value="Ouahigouya"
-                    class="btn poly-city-btn {% if request.session.city == 'Ouahigouya' %}poly-city-btn--active{% endif %}">
-              <i class="ti ti-building me-2"></i>Ouahigouya
-            </button>
-            <button type="submit" name="city" value="Banfora"
-                    class="btn poly-city-btn {% if request.session.city == 'Banfora' %}poly-city-btn--active{% endif %}">
-              <i class="ti ti-building me-2"></i>Banfora
-            </button>
+            <button type="submit" name="city" value="Ouagadougou" class="btn poly-city-btn {% if request.session.city == 'Ouagadougou' %}poly-city-btn--active{% endif %}"><i class="ti ti-building me-2"></i>Ouagadougou</button>
+            <button type="submit" name="city" value="Bobo-Dioulasso" class="btn poly-city-btn {% if request.session.city == 'Bobo-Dioulasso' %}poly-city-btn--active{% endif %}"><i class="ti ti-building me-2"></i>Bobo-Dioulasso</button>
+            <button type="submit" name="city" value="Koudougou" class="btn poly-city-btn {% if request.session.city == 'Koudougou' %}poly-city-btn--active{% endif %}"><i class="ti ti-building me-2"></i>Koudougou</button>
+            <button type="submit" name="city" value="Ouahigouya" class="btn poly-city-btn {% if request.session.city == 'Ouahigouya' %}poly-city-btn--active{% endif %}"><i class="ti ti-building me-2"></i>Ouahigouya</button>
+            <button type="submit" name="city" value="Banfora" class="btn poly-city-btn {% if request.session.city == 'Banfora' %}poly-city-btn--active{% endif %}"><i class="ti ti-building me-2"></i>Banfora</button>
+            <button type="submit" name="city" value="Dédougou" class="btn poly-city-btn {% if request.session.city == 'Dédougou' %}poly-city-btn--active{% endif %}"><i class="ti ti-building me-2"></i>Dédougou</button>
+            <button type="submit" name="city" value="Fada N'Gourma" class="btn poly-city-btn"><i class="ti ti-building me-2"></i>Fada N'Gourma</button>
+            <button type="submit" name="city" value="Tenkodogo" class="btn poly-city-btn {% if request.session.city == 'Tenkodogo' %}poly-city-btn--active{% endif %}"><i class="ti ti-building me-2"></i>Tenkodogo</button>
           </div>
         </form>
       </div>
@@ -215,49 +319,110 @@
   </div>
   <div class="offcanvas-body">
     <div class="d-flex flex-column gap-2">
-      <a href="/catalogue/polyglobal/" class="poly-mobile-pilier">
-        <i class="ti ti-world"></i> Polyglobal
-      </a>
-      <a href="/catalogue/polymeebo/" class="poly-mobile-pilier">
-        <i class="ti ti-music"></i> PolyMeebo
-      </a>
-      <a href="/catalogue/polylaafi/" class="poly-mobile-pilier">
-        <i class="ti ti-heart-rate-monitor"></i> PolyLaafi
-      </a>
-      <a href="/catalogue/polyservice/" class="poly-mobile-pilier">
-        <i class="ti ti-tool"></i> Polyservice
-      </a>
+      <a href="{% url 'catalogue:product_list' %}?pilier=global" class="poly-mobile-pilier"><i class="ti ti-world"></i> Polyglobal</a>
+      <a href="{% url 'catalogue:product_list' %}?pilier=meebo" class="poly-mobile-pilier"><i class="ti ti-building"></i> PolyMeebo</a>
+      <a href="{% url 'catalogue:product_list' %}?pilier=laafi" class="poly-mobile-pilier"><i class="ti ti-heart-rate-monitor"></i> PolyLaafi</a>
+      <a href="{% url 'catalogue:product_list' %}?pilier=service" class="poly-mobile-pilier"><i class="ti ti-tool"></i> Polyservice</a>
       <hr style="border-color:rgba(255,255,255,.1)">
-      <a href="/auth/connexion/" class="poly-mobile-pilier" style="color:#E8820C">
-        <i class="ti ti-login"></i> Se connecter
-      </a>
+      {% if user.is_authenticated %}
+      <a href="{% url 'users:profile' %}" class="poly-mobile-pilier"><i class="ti ti-user"></i> Mon profil</a>
+      <a href="{% url 'orders:list' %}" class="poly-mobile-pilier"><i class="ti ti-package"></i> Mes commandes</a>
+      <form method="post" action="{% url 'users:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="poly-mobile-pilier w-100 border-0 bg-transparent text-start" style="color:#E84D4D;">
+          <i class="ti ti-logout"></i> Déconnexion
+        </button>
+      </form>
+      {% else %}
+      <a href="{% url 'users:login' %}" class="poly-mobile-pilier" style="color:#E8820C;"><i class="ti ti-login"></i> Se connecter</a>
+      {% endif %}
     </div>
   </div>
 </div>
 
-<script>
-// Couleur d'ambiance selon le pilier actif
-const pillarColors = { global:'#1a6b3a', meebo:'#c0622a', laafi:'#0c8a6b', service:'#2d5ad6' };
-const activePillar = document.querySelector('.pr-pillar.active');
-if (activePillar) {
-  const key = activePillar.dataset.pillar;
-  document.getElementById('ambientBand').style.background = pillarColors[key] || pillarColors.global;
-  document.documentElement.style.setProperty('--pr-accent', pillarColors[key] || pillarColors.global);
-}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
 
-// Mode données réduites — signature Polyraaga
-function toggleDataMode() {
-  const btn = document.getElementById('dataModeBtn');
-  document.body.classList.toggle('pr-light-mode');
-  const active = document.body.classList.contains('pr-light-mode');
-  btn.classList.toggle('active', active);
-  localStorage.setItem('pr_light_mode', active ? '1' : '0');
+<script>
+(function(){
+  var pillarColors = {global:'#1a6b3a',meebo:'#c0622a',laafi:'#0c8a6b',service:'#2d5ad6'};
+  function applyColor(c){
+    document.documentElement.style.setProperty('--pr-accent',c);
+    var b=document.getElementById('ambientBand'); if(b) b.style.background=c;
+    var a=document.getElementById('megaMenuBtn'); if(a) a.style.background=c;
+    var p=document.querySelector('.pr-pillars'); if(p) p.style.borderBottomColor=c;
+  }
+  var ap=document.querySelector('.pr-pillar.active');
+  if(ap) applyColor(ap.dataset.color||pillarColors.global);
+  document.querySelectorAll('.pr-pillar').forEach(function(p){
+    p.addEventListener('mouseenter',function(){ applyColor(this.dataset.color||pillarColors.global); });
+    p.addEventListener('mouseleave',function(){ var a=document.querySelector('.pr-pillar.active'); if(a) applyColor(a.dataset.color||pillarColors.global); });
+  });
+  var mb=document.getElementById('megaMenuBtn'), mm=document.getElementById('megaMenu'), mo=document.getElementById('megaOverlay');
+  if(mb&&mm){
+    function openM(){ mm.classList.add('open'); if(mo) mo.classList.add('show'); mb.classList.add('active'); mb.setAttribute('aria-expanded','true'); }
+    function closeM(){ mm.classList.remove('open'); if(mo) mo.classList.remove('show'); mb.classList.remove('active'); mb.setAttribute('aria-expanded','false'); }
+    mb.addEventListener('click',function(e){ e.stopPropagation(); mm.classList.contains('open')?closeM():openM(); });
+    if(mo) mo.addEventListener('click',closeM);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeM(); });
+    mm.addEventListener('click',function(e){ e.stopPropagation(); });
+    document.addEventListener('click',closeM);
+  }
+  window.toggleDataMode=function(){
+    var b=document.getElementById('dataModeBtn');
+    document.body.classList.toggle('pr-light-mode');
+    var a=document.body.classList.contains('pr-light-mode');
+    if(b) b.classList.toggle('active',a);
+    localStorage.setItem('pr_light_mode',a?'1':'0');
+  };
+  if(localStorage.getItem('pr_light_mode')==='1'){
+    document.body.classList.add('pr-light-mode');
+    var db=document.getElementById('dataModeBtn'); if(db) db.classList.add('active');
+  }
+})();
+</script>
+
+<script>
+function toggleWish(productId,btn){
+  const isAuth={{ request.user.is_authenticated|yesno:"true,false" }};
+  if(!isAuth){ window.location.href='/auth/connexion/?next='+window.location.pathname; return; }
+  const icon=document.getElementById('wish-icon-'+productId);
+  const path=icon?icon.querySelector('path'):null;
+  fetch('/wishlist/toggle/'+productId+'/',{
+    method:'POST',
+    headers:{'X-CSRFToken':document.querySelector('[name=csrfmiddlewaretoken]').value,'X-Requested-With':'XMLHttpRequest'}
+  })
+  .then(r=>r.json())
+  .then(data=>{
+    if(path){ path.setAttribute('fill',data.added?'#E84D4D':'none'); path.setAttribute('stroke',data.added?'#E84D4D':'#888'); }
+    if(btn){ btn.style.transform='scale(1.3)'; setTimeout(()=>btn.style.transform='scale(1)',200); }
+    showToast(data.added,data.group);
+  })
+  .catch(e=>console.error('Wishlist error:',e));
 }
-if (localStorage.getItem('pr_light_mode') === '1') {
-  document.body.classList.add('pr-light-mode');
-  document.getElementById('dataModeBtn')?.classList.add('active');
+function showToast(added,group){
+  let ex=document.getElementById('poly-toast'); if(ex) ex.remove();
+  const t=document.createElement('div'); t.id='poly-toast';
+  let msg=added?"❤️ Ajouté à vos intentions d'achat":"🗑️ Retiré de vos intentions";
+  if(added&&group){
+    if(group.status==='active'){ msg=`🔥 OFFRE GROUPE ACTIVE ! Prix groupé disponible (-${group.discount_pct}%)`; t.style.background='#F59E0B'; }
+    else{ msg=`👥 ${group.count}/${group.threshold} personnes — encore ${group.remaining} pour l'offre groupe`; }
+  }
+  t.innerHTML=`<span>${msg}</span>`;
+  t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#2D9B6F;color:#fff;padding:12px 24px;border-radius:40px;font-size:14px;font-weight:600;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.2);animation:slideUp 0.3s ease;white-space:nowrap;';
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity 0.3s'; setTimeout(()=>t.remove(),300); },3500);
 }
 </script>
+
+<style>
+@keyframes slideUp{
+  from{opacity:0;transform:translateX(-50%) translateY(20px);}
+  to{opacity:1;transform:translateX(-50%) translateY(0);}
+}
+</style>
+
 {% block extra_js %}{% endblock %}
 </body>
 </html>

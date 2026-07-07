@@ -1,357 +1,332 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load humanize static %}
 
 {% block title %}Polyraaga — Le marché burkinabè dans votre poche{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/home.css' %}">
+<style>
+  /* ═══ HERO CAROUSEL — Swiper.js, style Amazon ═══ */
+  .pr-hero-carousel { max-width: 1400px; margin: 24px auto; border-radius: 16px; overflow: hidden; position: relative; }
+  .heroSwiper { width: 100%; height: 320px; }
+  @media (max-width: 768px) { .heroSwiper { height: 240px; } }
+
+  .pr-hero-slide {
+    position: relative;
+    width: 100%; height: 100%;
+    display: flex; align-items: center;
+    padding: 0 64px; color: #fff;
+    text-decoration: none;
+    overflow: hidden;
+  }
+  .pr-hero-slide--video { background: #0d4a28; }
+  .pr-hero-video {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; z-index: 0;
+  }
+  .pr-hero-slide__overlay {
+    position: absolute; inset: 0; z-index: 1;
+  }
+  .pr-hero-slide__content { position: relative; z-index: 2; max-width: 480px; }
+
+  .pr-hero-slide__eyebrow { font-size: .8rem; font-weight: 800; text-transform: uppercase; opacity: .9; }
+  .pr-hero-slide h2 { font-size: 1.8rem; font-weight: 800; margin: 10px 0 16px; line-height: 1.25; }
+  .pr-hero-slide__cta { font-weight: 700; border-bottom: 2px solid #fff; padding-bottom: 2px; }
+  @media (max-width: 768px) { .pr-hero-slide { padding: 0 28px; } .pr-hero-slide h2 { font-size: 1.3rem; } }
+
+  /* Flèches Swiper restylées */
+  .pr-hero-nav { width: 40px; height: 40px; background: rgba(255,255,255,.9); border-radius: 50%; color: #0f1111 !important; }
+  .pr-hero-nav::after { font-size: 14px !important; font-weight: 900; }
+  .swiper-button-prev.pr-hero-nav { left: 16px; }
+  .swiper-button-next.pr-hero-nav { right: 16px; }
+
+  /* Pagination points */
+  .pr-hero-pagination .swiper-pagination-bullet { width: 8px; height: 8px; background: #fff; opacity: .5; transition: opacity .2s, width .2s; }
+  .pr-hero-pagination .swiper-pagination-bullet-active { opacity: 1; width: 20px; border-radius: 4px; background: #fff; }
+
+  /* ═══ DISCOVERY GRID — façon Amazon "Découvrez par catégorie" ═══ */
+  .pr-discovery { padding: 40px 32px; max-width: 1400px; margin: 0 auto; }
+  .pr-discovery__row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 20px; }
+
+  .pr-discovery-card {
+    background: #fff;
+    border-radius: var(--pr-radius-card, 12px);
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    transition: box-shadow .2s ease;
+  }
+  .pr-discovery-card:hover { box-shadow: 0 6px 18px rgba(0,0,0,.12); }
+
+  .pr-discovery-card__title {
+    font-size: .95rem;
+    font-weight: 800;
+    color: var(--pr-ink, #0f1111);
+    margin-bottom: 14px;
+  }
+
+  .pr-discovery-card__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .pr-discovery-card__thumb {
+    display: block;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--pr-gray-100, #f7f7f7);
+    aspect-ratio: 1/1;
+    position: relative;
+    text-decoration: none;
+  }
+  .pr-discovery-card__thumb img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform .25s ease;
+  }
+  .pr-discovery-card__thumb:hover img { transform: scale(1.06); }
+  .pr-discovery-card__thumb .ph {
+    width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; opacity: .3;
+  }
+  .pr-discovery-card__thumb-label {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(to top, rgba(0,0,0,.55), transparent);
+    color: #fff; font-size: .68rem; font-weight: 600;
+    padding: 4px 6px; line-height: 1.2;
+  }
+
+  .pr-discovery-card__cta {
+    margin-top: auto;
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--pr-accent, #1a6b3a);
+    text-decoration: none;
+  }
+  .pr-discovery-card__cta:hover { text-decoration: underline; }
+
+  @media (max-width: 992px) {
+    .pr-discovery__row { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 576px) {
+    .pr-discovery__row { grid-template-columns: 1fr; }
+    .pr-discovery { padding: 24px 16px; }
+  }
+</style>
 {% endblock %}
 
 {% block content %}
 
-<!-- ═══════════════════════════════════════
-     HERO PRINCIPAL
-═══════════════════════════════════════ -->
-<section class="home-hero" id="homeHero">
-  <div class="container">
-    <div class="row align-items-center min-vh-50">
-      <div class="col-lg-7" data-aos="fade-right" data-aos-duration="700">
-        <span class="home-hero__eyebrow">
-          <i class="ti ti-map-pin me-1"></i>Burkina Faso · Afrique de l'Ouest
-        </span>
-        <h1 class="home-hero__title">
-          Tout ce dont vous avez besoin,<br>
-          <span class="home-hero__accent">livré près de chez vous</span>
-        </h1>
-        <p class="home-hero__sub">
-          Matériaux de construction, médicaments, services et bien plus —
-          payez en FCFA via Orange Money, Wave ou Moov.
-        </p>
-        <div class="d-flex gap-3 mt-4 flex-wrap">
-          <a href="{% url 'catalogue:product_list' %}?pilier=global"
-             class="btn btn-home-primary btn-lg">
-            <i class="ti ti-shopping-bag me-2"></i>Commencer les achats
-          </a>
-          <a href="{% url 'catalogue:product_list' %}?pilier=meebo"
-             class="btn btn-home-outline btn-lg">
-            <i class="ti ti-people me-2"></i>Achat groupé
-          </a>
-        </div>
-        <!-- Indicateurs confiance -->
-        <div class="trust-row mt-5">
-          <div class="trust-item">
-            <i class="ti ti-shield-check"></i>
-            <span>Paiement sécurisé</span>
-          </div>
-          <div class="trust-item">
-            <i class="ti ti-truck-delivery"></i>
-            <span>Livraison sur chantier</span>
-          </div>
-          <div class="trust-item">
-            <i class="ti ti-users"></i>
-            <span>+12 000 acheteurs</span>
-          </div>
-          <div class="trust-item">
-            <i class="ti ti-currency-franc"></i>
-            <span>Prix en FCFA</span>
-          </div>
-        </div>
-      </div>
-      <div class="col-lg-5 d-none d-lg-flex justify-content-center" data-aos="fade-left" data-aos-duration="700">
-        <div class="home-hero__visual">
-          <div class="pillar-orbit">
-            <div class="orbit-center">
-              <span class="orbit-logo">P</span>
-            </div>
-            <div class="orbit-item orbit-item--1">🌍<span>Global</span></div>
-            <div class="orbit-item orbit-item--2">🏗️<span>Meebo</span></div>
-            <div class="orbit-item orbit-item--3">💊<span>Laafi</span></div>
-            <div class="orbit-item orbit-item--4">🛠️<span>Service</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+<div class="pr-hero-carousel">
+  <div class="swiper heroSwiper">
+    <div class="swiper-wrapper">
 
-<!-- ═══════════════════════════════════════
-     4 PILIERS — style Airbnb nav
-═══════════════════════════════════════ -->
+      <div class="swiper-slide">
+        <a href="{% url 'catalogue:product_list' %}?pilier=meebo" class="pr-hero-slide" style="background:linear-gradient(135deg,#c0622a,#8a4419)">
+          <div class="pr-hero-slide__overlay"></div>
+          <div class="pr-hero-slide__content">
+            <span class="pr-hero-slide__eyebrow">PolyMeebo</span>
+            <h2>Le ciment au meilleur prix, achetez groupé</h2>
+            <span class="pr-hero-slide__cta">Découvrir →</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="swiper-slide">
+        <a href="{% url 'catalogue:product_list' %}?pilier=laafi" class="pr-hero-slide" style="background:linear-gradient(135deg,#0c8a6b,#065f4a)">
+          <div class="pr-hero-slide__overlay"></div>
+          <div class="pr-hero-slide__content">
+            <span class="pr-hero-slide__eyebrow">PolyLaafi</span>
+            <h2>Vos produits de santé livrés chez vous</h2>
+            <span class="pr-hero-slide__cta">Découvrir →</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="swiper-slide">
+        <a href="{% url 'catalogue:product_list' %}?pilier=service" class="pr-hero-slide" style="background:linear-gradient(135deg,#2d5ad6,#1d3a8f)">
+          <div class="pr-hero-slide__overlay"></div>
+          <div class="pr-hero-slide__content">
+            <span class="pr-hero-slide__eyebrow">Polyservice</span>
+            <h2>Trouvez un artisan vérifié près de chez vous</h2>
+            <span class="pr-hero-slide__cta">Découvrir →</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="swiper-slide">
+        <a href="{% url 'catalogue:product_list' %}?pilier=global" class="pr-hero-slide" style="background:linear-gradient(135deg,#1a6b3a,#0d4a28)">
+          <div class="pr-hero-slide__overlay"></div>
+          <div class="pr-hero-slide__content">
+            <span class="pr-hero-slide__eyebrow">Polyglobal</span>
+            <h2>Tout le catalogue Polyraaga</h2>
+            <span class="pr-hero-slide__cta">Découvrir →</span>
+          </div>
+        </a>
+      </div>
+
+    </div>
+
+    <div class="swiper-button-prev pr-hero-nav"></div>
+    <div class="swiper-button-next pr-hero-nav"></div>
+    <div class="swiper-pagination pr-hero-pagination"></div>
+  </div>
+</div>
+
 <section class="section-piliers py-5 bg-white">
   <div class="container">
-    <div class="text-center mb-5" data-aos="fade-up">
+    <div class="text-center mb-5">
       <h2 class="section-heading">Un marché, quatre univers</h2>
       <p class="section-sub">Choisissez votre espace selon vos besoins</p>
     </div>
     <div class="row g-4">
-
-      <!-- POLYGLOBAL -->
-      <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="0">
+      <div class="col-sm-6 col-lg-3">
         <a href="{% url 'catalogue:product_list' %}?pilier=global" class="pilier-card pilier-card--global">
           <div class="pilier-card__icon">🌍</div>
           <h4 class="pilier-card__name">Polyglobal</h4>
-          <p class="pilier-card__desc">
-            Marketplace généraliste — import/export, électronique, mode, alimentation.
-          </p>
-          <div class="pilier-card__cta">
-            Explorer <i class="ti ti-arrow-right ms-1"></i>
-          </div>
+          <p class="pilier-card__desc">Marketplace généraliste — électronique, mode, alimentation.</p>
+          <div class="pilier-card__cta">Explorer <i class="ti ti-arrow-right ms-1"></i></div>
         </a>
       </div>
-
-      <!-- POLYMEEBO -->
-      <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="80">
+      <div class="col-sm-6 col-lg-3">
         <a href="{% url 'catalogue:product_list' %}?pilier=meebo" class="pilier-card pilier-card--meebo">
           <div class="pilier-card__badge">Groupé</div>
           <div class="pilier-card__icon">🏗️</div>
           <h4 class="pilier-card__name">PolyMeebo</h4>
-          <p class="pilier-card__desc">
-            Construction & décoration. Ciment usine, fer, carrelage — achat groupé jusqu'à −40 %.
-          </p>
-          <div class="pilier-card__cta">
-            Voir les groupes <i class="ti ti-arrow-right ms-1"></i>
-          </div>
+          <p class="pilier-card__desc">Construction & décoration. Ciment, fer, carrelage — achat groupé.</p>
+          <div class="pilier-card__cta">Voir les produits <i class="ti ti-arrow-right ms-1"></i></div>
         </a>
       </div>
-
-      <!-- POLYLAAFI -->
-      <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="160">
+      <div class="col-sm-6 col-lg-3">
         <a href="{% url 'catalogue:product_list' %}?pilier=laafi" class="pilier-card pilier-card--laafi">
           <div class="pilier-card__icon">💊</div>
           <h4 class="pilier-card__name">PolyLaafi</h4>
-          <p class="pilier-card__desc">
-            Santé & bien-être. Médicaments, compléments, matériel médical livrés rapidement.
-          </p>
-          <div class="pilier-card__cta">
-            Commander <i class="ti ti-arrow-right ms-1"></i>
-          </div>
+          <p class="pilier-card__desc">Santé & bien-être. Médicaments, compléments, matériel médical.</p>
+          <div class="pilier-card__cta">Commander <i class="ti ti-arrow-right ms-1"></i></div>
         </a>
       </div>
-
-      <!-- POLYSERVICE -->
-      <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="240">
+      <div class="col-sm-6 col-lg-3">
         <a href="{% url 'catalogue:product_list' %}?pilier=service" class="pilier-card pilier-card--service">
           <div class="pilier-card__icon">🛠️</div>
           <h4 class="pilier-card__name">Polyservice</h4>
-          <p class="pilier-card__desc">
-            Tous les services : coiffure, cours, comptabilité, transport, informatique…
-          </p>
-          <div class="pilier-card__cta">
-            Trouver un pro <i class="ti ti-arrow-right ms-1"></i>
-          </div>
+          <p class="pilier-card__desc">Tous les services : artisans, transport, prestations diverses.</p>
+          <div class="pilier-card__cta">Trouver un pro <i class="ti ti-arrow-right ms-1"></i></div>
         </a>
       </div>
-
     </div>
   </div>
 </section>
 
-<!-- ═══════════════════════════════════════
-     VENTES FLASH
-═══════════════════════════════════════ -->
-{% if ventes_flash %}
-<section class="section-flash py-5" id="ventesFlash">
-  <div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <div>
-        <h2 class="section-heading mb-1">
-          <i class="ti ti-bolt text-warning me-2"></i>Ventes flash
-        </h2>
-        <p class="text-muted mb-0">Offres limitées — se terminent dans
-          <strong class="text-danger flash-countdown" data-end="{{ flash_end_time|date:'c' }}">...</strong>
-        </p>
-      </div>
-      <a href="{% url 'catalogue:ventes_flash' %}" class="btn btn-sm btn-outline-warning">
-        Tout voir <i class="ti ti-arrow-right ms-1"></i>
-      </a>
-    </div>
-    <div class="swiper flashSwiper">
-      <div class="swiper-wrapper">
-        {% for produit in ventes_flash %}
-        <div class="swiper-slide">
-          <div class="flash-card">
-            <div class="flash-card__remise">-{{ produit.remise_pct }}%</div>
-            <div class="flash-card__img-wrap">
-              {% if produit.image %}
-                <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" loading="lazy">
-              {% else %}
-                <div class="flash-card__placeholder"><i class="ti ti-photo"></i></div>
-              {% endif %}
-            </div>
-            <div class="flash-card__body">
-              <p class="flash-card__name">{{ produit.nom }}</p>
-              <div class="flash-card__prix">
-                <span class="flash-card__prix-actuel">{{ produit.prix|floatformat:0 }} FCFA</span>
-                <span class="flash-card__prix-barre">{{ produit.prix_barre|floatformat:0 }}</span>
-              </div>
-              <div class="flash-card__progress">
-                <div class="flash-card__progress-bar" style="width:{{ produit.stock_pct }}%"></div>
-              </div>
-              <small class="text-muted">{{ produit.stock_restant }} restants</small>
-              <form action="{% url 'orders:add_to_cart' %}" method="POST" class="mt-2">
-                {% csrf_token %}
-                <input type="hidden" name="produit_id" value="{{ produit.pk }}">
-                <input type="hidden" name="quantite" value="1">
-                <button type="submit" class="btn btn-home-primary btn-sm w-100">
-                  <i class="ti ti-shopping-cart-plus me-1"></i>Ajouter
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
+<div style="text-align:center;margin:-20px 0 32px">
+  <a href="{% url 'catalogue:group_buy_list' %}" style="background:#c0622a;color:#fff;padding:12px 28px;border-radius:99px;text-decoration:none;font-weight:700;font-size:.95rem;">
+    🏗️ Voir tous les groupements PolyMeebo →
+  </a>
+</div>
+
+{% if discovery_rows %}
+<section class="pr-discovery">
+  {% for row in discovery_rows %}
+  <div class="pr-discovery__row">
+    {% for card in row %}
+    <div class="pr-discovery-card">
+      <h3 class="pr-discovery-card__title">{{ card.title }}</h3>
+      <div class="pr-discovery-card__grid">
+        {% for item in card.items %}
+        <a href="{{ item.url }}" class="pr-discovery-card__thumb">
+          {% if item.image_url %}
+            <img src="{{ item.image_url }}" alt="{{ item.label }}" loading="lazy">
+          {% else %}
+            <div class="ph">📦</div>
+          {% endif %}
+          <span class="pr-discovery-card__thumb-label">{{ item.label }}</span>
+        </a>
         {% endfor %}
       </div>
-      <div class="swiper-button-next"></div>
-      <div class="swiper-button-prev"></div>
+      <a href="{{ card.cta_url }}" class="pr-discovery-card__cta">{{ card.cta_label }} →</a>
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if flash_products %}
+<section class="section-flash py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="section-heading mb-0"><i class="ti ti-bolt text-warning me-2"></i>Ventes flash</h2>
+      <a href="{% url 'catalogue:ventes_flash' %}" class="btn btn-sm btn-outline-warning">Tout voir <i class="ti ti-arrow-right ms-1"></i></a>
+    </div>
+    <div class="pr-carousel-wrap">
+      <button class="pr-carousel-nav prev" onclick="scrollCarousel('flashTrack',-1)">‹</button>
+      <div class="pr-carousel-track" id="flashTrack">
+        {% for p in flash_products %}
+        <a href="{{ p.get_absolute_url }}" class="pr-acard">
+          <div class="pr-acard__media">
+            {% if p.main_image %}<img src="{{ p.main_image.image.url }}" alt="{{ p.name }}" loading="lazy">{% else %}<div class="pr-emoji-ph">📦</div>{% endif %}
+            {% if p.discount_percent > 0 %}<span class="pr-acard__badge">-{{ p.discount_percent }}%</span>{% endif %}
+          </div>
+          <div class="pr-acard__body">
+            <p class="pr-acard__title">{{ p.name }}</p>
+            <div class="pr-acard__price-row">
+              <span class="pr-acard__price">{{ p.price|intcomma }} FCFA</span>
+              {% if p.compare_price %}<span class="pr-acard__old">{{ p.compare_price|intcomma }} FCFA</span>{% endif %}
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      <button class="pr-carousel-nav next" onclick="scrollCarousel('flashTrack',1)">›</button>
     </div>
   </div>
 </section>
 {% endif %}
 
-<!-- ═══════════════════════════════════════
-     PRODUITS RÉCENTS — Polyglobal
-═══════════════════════════════════════ -->
-<section class="section-produits py-5 bg-white">
+{% for pilier_key, pilier_label, pilier_icon, pilier_products in piliers_data %}
+<section class="section-produits py-5 {% cycle 'bg-white' '' %}">
   <div class="container">
     <div class="d-flex justify-content-between align-items-center mb-4">
-      <h2 class="section-heading mb-0">Nouveaux produits</h2>
-      <a href="{% url 'catalogue:product_list' %}" class="btn btn-sm btn-outline-secondary">
-        Voir tout <i class="ti ti-arrow-right ms-1"></i>
-      </a>
+      <h2 class="section-heading mb-0">{{ pilier_icon }} {{ pilier_label }}</h2>
+      <a href="{% url 'catalogue:product_list' %}?pilier={{ pilier_key }}" class="btn btn-sm btn-outline-secondary">Voir tout <i class="ti ti-arrow-right ms-1"></i></a>
     </div>
-    <div class="row g-3">
-      {% for produit in produits_recents %}
-      <div class="col-6 col-md-4 col-lg-3 col-xl-2" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:0 }}0">
-        <div class="prod-card">
-          {% if produit.remise_pct %}
-            <span class="prod-card__remise">-{{ produit.remise_pct }}%</span>
-          {% endif %}
-          <a href="{% url 'catalogue:detail_produit' produit.pk %}" class="prod-card__img-link">
-            {% if produit.image %}
-              <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" loading="lazy">
-            {% else %}
-              <div class="prod-card__no-img"><i class="ti ti-photo"></i></div>
-            {% endif %}
-          </a>
-          <div class="prod-card__body">
-            <p class="prod-card__pilier prod-card__pilier--{{ produit.pilier }}">{{ produit.get_pilier_display }}</p>
-            <a href="{% url 'catalogue:detail_produit' produit.pk %}" class="prod-card__name">
-              {{ produit.nom|truncatechars:45 }}
-            </a>
-            <div class="prod-card__stars">
-              {% for i in "12345" %}
-                <i class="ti ti-star{% if forloop.counter <= produit.note|floatformat:0|add:0 %}-filled text-warning{% endif %}" style="font-size:11px;"></i>
-              {% endfor %}
-              <small class="text-muted ms-1">({{ produit.nb_avis }})</small>
-            </div>
-            <div class="prod-card__prix">
-              {{ produit.prix|floatformat:0 }} <span class="fcfa">FCFA</span>
-            </div>
-            <form action="{% url 'orders:add_to_cart' %}" method="POST">
-              {% csrf_token %}
-              <input type="hidden" name="produit_id" value="{{ produit.pk }}">
-              <input type="hidden" name="quantite" value="1">
-              <button type="submit" class="prod-card__add-btn">
-                <i class="ti ti-shopping-cart-plus me-1"></i>Ajouter
-              </button>
-            </form>
+    <div class="pr-carousel-wrap">
+      <button class="pr-carousel-nav prev" onclick="scrollCarousel('track_{{ pilier_key }}',-1)">‹</button>
+      <div class="pr-carousel-track" id="track_{{ pilier_key }}">
+        {% for p in pilier_products %}
+        <a href="{{ p.get_absolute_url }}" class="pr-acard">
+          <div class="pr-acard__media">
+            {% if p.main_image %}<img src="{{ p.main_image.image.url }}" alt="{{ p.name }}" loading="lazy">{% else %}<div class="pr-emoji-ph">📦</div>{% endif %}
+            {% if p.discount_percent > 0 %}<span class="pr-acard__badge">-{{ p.discount_percent }}%</span>{% endif %}
           </div>
-        </div>
+          <div class="pr-acard__body">
+            <p class="pr-acard__title">{{ p.name }}</p>
+            <div class="pr-acard__price-row"><span class="pr-acard__price">{{ p.price|intcomma }} FCFA</span></div>
+          </div>
+        </a>
+        {% empty %}
+        <p class="text-muted">Aucun produit pour le moment dans ce pilier.</p>
+        {% endfor %}
       </div>
-      {% empty %}
-      <div class="col-12 text-center py-5 text-muted">
-        <i class="ti ti-package-off" style="font-size:3rem;opacity:.3;"></i>
-        <p class="mt-2">Aucun produit pour le moment</p>
-      </div>
-      {% endfor %}
+      <button class="pr-carousel-nav next" onclick="scrollCarousel('track_{{ pilier_key }}',1)">›</button>
     </div>
   </div>
 </section>
+{% endfor %}
 
-<!-- ═══════════════════════════════════════
-     GROUPES D'ACHAT ACTIFS (aperçu)
-═══════════════════════════════════════ -->
-{% if groupes_actifs %}
-<section class="section-groupes py-5" style="background:#f0f7f2;">
-  <div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <div>
-        <h2 class="section-heading mb-1">
-          <i class="ti ti-users me-2 text-success"></i>Groupes d'achat ouverts
-        </h2>
-        <p class="text-muted mb-0">Rejoignez avant la clôture — prix usine garanti</p>
-      </div>
-      <a href="{% url 'catalogue:groupes_liste' %}" class="btn btn-sm btn-outline-success">
-        Tous les groupes <i class="ti ti-arrow-right ms-1"></i>
-      </a>
-    </div>
-    <div class="row g-4">
-      {% for g in groupes_actifs %}
-      <div class="col-md-6 col-lg-4">
-        <div class="groupe-mini-card">
-          <div class="groupe-mini-card__header">
-            <span class="groupe-mini-card__cat">{{ g.categorie }}</span>
-            <span class="groupe-mini-card__remise">-{{ g.remise_pct }}%</span>
-          </div>
-          <h6 class="groupe-mini-card__nom">{{ g.nom }}</h6>
-          <div class="d-flex justify-content-between mb-1">
-            <small>{{ g.participants }}/{{ g.objectif }} participants</small>
-            <small class="text-success fw-bold">{{ g.progression_pct }}%</small>
-          </div>
-          <div class="progress mb-2" style="height:6px;border-radius:99px;">
-            <div class="progress-bar bg-success" style="width:{{ g.progression_pct }}%;"></div>
-          </div>
-          <div class="d-flex justify-content-between align-items-center">
-            <span class="groupe-mini-card__prix">{{ g.prix_unitaire|floatformat:0 }} FCFA</span>
-            <a href="{% url 'catalogue:rejoindre_groupe' g.pk %}" class="btn btn-sm btn-success">
-              <i class="ti ti-users me-1"></i>Rejoindre
-            </a>
-          </div>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-{% endif %}
-
-<!-- ═══════════════════════════════════════
-     PAIEMENTS MOBILE MONEY
-═══════════════════════════════════════ -->
 <section class="section-payment py-5 bg-white">
   <div class="container text-center">
     <h2 class="section-heading mb-2">Payez comme vous voulez</h2>
     <p class="text-muted mb-5">Tous les moyens de paiement locaux acceptés</p>
     <div class="row justify-content-center g-4">
-      <div class="col-6 col-md-3">
-        <div class="pay-card pay-card--orange">
-          <i class="ti ti-device-mobile"></i>
-          <span>Orange Money</span>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="pay-card pay-card--moov">
-          <i class="ti ti-device-mobile"></i>
-          <span>Moov Money</span>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="pay-card pay-card--wave">
-          <i class="ti ti-device-mobile"></i>
-          <span>Wave</span>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="pay-card pay-card--cash">
-          <i class="ti ti-cash"></i>
-          <span>Cash agent</span>
-        </div>
-      </div>
+      <div class="col-6 col-md-3"><div class="pay-card pay-card--orange"><i class="ti ti-device-mobile"></i><span>Orange Money</span></div></div>
+      <div class="col-6 col-md-3"><div class="pay-card pay-card--moov"><i class="ti ti-device-mobile"></i><span>Moov Money</span></div></div>
+      <div class="col-6 col-md-3"><div class="pay-card pay-card--wave"><i class="ti ti-device-mobile"></i><span>Wave</span></div></div>
+      <div class="col-6 col-md-3"><div class="pay-card pay-card--cash"><i class="ti ti-cash"></i><span>Cash agent</span></div></div>
     </div>
-    <p class="mt-4 text-muted small">
-      <i class="ti ti-lock me-1"></i>
-      Transactions sécurisées par <strong>ScrafitPay</strong> — paiement par séquestre
-    </p>
+    <p class="mt-4 text-muted small"><i class="ti ti-lock me-1"></i>Transactions sécurisées par <strong>ScrafitPay</strong></p>
   </div>
 </section>
 
@@ -359,38 +334,29 @@
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
 <script>
-AOS.init({ once: true, offset: 60 });
-
-// Flash Swiper
-{% if ventes_flash %}
-new Swiper('.flashSwiper', {
-  slidesPerView: 2,
-  spaceBetween: 16,
-  navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
-  breakpoints: {
-    576:  { slidesPerView: 2 },
-    768:  { slidesPerView: 3 },
-    992:  { slidesPerView: 4 },
-    1200: { slidesPerView: 5 },
-  }
+// ═══ HERO CAROUSEL — Swiper.js ═══
+const heroSwiper = new Swiper('.heroSwiper', {
+  loop: true,
+  autoplay: {
+    delay: 5000,
+    disableOnInteraction: false,
+    pauseOnMouseEnter: true,
+  },
+  navigation: {
+    nextEl: '.swiper-button-next',
+    prevEl: '.swiper-button-prev',
+  },
+  pagination: {
+    el: '.swiper-pagination',
+    clickable: true,
+  },
+  speed: 600,
 });
-{% endif %}
 
-// Countdown ventes flash
-document.querySelectorAll('.flash-countdown').forEach(function(el) {
-  var end = new Date(el.dataset.end);
-  function update() {
-    var diff = end - new Date();
-    if (diff <= 0) { el.textContent = 'Terminé'; return; }
-    var h = Math.floor(diff / 3600000);
-    var m = Math.floor((diff % 3600000) / 60000);
-    var s = Math.floor((diff % 60000) / 1000);
-    el.textContent = h + 'h ' + String(m).padStart(2,'0') + 'min ' + String(s).padStart(2,'0') + 's';
-  }
-  update();
-  setInterval(update, 1000);
-});
+// ═══ CARROUSELS PRODUITS — défilement horizontal ═══
+function scrollCarousel(trackId, direction) {
+  document.getElementById(trackId).scrollBy({ left: direction * 280, behavior: 'smooth' });
+}
 </script>
 {% endblock %}

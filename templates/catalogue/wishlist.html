@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block title %}Mes intentions d'achat — Polyraaga{% endblock %}
+
+{% block content %}
+<style>
+.wl { max-width: 1000px; margin: 0 auto; padding: 32px 16px 60px; }
+.wl-header { margin-bottom: 28px; }
+.wl-header h1 { font-size: 22px; font-weight: 700; color: #111; margin: 0 0 4px; }
+.wl-header p { font-size: 14px; color: #888; margin: 0; }
+.wl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media(max-width:768px){.wl-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:480px){.wl-grid{grid-template-columns:1fr;}}
+
+.wl-card { background: #fff; border-radius: 16px; border: 1px solid #f0f0f0; overflow: hidden; transition: box-shadow 0.2s, transform 0.2s; }
+.wl-card:hover { box-shadow: 0 8px 30px rgba(0,0,0,0.1); transform: translateY(-3px); }
+.wl-card__img { aspect-ratio: 1; background: #f7f7f7; display: flex; align-items: center; justify-content: center; font-size: 40px; overflow: hidden; position: relative; }
+.wl-card__img img { width: 100%; height: 100%; object-fit: cover; }
+.wl-card__body { padding: 14px; }
+.wl-card__name { font-size: 13px; font-weight: 500; color: #111; margin: 0 0 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wl-card__price { font-size: 16px; font-weight: 700; color: #111; margin: 0 0 10px; }
+
+/* Groupe */
+.wl-group { background: linear-gradient(135deg, #f0faf5, #e8f5ee); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; border: 1px solid #c8ead8; }
+.wl-group--active { background: linear-gradient(135deg, #fff8ec, #fef3dc); border-color: #F59E0B; }
+.wl-group__label { font-size: 11px; font-weight: 700; color: #2D9B6F; margin-bottom: 4px; display: flex; align-items: center; gap: 4px; }
+.wl-group--active .wl-group__label { color: #F59E0B; }
+.wl-group__bar { height: 5px; background: #d4ead8; border-radius: 10px; overflow: hidden; margin-bottom: 4px; }
+.wl-group__fill { height: 100%; background: #2D9B6F; border-radius: 10px; transition: width 1s ease; }
+.wl-group--active .wl-group__fill { background: #F59E0B; }
+.wl-group__info { font-size: 11px; color: #555; display: flex; justify-content: space-between; }
+.wl-group__price { font-size: 13px; font-weight: 700; color: #2D9B6F; margin-top: 4px; }
+
+.wl-btn-remove { display: block; width: 100%; padding: 9px; background: transparent; border: 1.5px solid #fecaca; color: #dc2626; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; transition: background 0.2s; text-align: center; }
+.wl-btn-remove:hover { background: #fef2f2; }
+
+.wl-empty { text-align: center; padding: 80px 20px; }
+.wl-empty__icon { font-size: 64px; margin-bottom: 16px; }
+.wl-empty h2 { font-size: 20px; font-weight: 600; color: #111; margin-bottom: 8px; }
+.wl-empty p { font-size: 14px; color: #888; margin-bottom: 24px; }
+.wl-btn-explore { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; background: #2D9B6F; color: #fff; border-radius: 12px; font-size: 14px; font-weight: 600; text-decoration: none; }
+.wl-btn-explore:hover { background: #1f7a55; color: #fff; }
+</style>
+
+<div class="wl">
+  <div class="wl-header">
+    <h1>❤️ Mes intentions d'achat</h1>
+    <p>{{ items.count }} produit{{ items.count|pluralize }} sauvegardé{{ items.count|pluralize }} — quand 20 personnes veulent le même produit, le prix groupé se déclenche automatiquement</p>
+  </div>
+
+  {% if items %}
+  <div class="wl-grid">
+    {% for item in items %}
+    {% with demand=item.product.group_demands.all|first %}
+    <div class="wl-card" id="wl-card-{{ item.product.id }}">
+      <a href="{{ item.product.get_absolute_url }}">
+        <div class="wl-card__img">
+          {% if item.product.main_image %}
+            <img src="{{ item.product.main_image.image.url }}" alt="{{ item.product.name }}">
+          {% else %}
+            📦
+          {% endif %}
+        </div>
+      </a>
+      <div class="wl-card__body">
+        <p class="wl-card__name">{{ item.product.name }}</p>
+        <p class="wl-card__price">
+          {% if demand and demand.group_price %}
+            <span style="text-decoration:line-through;color:#aaa;font-size:12px;font-weight:400;">{{ item.product.price|intcomma }}</span>
+            {{ demand.group_price|intcomma }} FCFA
+          {% else %}
+            {{ item.product.price|intcomma }} FCFA
+          {% endif %}
+        </p>
+
+        {% if demand %}
+        <div class="wl-group {% if demand.status == 'active' %}wl-group--active{% endif %}">
+          <div class="wl-group__label">
+            {% if demand.status == 'active' %}
+              🔥 Offre groupe ACTIVE
+            {% else %}
+              👥 Groupe en formation
+            {% endif %}
+          </div>
+          <div class="wl-group__bar">
+            <div class="wl-group__fill" style="width:{{ demand.progress_pct }}%;"></div>
+          </div>
+          <div class="wl-group__info">
+            <span>{{ demand.current_count }} / {{ demand.threshold }} personnes</span>
+            <span>{{ demand.remaining }} place{{ demand.remaining|pluralize }} restante{{ demand.remaining|pluralize }}</span>
+          </div>
+          {% if demand.group_price %}
+          <div class="wl-group__price">Prix groupe : {{ demand.group_price|intcomma }} FCFA (-{{ demand.discount_pct }}%)</div>
+          {% endif %}
+        </div>
+        {% else %}
+        <div class="wl-group">
+          <div class="wl-group__label">👥 Groupe en formation</div>
+          <div class="wl-group__bar">
+            <div class="wl-group__fill" style="width:5%;"></div>
+          </div>
+          <div class="wl-group__info">
+            <span>1 / 20 personnes</span>
+            <span>19 places restantes</span>
+          </div>
+        </div>
+        {% endif %}
+
+        <button class="wl-btn-remove"
+                onclick="removeFromWishlist('{{ item.product.id }}', this)">
+          Retirer de mes intentions
+        </button>
+      </div>
+    </div>
+    {% endwith %}
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="wl-empty">
+    <div class="wl-empty__icon">🛍️</div>
+    <h2>Aucune intention d'achat</h2>
+    <p>Cliquez sur ❤️ sur n'importe quel produit pour rejoindre<br>un groupe d'achat et obtenir un meilleur prix.</p>
+    <a href="{% url 'catalogue:product_list' %}" class="wl-btn-explore">
+      Explorer les produits
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+function removeFromWishlist(productId, btn) {
+  fetch(`/wishlist/toggle/${productId}/`, {
+    method: 'POST',
+    headers: {
+      'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+      'X-Requested-With': 'XMLHttpRequest',
+    }
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (!data.added) {
+      const card = document.getElementById(`wl-card-${productId}`);
+      card.style.transition = 'opacity 0.3s, transform 0.3s';
+      card.style.opacity = '0';
+      card.style.transform = 'scale(0.9)';
+      setTimeout(() => card.remove(), 300);
+    }
+  });
+}
+</script>
+{% endblock %}

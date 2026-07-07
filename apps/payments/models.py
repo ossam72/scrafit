@@ -16,6 +16,7 @@ class Payment(models.Model):
         WAVE         = 'wave',         _('Wave')
         CASH         = 'cash',         _('Paiement à la livraison')
         CINETPAY     = 'cinetpay',     _('CinetPay (carte)')
+        YENGAPAY     = 'yengapay',     _('Yenga Pay')
 
     class Status(models.TextChoices):
         PENDING   = 'pending',   _('En attente')
@@ -45,6 +46,9 @@ class Payment(models.Model):
     initiated_at    = models.DateTimeField(auto_now_add=True)
     completed_at    = models.DateTimeField(null=True, blank=True)
     failure_reason  = models.CharField(max_length=500, blank=True)
+    # Yenga Pay
+    yengapay_intent_id = models.CharField(max_length=200, blank=True)
+    yengapay_reference = models.CharField(max_length=200, blank=True)
 
     class Meta:
         verbose_name = _('Paiement')

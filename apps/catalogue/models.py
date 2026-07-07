@@ -1,8 +1,3 @@
-"""
-Scrafit — Modèles Catalogue
-Category, Product, ProductImage, Review
-"""
-
 from django.db import models
 from django.contrib.postgres.search import SearchVectorField
 from django.contrib.postgres.indexes import GinIndex
@@ -37,35 +32,65 @@ class Category(models.Model):
         super().save(*args, **kwargs)
 
 
+class PilierProductManager(models.Manager):
+    """Manager dédié pour filtrer les produits par pilier Polyraaga."""
+
+    def for_pilier(self, pilier):
+        qs = self.filter(status='active')
+        if pilier and pilier != 'global':
+            qs = qs.filter(pilier=pilier)
+        return qs.select_related('category', 'seller')
+
+
 class Product(models.Model):
+    class Pilier(models.TextChoices):
+        GLOBAL  = 'global',  _('Polyglobal')
+        MEEBO   = 'meebo',   _('PolyMeebo — Construction & Co-achat')
+        LAAFI   = 'laafi',   _('PolyLaafi — Santé & Bien-être')
+        SERVICE = 'service', _('Polyservice — Prestations & Artisans')
+
     class Status(models.TextChoices):
-        DRAFT     = 'draft',     _('Brouillon')
+        DRAFT     = 'draft',    _('Brouillon')
         ACTIVE    = 'active',    _('Actif')
         SUSPENDED = 'suspended', _('Suspendu')
         SOLD_OUT  = 'sold_out',  _('Épuisé')
 
-    id          = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    seller      = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                                    related_name='products', limit_choices_to={'role': 'seller'})
+    id     = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    seller = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name='products', limit_choices_to={'role': 'seller'},
+    )
+    pilier = models.CharField(
+        max_length=20,
+        choices=Pilier.choices,
+        default=Pilier.GLOBAL,
+        db_index=True,
+        verbose_name=_('Pilier'),
+        help_text=_('Univers Polyraaga auquel ce produit appartient.'),
+    )
     category    = models.ForeignKey(Category, on_delete=models.PROTECT, related_name='products')
     name        = models.CharField(max_length=300)
     slug        = models.SlugField(unique=True, max_length=320)
     description = models.TextField()
-    price       = models.DecimalField(max_digits=12, decimal_places=0,
-                                      help_text=_('Prix en FCFA'))
-    compare_price = models.DecimalField(max_digits=12, decimal_places=0, null=True, blank=True,
-                                        help_text=_('Prix barré (ancien prix)'))
-    stock       = models.PositiveIntegerField(default=0)
-    unit        = models.CharField(max_length=50, default='unité',
-                                   help_text=_('Ex: kg, litre, sac, paquet'))
-    sku         = models.CharField(max_length=100, unique=True, blank=True)
-    status      = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
+    price = models.DecimalField(
+        max_digits=12, decimal_places=0,
+        help_text=_('Prix en FCFA'),
+    )
+    compare_price = models.DecimalField(
+        max_digits=12, decimal_places=0, null=True, blank=True,
+        help_text=_('Prix barré (ancien prix)'),
+    )
+    stock = models.PositiveIntegerField(default=0)
+    unit  = models.CharField(max_length=50, default='unité', help_text=_('Ex: kg, litre, sac, paquet'))
+    sku   = models.CharField(max_length=100, unique=True, blank=True)
+    status      = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT, db_index=True)
     is_featured = models.BooleanField(default=False)
     views_count = models.PositiveIntegerField(default=0)
-    # Recherche full-text PostgreSQL
     search_vector = SearchVectorField(null=True, blank=True)
-    created_at  = models.DateTimeField(auto_now_add=True)
-    updated_at  = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    objects = PilierProductManager()
 
     class Meta:
         verbose_name = _('Produit')
@@ -75,10 +100,16 @@ class Product(models.Model):
             GinIndex(fields=['search_vector']),
             models.Index(fields=['status', 'is_featured']),
             models.Index(fields=['category', 'status']),
+            models.Index(fields=['pilier', 'status']),
+            models.Index(fields=['pilier', 'status', '-created_at']),
+        ]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(price__gte=0), name='product_price_non_negative'),
+            models.CheckConstraint(condition=models.Q(stock__gte=0), name='product_stock_non_negative'),
         ]
 
     def __str__(self):
-        return self.name
+        return f"{self.get_pilier_display()} · {self.name}"
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -89,7 +120,7 @@ class Product(models.Model):
 
     @property
     def is_on_sale(self):
-        return self.compare_price and self.compare_price > self.price
+        return bool(self.compare_price and self.compare_price > self.price)
 
     @property
     def discount_percent(self):
@@ -98,9 +129,16 @@ class Product(models.Model):
         return 0
 
     @property
+    def is_low_stock(self):
+        return 0 < self.stock <= 5
+
+    @property
+    def is_out_of_stock(self):
+        return self.stock == 0
+
+    @property
     def main_image(self):
-        img = self.images.filter(is_main=True).first()
-        return img or self.images.first()
+        return self.images.filter(is_main=True).first() or self.images.first()
 
     @property
     def avg_rating(self):
@@ -109,16 +147,24 @@ class Product(models.Model):
             return round(sum(r.rating for r in reviews) / reviews.count(), 1)
         return 0
 
+    @property
+    def reviews_count(self):
+        return self.reviews.filter(is_approved=True).count()
+
     def increment_views(self):
         Product.objects.filter(pk=self.pk).update(views_count=models.F('views_count') + 1)
 
+    def get_absolute_url(self):
+        from django.urls import reverse
+        return reverse('catalogue:product_detail', kwargs={'slug': self.slug})
+
 
 class ProductImage(models.Model):
-    product    = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='images')
-    image      = models.ImageField(upload_to='products/')
-    alt_text   = models.CharField(max_length=200, blank=True)
-    is_main    = models.BooleanField(default=False)
-    order      = models.PositiveSmallIntegerField(default=0)
+    product  = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='images')
+    image    = models.ImageField(upload_to='products/')
+    alt_text = models.CharField(max_length=200, blank=True)
+    is_main  = models.BooleanField(default=False)
+    order    = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
         ordering = ['order']
@@ -149,9 +195,8 @@ class Review(models.Model):
 
 
 class Cart(models.Model):
-    """Panier (session ou utilisateur connecté)."""
-    user       = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                                       null=True, blank=True, related_name='cart')
+    user         = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                                        null=True, blank=True, related_name='cart')
     session_id = models.CharField(max_length=100, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -173,10 +218,10 @@ class Cart(models.Model):
 
 
 class CartItem(models.Model):
-    cart      = models.ForeignKey(Cart, on_delete=models.CASCADE, related_name='items')
-    product   = models.ForeignKey(Product, on_delete=models.CASCADE)
-    quantity  = models.PositiveIntegerField(default=1)
-    added_at  = models.DateTimeField(auto_now_add=True)
+    cart     = models.ForeignKey(Cart, on_delete=models.CASCADE, related_name='items')
+    product  = models.ForeignKey(Product, on_delete=models.CASCADE)
+    quantity = models.PositiveIntegerField(default=1)
+    added_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         unique_together = ['cart', 'product']
@@ -188,6 +233,180 @@ class CartItem(models.Model):
     def subtotal(self):
         return self.product.price * self.quantity
 
-    def get_absolute_url(self):
-        from django.urls import reverse
-        return reverse('catalogue:product_detail', kwargs={'slug': self.slug})
+
+class GroupBuy(models.Model):
+    """Groupement d'achat PolyMeebo."""
+    class Status(models.TextChoices):
+        COLLECTING = 'collecting', _('En collecte de participants')
+        CONFIRMED  = 'confirmed',  _('Seuil atteint — commande groupée lancée')
+        DELIVERED  = 'delivered',  _('Livré')
+        CANCELLED  = 'cancelled',  _('Annulé')
+
+    product         = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='group_buys')
+    city            = models.CharField(max_length=100, default='Ouagadougou')
+    target_qty      = models.PositiveIntegerField(help_text=_('Quantité cible pour déclencher le prix groupé'))
+    current_qty     = models.PositiveIntegerField(default=0)
+    unit_price_normal = models.DecimalField(max_digits=12, decimal_places=0, help_text=_('Prix unitaire normal'))
+    unit_price_group  = models.DecimalField(max_digits=12, decimal_places=0, help_text=_('Prix unitaire groupé (réduit)'))
+    status          = models.CharField(max_length=20, choices=Status.choices, default=Status.COLLECTING)
+    deadline        = models.DateTimeField(null=True, blank=True, help_text=_('Date limite pour rejoindre'))
+    created_at      = models.DateTimeField(auto_now_add=True)
+    updated_at      = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _('Groupement d\'achat')
+        verbose_name_plural = _('Groupements d\'achat')
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['status', 'city']),
+            models.Index(fields=['product', 'status']),
+        ]
+
+    def __str__(self):
+        return f"Groupe {self.product.name} — {self.city} ({self.current_qty}/{self.target_qty})"
+
+    @property
+    def progress_percent(self):
+        if self.target_qty == 0:
+            return 0
+        return min(int((self.current_qty / self.target_qty) * 100), 100)
+
+    @property
+    def remaining_spots(self):
+        return max(self.target_qty - self.current_qty, 0)
+
+    @property
+    def is_open(self):
+        from django.utils import timezone
+        if self.status != 'collecting':
+            return False
+        if self.deadline and timezone.now() > self.deadline:
+            return False
+        return True
+
+    @property
+    def discount_percent(self):
+        if self.unit_price_normal > 0:
+            return int((1 - self.unit_price_group / self.unit_price_normal) * 100)
+        return 0
+
+    def check_and_confirm(self):
+        if self.current_qty >= self.target_qty and self.status == 'collecting':
+            self.status = 'confirmed'
+            self.save(update_fields=['status', 'updated_at'])
+            return True
+        return False
+
+
+class GroupBuyParticipant(models.Model):
+    """Un utilisateur qui rejoint un groupement d'achat."""
+    group_buy  = models.ForeignKey(GroupBuy, on_delete=models.CASCADE, related_name='participants')
+    user       = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='group_participations')
+    quantity   = models.PositiveIntegerField(default=1)
+    joined_at  = models.DateTimeField(auto_now_add=True)
+    phone      = models.CharField(max_length=20, blank=True)
+    notified   = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = _('Participant groupement')
+        unique_together = ['group_buy', 'user']
+        ordering = ['joined_at']
+
+    def __str__(self):
+        return f"{self.user} → {self.group_buy}"
+
+
+class WishlistItem(models.Model):
+    """
+    Un utilisateur exprime son intérêt pour un produit.
+    Quand 20+ personnes d'une même ville font de même → GroupDemand déclenché.
+    """
+    user       = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='wishlist')
+    product    = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='wishlist_items')
+    city       = models.CharField(max_length=100, default='Ouagadougou')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ['user', 'product']
+        verbose_name = _('Intention d\'achat')
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.user} → {self.product.name}"
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        # Vérifie si on atteint le seuil de groupe
+        GroupDemand.check_and_create(self.product, self.city)
+
+
+class GroupDemand(models.Model):
+    """
+    Demande collective déclenchée automatiquement quand le seuil est atteint.
+    """
+    class Status(models.TextChoices):
+        FORMING   = 'forming',   _('En formation')
+        ACTIVE    = 'active',    _('Offre active')
+        COMPLETED = 'completed', _('Complété')
+        EXPIRED   = 'expired',   _('Expiré')
+
+    product        = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='group_demands')
+    city           = models.CharField(max_length=100)
+    status         = models.CharField(max_length=20, choices=Status.choices, default=Status.FORMING)
+    threshold      = models.PositiveIntegerField(default=20, help_text='Nombre de personnes requis')
+    current_count  = models.PositiveIntegerField(default=0)
+    group_price    = models.DecimalField(max_digits=12, decimal_places=0, null=True, blank=True,
+                                          help_text='Prix groupé négocié (FCFA)')
+    discount_pct   = models.PositiveIntegerField(default=0, help_text='% réduction groupe')
+    expires_at     = models.DateTimeField(null=True, blank=True)
+    created_at     = models.DateTimeField(auto_now_add=True)
+    activated_at   = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = _('Demande groupée')
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Groupe {self.product.name} — {self.city} ({self.current_count}/{self.threshold})"
+
+    @property
+    def progress_pct(self):
+        if self.threshold == 0:
+            return 0
+        return min(int(self.current_count / self.threshold * 100), 100)
+
+    @property
+    def remaining(self):
+        return max(self.threshold - self.current_count, 0)
+
+    @classmethod
+    def check_and_create(cls, product, city):
+        """
+        Appelé à chaque nouvelle intention d'achat.
+        Crée ou met à jour la demande groupée.
+        """
+        from django.utils import timezone
+        from datetime import timedelta
+
+        count = WishlistItem.objects.filter(product=product, city=city).count()
+
+        demand, created = cls.objects.get_or_create(
+            product=product,
+            city=city,
+            status__in=[cls.Status.FORMING, cls.Status.ACTIVE],
+            defaults={'current_count': count, 'threshold': 20}
+        )
+
+        demand.current_count = count
+        demand.save(update_fields=['current_count'])
+
+        # Seuil atteint → activation
+        if count >= demand.threshold and demand.status == cls.Status.FORMING:
+            demand.status       = cls.Status.ACTIVE
+            demand.activated_at = timezone.now()
+            demand.expires_at   = timezone.now() + timedelta(days=7)
+            # Prix groupé = -20% automatique
+            demand.discount_pct = 20
+            if product.price:
+                demand.group_price = int(product.price * 0.80)
+            demand.save()

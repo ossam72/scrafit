@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}PolyMeebo — Groupements d'achat — Polyraaga{% endblock %}
+
+{% block content %}
+<style>
+  .gbl-wrap { max-width:1200px; margin:0 auto; padding:32px; }
+  .gbl-hero { background:linear-gradient(135deg,#c0622a,#8a4419); color:#fff; border-radius:16px; padding:40px; margin-bottom:40px; }
+  .gbl-hero h1 { font-size:2rem; font-weight:800; margin-bottom:8px; }
+  .gbl-hero p { opacity:.9; font-size:1rem; }
+  .gbl-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  @media(max-width:900px) { .gbl-grid { grid-template-columns:repeat(2,1fr); } }
+  @media(max-width:576px) { .gbl-grid { grid-template-columns:1fr; } }
+
+  .gb-card { background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.08); transition:transform .2s,box-shadow .2s; text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+  .gb-card:hover { transform:translateY(-4px); box-shadow:0 12px 28px rgba(0,0,0,.14); }
+
+  .gb-card__img { width:100%; aspect-ratio:16/9; background:#f7f7f7; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+  .gb-card__img img { width:100%; height:100%; object-fit:cover; }
+  .gb-card__img .ph { font-size:3rem; opacity:.2; }
+
+  .gb-card__body { padding:18px; flex:1; display:flex; flex-direction:column; gap:10px; }
+  .gb-card__city { font-size:.72rem; font-weight:700; color:#c0622a; text-transform:uppercase; letter-spacing:.5px; }
+  .gb-card__name { font-size:1rem; font-weight:800; color:#0f1111; }
+
+  .gb-card__prices { display:flex; align-items:baseline; gap:10px; }
+  .gb-card__price-group { font-size:1.2rem; font-weight:900; color:#c0622a; }
+  .gb-card__price-normal { font-size:.85rem; color:#999; text-decoration:line-through; }
+  .gb-card__discount { background:#c0622a; color:#fff; font-size:.68rem; font-weight:800; padding:2px 8px; border-radius:10px; }
+
+  .gb-progress { background:#f0f0f0; border-radius:99px; height:8px; overflow:hidden; margin:4px 0; }
+  .gb-progress__bar { height:100%; background:linear-gradient(90deg,#c0622a,#e8820c); border-radius:99px; transition:width .4s ease; }
+  .gb-card__meta { font-size:.78rem; color:#666; display:flex; justify-content:space-between; }
+  .gb-card__cta { margin-top:auto; background:#c0622a; color:#fff; border:none; border-radius:10px; padding:10px; font-weight:700; font-size:.88rem; text-align:center; transition:background .15s; }
+  .gb-card:hover .gb-card__cta { background:#8a4419; }
+
+  .gb-badge-confirmed { background:#1a6b3a; color:#fff; font-size:.7rem; font-weight:800; padding:3px 10px; border-radius:10px; }
+</style>
+
+<div class="gbl-wrap">
+  <div class="gbl-hero">
+    <div style="font-size:2.5rem;margin-bottom:12px">🏗️</div>
+    <h1>PolyMeebo — Achetez ensemble, économisez ensemble</h1>
+    <p>Rejoignez un groupe d'achat et bénéficiez des prix usine. Plus le groupe est grand, plus le prix baisse.</p>
+    <div style="margin-top:16px;font-size:.85rem;opacity:.8">📍 Groupements disponibles à {{ city }}</div>
+  </div>
+
+  {% if groups %}
+  <div class="gbl-grid">
+    {% for g in groups %}
+    <a href="{% url 'catalogue:group_buy_detail' g.id %}" class="gb-card">
+      <div class="gb-card__img">
+        {% if g.product.main_image %}
+          <img src="{{ g.product.main_image.image.url }}" alt="{{ g.product.name }}" loading="lazy">
+        {% else %}
+          <div class="ph">🏗️</div>
+        {% endif %}
+      </div>
+      <div class="gb-card__body">
+        <div class="gb-card__city">📍 {{ g.city }}</div>
+        <div class="gb-card__name">{{ g.product.name }}</div>
+        <div class="gb-card__prices">
+          <span class="gb-card__price-group">{{ g.unit_price_group|intcomma }} FCFA</span>
+          <span class="gb-card__price-normal">{{ g.unit_price_normal|intcomma }}</span>
+          <span class="gb-card__discount">-{{ g.discount_percent }}%</span>
+        </div>
+        <div class="gb-progress">
+          <div class="gb-progress__bar" style="width:{{ g.progress_percent }}%"></div>
+        </div>
+        <div class="gb-card__meta">
+          <span>{{ g.current_qty }}/{{ g.target_qty }} participants</span>
+          <span>{{ g.progress_percent }}% atteint</span>
+        </div>
+        {% if g.deadline %}
+        <div style="font-size:.75rem;color:#888;">⏱ Se termine le {{ g.deadline|date:"d/m/Y" }}</div>
+        {% endif %}
+        <div class="gb-card__cta">Rejoindre le groupe →</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:80px 20px;color:#888;">
+    <div style="font-size:3rem;margin-bottom:16px">🏗️</div>
+    <p>Aucun groupement ouvert à {{ city }} pour le moment.</p>
+    <p style="font-size:.85rem;">Les groupements se créent automatiquement quand plusieurs personnes s'intéressent au même produit.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

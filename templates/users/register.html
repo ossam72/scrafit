@@ -1,23 +1,361 @@
 {% extends 'base.html' %}
-{% block title %}Inscription{% endblock %}
+{% load static %}
+
+{% block title %}Inscription — Polyraaga{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-6">
-    <div class="card shadow-sm border-0 rounded-4 p-4 mt-4">
-      <h2 class="text-center fw-bold mb-4">Créer un compte Scrafit</h2>
-      <form method="post">
-        {% csrf_token %}
-        {% for field in form %}
-        <div class="mb-3">
-          <label class="form-label fw-semibold">{{ field.label }}</label>
-          {{ field }}
-          {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
-        </div>
-        {% endfor %}
-        <button class="btn btn-scrafit w-100 py-2 mt-2">S'inscrire</button>
-      </form>
-      <p class="text-center mt-3 text-muted small">Déjà un compte ? <a href="{% url 'users:login' %}">Se connecter</a></p>
+<div class="auth-wrap">
+  <div class="auth-card auth-card--wide">
+
+    <!-- Logo -->
+    <div class="auth-header">
+      <h1 class="auth-logo">Poly<span>raaga</span></h1>
+      <p class="auth-sub">Créez votre compte gratuitement</p>
     </div>
+
+    <!-- Erreurs -->
+    {% if form.errors %}
+    <div class="auth-alert">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      {% for field, errors in form.errors.items %}
+        {% for error in errors %}{{ error }} {% endfor %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post" class="auth-form" id="registerForm">
+      {% csrf_token %}
+
+      <!-- Prénom / Nom -->
+      <div class="auth-row">
+        <div class="auth-field">
+          <label class="auth-label" for="id_first_name">Prénom</label>
+          <input
+            type="text"
+            name="first_name"
+            id="id_first_name"
+            class="auth-input"
+            placeholder="Ossam"
+            value="{{ form.first_name.value|default:'' }}"
+            required>
+        </div>
+        <div class="auth-field">
+          <label class="auth-label" for="id_last_name">Nom</label>
+          <input
+            type="text"
+            name="last_name"
+            id="id_last_name"
+            class="auth-input"
+            placeholder="Bangré"
+            value="{{ form.last_name.value|default:'' }}"
+            required>
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="auth-field">
+        <label class="auth-label" for="id_email">Email</label>
+        <input
+          type="email"
+          name="email"
+          id="id_email"
+          class="auth-input"
+          placeholder="vous@exemple.com"
+          value="{{ form.email.value|default:'' }}"
+          autocomplete="email"
+          required>
+      </div>
+
+      <!-- Téléphone -->
+      <div class="auth-field">
+        <label class="auth-label" for="id_phone">Téléphone (Mobile Money)</label>
+        <div class="auth-input-wrap">
+          <span class="auth-prefix">🇧🇫 +226</span>
+          <input
+            type="tel"
+            name="phone"
+            id="id_phone"
+            class="auth-input auth-input--prefix"
+            placeholder="70 00 00 00"
+            value="{{ form.phone.value|default:'' }}"
+            maxlength="20">
+        </div>
+      </div>
+
+      <!-- Type de compte -->
+      <div class="auth-field">
+        <label class="auth-label">Je suis</label>
+        <div class="auth-role-group">
+          <label class="auth-role-btn" for="roleAcheteur">
+            <input type="radio" name="account_type" value="buyer" id="roleAcheteur" checked>
+            <span class="auth-role-icon">🛒</span>
+            <span class="auth-role-label">Acheteur</span>
+          </label>
+          <label class="auth-role-btn" for="roleVendeur">
+            <input type="radio" name="account_type" value="seller" id="roleVendeur">
+            <span class="auth-role-icon">🏪</span>
+            <span class="auth-role-label">Vendeur</span>
+          </label>
+          <label class="auth-role-btn" for="rolePrestataire">
+            <input type="radio" name="account_type" value="provider" id="rolePrestataire">
+            <span class="auth-role-icon">🛠️</span>
+            <span class="auth-role-label">Prestataire</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Ville -->
+      <div class="auth-field">
+        <label class="auth-label" for="id_city">Ville</label>
+        <select name="city" id="id_city" class="auth-input auth-select">
+          <option value="">Choisir votre ville</option>
+          <option value="Ouagadougou" {% if form.city.value == 'Ouagadougou' %}selected{% endif %}>Ouagadougou</option>
+          <option value="Bobo-Dioulasso" {% if form.city.value == 'Bobo-Dioulasso' %}selected{% endif %}>Bobo-Dioulasso</option>
+          <option value="Koudougou" {% if form.city.value == 'Koudougou' %}selected{% endif %}>Koudougou</option>
+          <option value="Ouahigouya" {% if form.city.value == 'Ouahigouya' %}selected{% endif %}>Ouahigouya</option>
+          <option value="Banfora" {% if form.city.value == 'Banfora' %}selected{% endif %}>Banfora</option>
+          <option value="Autre">Autre</option>
+        </select>
+      </div>
+
+      <!-- Mot de passe -->
+      <div class="auth-field">
+        <label class="auth-label" for="id_password1">Mot de passe</label>
+        <div class="auth-input-wrap">
+          <input
+            type="password"
+            name="password1"
+            id="id_password1"
+            class="auth-input"
+            placeholder="••••••••"
+            autocomplete="new-password"
+            required>
+          <button type="button" class="auth-eye" id="togglePwd1" tabindex="-1">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <!-- Indicateur force mot de passe -->
+        <div class="pwd-strength mt-2" id="pwdStrength" style="display:none;">
+          <div class="pwd-strength__bar">
+            <div class="pwd-strength__fill" id="pwdFill"></div>
+          </div>
+          <small class="pwd-strength__label" id="pwdLabel"></small>
+        </div>
+      </div>
+
+      <!-- Confirmer mot de passe -->
+      <div class="auth-field">
+        <label class="auth-label" for="id_password2">Confirmer le mot de passe</label>
+        <div class="auth-input-wrap">
+          <input
+            type="password"
+            name="password2"
+            id="id_password2"
+            class="auth-input"
+            placeholder="••••••••"
+            autocomplete="new-password"
+            required>
+          <button type="button" class="auth-eye" id="togglePwd2" tabindex="-1">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <small class="auth-match" id="pwdMatch"></small>
+      </div>
+
+      <!-- CGU -->
+      <div class="auth-check">
+        <input type="checkbox" name="accept_cgu" id="acceptCgu" class="auth-checkbox" required>
+        <label for="acceptCgu" class="auth-check-label">
+          J'accepte les
+          <a href="/cgu/" class="auth-link" target="_blank">conditions d'utilisation</a>
+          et la
+          <a href="/confidentialite/" class="auth-link" target="_blank">politique de confidentialité</a>
+        </label>
+      </div>
+
+      <button type="submit" class="auth-btn" id="registerBtn">
+        <span id="registerBtnText">Créer mon compte</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+
+    </form>
+
+    <div class="auth-divider"><span>ou</span></div>
+
+    <p class="auth-footer">
+      Déjà un compte ?
+      <a href="{% url 'users:login' %}" class="auth-link">Se connecter</a>
+    </p>
+
   </div>
 </div>
+
+<style>
+:root {
+  --auth-black:  #111111;
+  --auth-gray:   #6b7280;
+  --auth-border: #e5e7eb;
+  --auth-bg:     #f9fafb;
+  --auth-red:    #dc2626;
+  --pr-accent:   #1a6b3a;
+}
+
+.auth-wrap {
+  min-height: calc(100vh - 120px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+  background: var(--auth-bg);
+}
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid var(--auth-border);
+  padding: 40px 36px;
+  box-shadow: 0 4px 24px rgba(0,0,0,.06);
+}
+.auth-card--wide { max-width: 460px; }
+
+.auth-header { text-align: center; margin-bottom: 28px; }
+.auth-logo { font-size: 1.6rem; font-weight: 700; color: var(--auth-black); margin: 0 0 4px; letter-spacing: -.5px; }
+.auth-logo span { color: var(--pr-accent); }
+.auth-sub { font-size: .875rem; color: var(--auth-gray); margin: 0; }
+
+.auth-alert { display: flex; align-items: flex-start; gap: 8px; background: #fef2f2; border: 1px solid #fecaca; color: var(--auth-red); font-size: .82rem; padding: 10px 14px; border-radius: 10px; margin-bottom: 20px; }
+
+.auth-form { display: flex; flex-direction: column; gap: 14px; }
+.auth-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.auth-field { display: flex; flex-direction: column; }
+.auth-label { font-size: .8rem; font-weight: 600; color: var(--auth-black); margin-bottom: 5px; }
+
+.auth-input {
+  border: 1.5px solid var(--auth-border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: .875rem;
+  color: var(--auth-black);
+  background: #fff;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  width: 100%;
+}
+.auth-input:focus { border-color: var(--auth-black); box-shadow: 0 0 0 3px rgba(0,0,0,.06); }
+.auth-input::placeholder { color: #c4c4c4; }
+.auth-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; cursor: pointer; }
+
+/* Prefix téléphone */
+.auth-input-wrap { position: relative; display: flex; align-items: center; }
+.auth-prefix { position: absolute; left: 12px; font-size: .82rem; color: #555; font-weight: 600; pointer-events: none; white-space: nowrap; }
+.auth-input--prefix { padding-left: 80px; }
+
+/* Œil */
+.auth-eye { position: absolute; right: 12px; background: none; border: none; cursor: pointer; color: var(--auth-gray); padding: 0; transition: color .15s; }
+.auth-eye:hover { color: var(--auth-black); }
+
+/* Rôles */
+.auth-role-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.auth-role-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 1.5px solid var(--auth-border); border-radius: 10px; padding: 10px 8px; cursor: pointer; transition: border-color .15s, background .15s; }
+.auth-role-btn:has(input:checked) { border-color: var(--auth-black); background: #f9f9f9; }
+.auth-role-btn input { display: none; }
+.auth-role-icon { font-size: 1.3rem; }
+.auth-role-label { font-size: .72rem; font-weight: 600; color: var(--auth-black); }
+
+/* Force mot de passe */
+.pwd-strength__bar { height: 4px; background: #eee; border-radius: 99px; overflow: hidden; }
+.pwd-strength__fill { height: 100%; border-radius: 99px; transition: width .3s, background .3s; width: 0; }
+.pwd-strength__label { font-size: .72rem; color: var(--auth-gray); }
+
+/* Match mdp */
+.auth-match { font-size: .72rem; margin-top: 3px; }
+
+/* CGU */
+.auth-check { display: flex; align-items: flex-start; gap: 8px; }
+.auth-checkbox { width: 16px; height: 16px; accent-color: var(--auth-black); cursor: pointer; flex-shrink: 0; margin-top: 2px; }
+.auth-check-label { font-size: .8rem; color: var(--auth-gray); cursor: pointer; margin: 0; line-height: 1.5; }
+
+.auth-btn { width: 100%; background: var(--auth-black); color: #fff; border: none; border-radius: 10px; padding: 12px 16px; font-size: .9rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background .15s, transform .1s; margin-top: 4px; }
+.auth-btn:hover { background: #222; }
+.auth-btn:active { transform: scale(.98); }
+.auth-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.auth-divider { text-align: center; position: relative; margin: 20px 0; }
+.auth-divider::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: var(--auth-border); }
+.auth-divider span { position: relative; background: #fff; padding: 0 12px; font-size: .78rem; color: var(--auth-gray); }
+
+.auth-footer { text-align: center; font-size: .85rem; color: var(--auth-gray); margin: 0; }
+.auth-link { color: var(--auth-black); font-weight: 600; text-decoration: none; margin-left: 4px; }
+.auth-link:hover { text-decoration: underline; }
+
+@media (max-width: 480px) {
+  .auth-card { padding: 28px 16px; }
+  .auth-row { grid-template-columns: 1fr; }
+  .auth-role-group { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+
+<script>
+// Toggle mots de passe
+function togglePassword(btnId, inputId) {
+  document.getElementById(btnId).addEventListener('click', function() {
+    var input = document.getElementById(inputId);
+    input.type = input.type === 'password' ? 'text' : 'password';
+  });
+}
+togglePassword('togglePwd1', 'id_password1');
+togglePassword('togglePwd2', 'id_password2');
+
+// Force mot de passe
+document.getElementById('id_password1').addEventListener('input', function() {
+  var val     = this.value;
+  var fill    = document.getElementById('pwdFill');
+  var label   = document.getElementById('pwdLabel');
+  var wrap    = document.getElementById('pwdStrength');
+
+  if (!val) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+
+  var score = 0;
+  if (val.length >= 8)               score++;
+  if (/[A-Z]/.test(val))             score++;
+  if (/[0-9]/.test(val))             score++;
+  if (/[^A-Za-z0-9]/.test(val))     score++;
+
+  var levels = [
+    { pct: '25%', color: '#ef4444', text: 'Trop faible' },
+    { pct: '50%', color: '#f97316', text: 'Faible'      },
+    { pct: '75%', color: '#eab308', text: 'Correct'     },
+    { pct: '100%',color: '#22c55e', text: 'Fort'        },
+  ];
+  var lvl = levels[score - 1] || levels[0];
+  fill.style.width      = lvl.pct;
+  fill.style.background = lvl.color;
+  label.textContent     = lvl.text;
+  label.style.color     = lvl.color;
+});
+
+// Vérification correspondance mots de passe
+document.getElementById('id_password2').addEventListener('input', function() {
+  var p1    = document.getElementById('id_password1').value;
+  var match = document.getElementById('pwdMatch');
+  if (!this.value) { match.textContent = ''; return; }
+  if (this.value === p1) {
+    match.textContent = '✓ Les mots de passe correspondent';
+    match.style.color = '#22c55e';
+  } else {
+    match.textContent = '✗ Les mots de passe ne correspondent pas';
+    match.style.color = '#ef4444';
+  }
+});
+
+// Anti double-submit
+document.getElementById('registerForm').addEventListener('submit', function() {
+  var btn = document.getElementById('registerBtn');
+  btn.disabled = true;
+  document.getElementById('registerBtnText').textContent = 'Création en cours...';
+});
+</script>
+
 {% endblock %}

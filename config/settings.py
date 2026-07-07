@@ -7,6 +7,7 @@ Licence 3 MI | Année 2025-2026
 import environ
 import os
 from pathlib import Path
+from decouple import config
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -225,3 +226,24 @@ JAZZMIN_SETTINGS = {
     'related_modal_active': True,
     'language_chooser': False,
 }
+
+YENGAPAY_API_KEY       = os.environ.get('YENGAPAY_API_KEY', '')
+YENGAPAY_BASE_URL      = os.environ.get('YENGAPAY_BASE_URL', 'https://api.yengapay.com/api/v1')
+YENGAPAY_ORG_ID        = os.environ.get('YENGAPAY_ORGANIZATION_ID', '')
+YENGAPAY_PROJECT_ID    = os.environ.get('YENGAPAY_PROJECT_ID', '')
+
+STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY')
+STRIPE_PUBLIC_KEY = os.environ.get('STRIPE_PUBLIC_KEY')
+
+# Taux de conversion FCFA -> EUR pour la démo (1 EUR ≈ 655 FCFA, taux fixe simplifié)
+FCFA_TO_EUR_RATE = 655
+
+
+
+
+STRIPE_PUBLIC_KEY      = config('STRIPE_PUBLIC_KEY', default='')
+STRIPE_SECRET_KEY      = config('STRIPE_SECRET_KEY', default='')
+STRIPE_WEBHOOK_SECRET  = config('STRIPE_WEBHOOK_SECRET', default='')
+
+# URL de base du site (pour les redirections Stripe)
+SITE_URL = config('SITE_URL', default='http://localhost:8000')

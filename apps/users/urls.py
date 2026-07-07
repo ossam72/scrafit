@@ -1,16 +1,13 @@
 from django.urls import path
-from django.contrib.auth import views as auth_views
 from . import views
 
 app_name = 'users'
 
 urlpatterns = [
-    path('inscription/', views.register, name='register'),
-    path('connexion/', auth_views.LoginView.as_view(template_name='users/login.html'), name='login'),
-    path('deconnexion/', auth_views.LogoutView.as_view(), name='logout'),
-    path('profil/', views.profile, name='profile'),
-    path('profil/modifier/', views.profile_edit, name='profile_edit'),
-    path('adresses/', views.addresses, name='addresses'),
-    path('commandes/', views.my_orders, name='my_orders'),
-    path('alertes-prix/', views.my_price_alerts, name='my_price_alerts'),
+    path('connexion/',      views.login_view,         name='login'),
+    path('deconnexion/',    views.logout_view,         name='logout'),
+    path('inscription/',    views.register_view,       name='register'),
+    path('profil/',         views.profile_view,        name='profile'),
+    path('alertes-prix/',   views.my_price_alerts,     name='my_price_alerts'),
+    path('alertes-prix/<int:alert_id>/supprimer/', views.delete_price_alert, name='delete_alert'),
 ]

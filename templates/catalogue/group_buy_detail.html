@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}{{ group.product.name }} — Groupement PolyMeebo{% endblock %}
+
+{% block content %}
+<style>
+  .gbd-wrap { max-width:1000px; margin:0 auto; padding:32px; }
+  .gbd-layout { display:grid; grid-template-columns:1fr 380px; gap:32px; }
+  @media(max-width:768px) { .gbd-layout { grid-template-columns:1fr; } }
+
+  .gbd-img { border-radius:16px; overflow:hidden; aspect-ratio:1/1; background:#f7f7f7; display:flex; align-items:center; justify-content:center; }
+  .gbd-img img { width:100%; height:100%; object-fit:cover; }
+
+  .gbd-box { background:#fff; border-radius:16px; padding:28px; border:1px solid #e5e5e5; }
+  .gbd-pilier { font-size:.72rem; font-weight:800; color:#c0622a; text-transform:uppercase; letter-spacing:.5px; margin-bottom:8px; }
+  .gbd-title { font-size:1.5rem; font-weight:800; margin-bottom:16px; }
+
+  .gbd-prices { display:flex; align-items:baseline; gap:12px; margin-bottom:20px; }
+  .gbd-price-group { font-size:2rem; font-weight:900; color:#c0622a; }
+  .gbd-price-normal { font-size:1.1rem; color:#999; text-decoration:line-through; }
+  .gbd-discount-badge { background:#c0622a; color:#fff; font-size:.78rem; font-weight:800; padding:4px 12px; border-radius:12px; }
+
+  .gbd-progress-wrap { margin-bottom:20px; }
+  .gbd-progress-label { display:flex; justify-content:space-between; font-size:.85rem; margin-bottom:8px; }
+  .gbd-progress-label strong { color:#c0622a; }
+  .gbd-progress { background:#f0f0f0; border-radius:99px; height:12px; overflow:hidden; }
+  .gbd-progress__bar { height:100%; background:linear-gradient(90deg,#c0622a,#e8820c); border-radius:99px; transition:width .6s ease; }
+
+  .gbd-stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:24px; }
+  .gbd-stat { background:#fbece1; border-radius:12px; padding:14px; text-align:center; }
+  .gbd-stat__num { font-size:1.4rem; font-weight:900; color:#c0622a; }
+  .gbd-stat__lbl { font-size:.72rem; color:#888; margin-top:2px; }
+
+  .gbd-join-form { display:flex; flex-direction:column; gap:12px; }
+  .gbd-join-form input { padding:10px 14px; border:1px solid #e5e5e5; border-radius:10px; font-size:.9rem; }
+  .gbd-join-btn { background:#c0622a; color:#fff; border:none; border-radius:12px; padding:14px; font-weight:800; font-size:1rem; cursor:pointer; transition:background .15s; }
+  .gbd-join-btn:hover { background:#8a4419; }
+  .gbd-join-btn:disabled { background:#ccc; cursor:not-allowed; }
+  .gbd-leave-btn { background:none; border:1px solid #ccc; color:#888; border-radius:12px; padding:10px; font-size:.85rem; cursor:pointer; }
+
+  .gbd-participants { margin-top:32px; }
+  .gbd-participant-item { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #f0f0f0; }
+  .gbd-avatar { width:36px; height:36px; border-radius:50%; background:#c0622a; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.85rem; flex-shrink:0; }
+
+  .gbd-confirmed { background:linear-gradient(135deg,#1a6b3a,#0d4a28); color:#fff; border-radius:12px; padding:16px; text-align:center; margin-bottom:20px; }
+</style>
+
+<div class="gbd-wrap">
+  <!-- Breadcrumb -->
+  <nav style="font-size:.82rem;color:#888;margin-bottom:20px;">
+    <a href="{% url 'catalogue:home' %}" style="color:#888;text-decoration:none;">Accueil</a> ›
+    <a href="{% url 'catalogue:group_buy_list' %}" style="color:#888;text-decoration:none;">PolyMeebo</a> ›
+    <span>{{ group.product.name }}</span>
+  </nav>
+
+  <div class="gbd-layout">
+    <!-- Image -->
+    <div>
+      <div class="gbd-img">
+        {% if group.product.main_image %}
+          <img src="{{ group.product.main_image.image.url }}" alt="{{ group.product.name }}">
+        {% else %}
+          <div style="font-size:5rem;opacity:.2">🏗️</div>
+        {% endif %}
+      </div>
+      <!-- Participants -->
+      <div class="gbd-participants">
+        <h3 style="font-size:1rem;font-weight:800;margin-bottom:16px;">
+          👥 Participants ({{ group.current_qty }}/{{ group.target_qty }})
+        </h3>
+        {% for p in participants %}
+        <div class="gbd-participant-item">
+          <div class="gbd-avatar">{{ p.user.username|first|upper }}</div>
+          <div>
+            <div style="font-size:.88rem;font-weight:600;">{{ p.user.username }}</div>
+            <div style="font-size:.75rem;color:#888;">{{ p.quantity }} unité{{ p.quantity|pluralize }} · Rejoint le {{ p.joined_at|date:"d/m/Y" }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Box d'action -->
+    <div>
+      <div class="gbd-box">
+        <div class="gbd-pilier">🏗️ PolyMeebo — Achat groupé</div>
+        <h1 class="gbd-title">{{ group.product.name }}</h1>
+        <div style="font-size:.85rem;color:#888;margin-bottom:16px;">📍 {{ group.city }}</div>
+
+        {% if group.status == 'confirmed' %}
+        <div class="gbd-confirmed">
+          ✅ Seuil atteint ! Ce groupe est confirmé.<br>
+          <small>Les participants seront contactés sous peu.</small>
+        </div>
+        {% endif %}
+
+        <div class="gbd-prices">
+          <span class="gbd-price-group">{{ group.unit_price_group|intcomma }} FCFA</span>
+          <span class="gbd-price-normal">{{ group.unit_price_normal|intcomma }}</span>
+          <span class="gbd-discount-badge">-{{ group.discount_percent }}%</span>
+        </div>
+        <div style="font-size:.78rem;color:#888;margin-bottom:20px;">Prix par {{ group.product.unit }}</div>
+
+        <div class="gbd-stats">
+          <div class="gbd-stat">
+            <div class="gbd-stat__num">{{ group.current_qty }}</div>
+            <div class="gbd-stat__lbl">Participants</div>
+          </div>
+          <div class="gbd-stat">
+            <div class="gbd-stat__num">{{ group.target_qty }}</div>
+            <div class="gbd-stat__lbl">Objectif</div>
+          </div>
+          <div class="gbd-stat">
+            <div class="gbd-stat__num">{{ group.remaining_spots }}</div>
+            <div class="gbd-stat__lbl">Places restantes</div>
+          </div>
+        </div>
+
+        <div class="gbd-progress-wrap">
+          <div class="gbd-progress-label">
+            <span>Progression</span>
+            <strong>{{ group.progress_percent }}%</strong>
+          </div>
+          <div class="gbd-progress">
+            <div class="gbd-progress__bar" id="progressBar" style="width:{{ group.progress_percent }}%"></div>
+          </div>
+        </div>
+
+        {% if group.deadline %}
+        <div style="font-size:.82rem;color:#888;margin-bottom:20px;text-align:center;">
+          ⏱ Clôture le {{ group.deadline|date:"d/m/Y à H:i" }}
+        </div>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+          {% if already_joined %}
+          <div style="background:#e6f7f1;border-radius:10px;padding:12px;text-align:center;margin-bottom:12px;">
+            <strong style="color:#1a6b3a;">✓ Vous participez à ce groupement</strong><br>
+            <small style="color:#888;">{{ user_participation.quantity }} unité{{ user_participation.quantity|pluralize }}</small>
+          </div>
+          <form method="post" action="{% url 'catalogue:group_buy_leave' group.id %}">
+            {% csrf_token %}
+            <button type="submit" class="gbd-leave-btn w-100">Quitter le groupement</button>
+          </form>
+          {% elif group.is_open %}
+          <form method="post" action="{% url 'catalogue:group_buy_join' group.id %}" class="gbd-join-form" id="joinForm">
+            {% csrf_token %}
+            <div>
+              <label style="font-size:.82rem;font-weight:700;margin-bottom:6px;display:block;">Quantité souhaitée</label>
+              <input type="number" name="quantity" value="1" min="1" max="50" placeholder="Ex: 10 sacs de ciment">
+            </div>
+            <div>
+              <label style="font-size:.82rem;font-weight:700;margin-bottom:6px;display:block;">Votre numéro Mobile Money</label>
+              <input type="tel" name="phone" placeholder="0022670XXXXXXX" value="{{ user.phone|default:'' }}">
+            </div>
+            <button type="submit" class="gbd-join-btn" id="joinBtn">
+              🤝 Rejoindre le groupement
+            </button>
+          </form>
+          {% else %}
+          <button class="gbd-join-btn" disabled>Groupement fermé</button>
+          {% endif %}
+        {% else %}
+        <a href="{% url 'users:login' %}?next={{ request.path }}" class="gbd-join-btn d-block text-center text-decoration-none">
+          Se connecter pour rejoindre
+        </a>
+        {% endif %}
+
+        <!-- Partage WhatsApp — arme de croissance virale -->
+        <a href="https://wa.me/?text=🏗️%20Rejoins%20notre%20groupe%20d'achat%20sur%20Polyraaga%20!%20On%20achète%20{{ group.product.name|urlencode }}%20ensemble%20à%20{{ group.unit_price_group }}%20FCFA%20au%20lieu%20de%20{{ group.unit_price_normal }}%20FCFA%20(-{{ group.discount_percent }}%25%20d'économie).%20Plus%20on%20est%20nombreux%2C%20plus%20le%20prix%20baisse%20!%20{{ request.build_absolute_uri }}"
+           target="_blank"
+           style="display:block;margin-top:12px;background:#25D366;color:#fff;border-radius:12px;padding:12px;text-align:center;text-decoration:none;font-weight:700;font-size:.9rem;">
+          📲 Partager sur WhatsApp et inviter vos voisins
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('joinForm')?.addEventListener('submit', function(e) {
+  const btn = document.getElementById('joinBtn');
+  btn.disabled = true;
+  btn.textContent = 'Inscription en cours...';
+});
+</script>
+{% endblock %}

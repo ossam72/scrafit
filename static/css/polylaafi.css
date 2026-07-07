@@ -60,3 +60,15 @@
 .pharmacie-card { background: #fff; border-radius: 12px; border: 1px solid #eee; transition: box-shadow .2s; }
 .pharmacie-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,.1); }
 .pharmacie-card__icon { width: 64px; height: 64px; background: var(--laafi-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--laafi-teal); font-size: 1.8rem; }
+
+.pr-acard__stars { font-size: .75rem; color: var(--pr-gray-200); margin-bottom: 4px; }
+.pr-acard__stars .filled { color: #f4c430; }
+.pr-acard__rating-count { color: var(--pr-gray-500); font-size: .72rem; margin-left: 2px; }
+.pr-acard__stock-low { font-size: .72rem; color: #c0622a; font-weight: 700; margin-top: 4px; }
+.pr-acard__stock-out { font-size: .72rem; color: #999; font-weight: 700; margin-top: 4px; }
+.pr-acard__price { font-size: 1rem; font-weight: 800; color: #1a1a2e; }
+.pr-acard__price--old { font-size: .78rem; color: #999; text-decoration: line-through; margin-left: 5px; }
+.pr-acard__btn-add { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: var(--laafi-teal); color: #fff; border: none; border-radius: 8px; font-size: .88rem; font-weight: 600; cursor: pointer; transition: all .2s; margin-top: 12px; width: 100%; }
+.pr-acard__btn-add:hover { background: #0da882; transform: translateY(-1px); }
+.pr-acard__btn-add:active { transform: translateY(0); }
+.pr-acard__btn-add:focus { outline: none; box-shadow: 0 0 0 3px rgba(13, 138, 107, .3); }

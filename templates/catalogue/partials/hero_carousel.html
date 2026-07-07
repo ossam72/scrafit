@@ -1,0 +1,57 @@
+<!-- ═══ CARROUSEL HERO — Style Amazon, propulsé par Swiper.js ═══ -->
+<div class="pr-hero-carousel">
+  <div class="swiper heroSwiper">
+    <div class="swiper-wrapper">
+
+      <!-- SLIDE 1 — Image -->
+      <div class="swiper-slide">
+        <div class="pr-hero-slide" style="background-image:url('https://images.unsplash.com/photo-1542838132-92c53300491e?w=1600')">
+          <div class="pr-hero-slide__overlay"></div>
+          <div class="pr-hero-slide__content">
+            <div class="pr-hero-eyebrow">🌍 Plateforme #1 au Burkina Faso</div>
+            <h1>Le marché africain<br>dans votre poche</h1>
+            <p>Achetez, vendez, suivez les prix en temps réel.</p>
+            <a href="{% url 'catalogue:product_list' %}" class="pr-hero-cta">Découvrir Polyglobal</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 2 — Vidéo MP4 -->
+      <div class="swiper-slide">
+        <div class="pr-hero-slide pr-hero-slide--video">
+          <video class="pr-hero-video" autoplay muted loop playsinline>
+            <source src="{% static 'video/meebo_construction.mp4' %}" type="video/mp4">
+          </video>
+          <div class="pr-hero-slide__overlay"></div>
+          <div class="pr-hero-slide__content">
+            <div class="pr-hero-eyebrow pr-hero-eyebrow--meebo">🏗️ Achat groupé matériaux</div>
+            <h1>Le ciment au prix grossiste,<br>livré chez vous</h1>
+            <p>Rejoignez un groupement et payez le prix usine.</p>
+            <a href="{% url 'catalogue:product_list' %}?pilier=meebo" class="pr-hero-cta">Découvrir PolyMeebo</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 3 — Image -->
+      <div class="swiper-slide">
+        <div class="pr-hero-slide" style="background-image:url('https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=1600')">
+          <div class="pr-hero-slide__overlay"></div>
+          <div class="pr-hero-slide__content">
+            <div class="pr-hero-eyebrow pr-hero-eyebrow--laafi">💊 Santé & bien-être</div>
+            <h1>Vos produits pharmaceutiques,<br>livrés en toute confiance</h1>
+            <p>PolyLaafi vous accompagne au quotidien.</p>
+            <a href="{% url 'catalogue:product_list' %}?pilier=laafi" class="pr-hero-cta">Découvrir PolyLaafi</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Flèches navigation -->
+    <div class="swiper-button-prev pr-hero-nav"></div>
+    <div class="swiper-button-next pr-hero-nav"></div>
+
+    <!-- Pagination (points) -->
+    <div class="swiper-pagination pr-hero-pagination"></div>
+  </div>
+</div>

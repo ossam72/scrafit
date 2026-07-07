@@ -1,62 +1,204 @@
 {% extends 'base.html' %}
 {% load humanize %}
-{% block title %}Produits{% endblock %}
+{% block title %}Catalogue — Polyraaga{% endblock %}
+
 {% block content %}
-<div class="row">
-  <div class="col-md-3">
-    <h6 class="section-title">Catégories</h6>
-    <div class="list-group mb-4">
-      <a href="{% url 'catalogue:product_list' %}" class="list-group-item list-group-item-action {% if not current_category %}active{% endif %}">Tous</a>
-      {% for cat in categories %}
-      <a href="?categorie={{ cat.slug }}" class="list-group-item list-group-item-action {% if current_category == cat.slug %}active{% endif %}">{{ cat.name }}</a>
-      {% endfor %}
-    </div>
-    <h6 class="section-title">Filtrer par prix</h6>
-    <form method="get">
-      {% if current_category %}<input type="hidden" name="categorie" value="{{ current_category }}">{% endif %}
-      <div class="mb-2"><label class="form-label small">Prix min (FCFA)</label><input type="number" name="prix_min" class="form-control form-control-sm" value="{{ request.GET.prix_min }}"></div>
-      <div class="mb-2"><label class="form-label small">Prix max (FCFA)</label><input type="number" name="prix_max" class="form-control form-control-sm" value="{{ request.GET.prix_max }}"></div>
-      <button class="btn btn-scrafit btn-sm w-100">Filtrer</button>
-    </form>
+<style>
+  .pl-wrap { max-width:1400px; margin:0 auto; padding:24px 32px 60px; }
+  .pl-header { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:24px; flex-wrap:wrap; gap:12px; }
+  .pl-header h1 { font-size:1.5rem; font-weight:800; color:var(--pr-ink); margin:0; }
+  .pl-count { font-size:.85rem; color:var(--pr-gray-500); }
+
+  .pl-layout { display:grid; grid-template-columns:240px 1fr; gap:32px; }
+  @media (max-width:900px) { .pl-layout { grid-template-columns:1fr; } .pl-sidebar { display:none; } }
+
+  .pl-sidebar { position:sticky; top:90px; align-self:start; }
+  .pl-filter-block { margin-bottom:28px; }
+  .pl-filter-block h6 { font-size:.85rem; font-weight:800; margin-bottom:12px; color:var(--pr-ink); }
+  .pl-filter-link { display:block; padding:7px 0; font-size:.85rem; color:var(--pr-gray-700); text-decoration:none; border-radius:8px; transition:color .15s; }
+  .pl-filter-link:hover { color:var(--pr-accent); }
+  .pl-filter-link.active { color:var(--pr-accent); font-weight:700; }
+  .pl-price-form input { font-size:.82rem; padding:6px 10px; border-radius:10px; border:1px solid var(--pr-gray-200); width:100%; }
+  .pl-price-row { display:flex; gap:8px; margin-bottom:10px; }
+  .pl-filter-btn { width:100%; background:var(--pr-ink); color:#fff; border:none; border-radius:10px; padding:8px 0; font-size:.82rem; font-weight:700; cursor:pointer; }
+
+  .pl-sort-row { display:flex; justify-content:flex-end; margin-bottom:16px; }
+  .pl-sort-select { font-size:.82rem; padding:8px 14px; border-radius:20px; border:1px solid var(--pr-gray-200); background:#fff; }
+
+  .pl-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:24px 20px; }
+  @media (max-width:1200px) { .pl-grid { grid-template-columns:repeat(3, 1fr); } }
+  @media (max-width:700px)  { .pl-grid { grid-template-columns:repeat(2, 1fr); } }
+
+  .pl-empty { text-align:center; padding:80px 20px; color:var(--pr-gray-500); }
+  .pl-empty .em-icon { font-size:3rem; margin-bottom:12px; }
+
+  .pl-pagination { display:flex; justify-content:center; gap:6px; margin-top:40px; }
+  .pl-pagination a, .pl-pagination span { padding:8px 14px; border-radius:10px; font-size:.85rem; text-decoration:none; color:var(--pr-ink); border:1px solid var(--pr-gray-200); }
+  .pl-pagination .active { background:var(--pr-ink); color:#fff; border-color:var(--pr-ink); }
+
+  .pr-acard__badge--top { left: auto; right: 10px; top: 10px; background: #222; }
+  .pr-acard__stars { font-size: .75rem; color: var(--pr-gray-200); margin-bottom: 4px; }
+  .pr-acard__stars .filled { color: #f4c430; }
+  .pr-acard__rating-count { color: var(--pr-gray-500); font-size: .72rem; margin-left: 2px; }
+  .pr-acard__stock-low { font-size: .72rem; color: #c0622a; font-weight: 700; margin-top: 4px; }
+  .pr-acard__stock-out { font-size: .72rem; color: #999; font-weight: 700; margin-top: 4px; }
+</style>
+
+<div class="pl-wrap">
+
+  <div class="pl-header">
+    <h1>
+      {% if current_pilier == 'meebo' %}🏗️ PolyMeebo — Construction & Co-achat
+      {% elif current_pilier == 'laafi' %}💊 PolyLaafi — Santé & Bien-être
+      {% elif current_pilier == 'service' %}🛠️ Polyservice — Prestations & Artisans
+      {% else %}🌍 Polyglobal — Tout le catalogue{% endif %}
+    </h1>
+    <span class="pl-count">{{ products.paginator.count }} produit{{ products.paginator.count|pluralize }}</span>
   </div>
-  <div class="col-md-9">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h5 class="mb-0">{{ products.paginator.count }} produit{{ products.paginator.count|pluralize }}</h5>
-      <select class="form-select form-select-sm w-auto" onchange="window.location='?tri='+this.value">
-        <option value="-created_at">Plus récents</option>
-        <option value="price">Prix croissant</option>
-        <option value="-price">Prix décroissant</option>
-      </select>
-    </div>
-    <div class="row g-3">
-      {% for product in products %}
-      <div class="col-6 col-lg-4">
-        <div class="product-card position-relative">
-          <a href="{{ product.get_absolute_url }}">
-            {% if product.main_image %}<img src="{{ product.main_image.image.url }}" alt="{{ product.name }}">
-            {% else %}<div class="d-flex align-items-center justify-content-center bg-light" style="height:200px;font-size:3rem">🛒</div>{% endif %}
-          </a>
-          {% if product.is_on_sale %}<span class="discount-badge position-absolute top-0 end-0 m-2">-{{ product.discount_percent }}%</span>{% endif %}
-          <div class="card-body">
-            <h6 class="mb-1"><a href="{{ product.get_absolute_url }}" class="text-decoration-none text-dark">{{ product.name }}</a></h6>
-            <div class="product-price">{{ product.price|intcomma }} FCFA</div>
-            <form action="{% url 'catalogue:cart_add' product.id %}" method="post" class="mt-2">
-              {% csrf_token %}<input type="hidden" name="quantity" value="1">
-              <button class="btn btn-scrafit btn-sm w-100"><i class="fas fa-cart-plus me-1"></i>Ajouter</button>
-            </form>
-          </div>
-        </div>
+
+  <div class="pl-layout">
+
+    <!-- SIDEBAR FILTRES -->
+    <aside class="pl-sidebar">
+      <div class="pl-filter-block">
+        <h6>Catégories</h6>
+        <a href="?pilier={{ current_pilier }}" class="pl-filter-link {% if not current_category %}active{% endif %}">Toutes les catégories</a>
+        {% for cat in categories %}
+        <a href="?pilier={{ current_pilier }}&categorie={{ cat.slug }}" class="pl-filter-link {% if current_category == cat.slug %}active{% endif %}">{{ cat.name }}</a>
+        {% endfor %}
       </div>
-      {% empty %}<p class="text-muted">Aucun produit trouvé.</p>
-      {% endfor %}
+
+      <div class="pl-filter-block">
+        <h6>Prix (FCFA)</h6>
+        <form method="get" class="pl-price-form">
+          <input type="hidden" name="pilier" value="{{ current_pilier }}">
+          {% if current_category %}<input type="hidden" name="categorie" value="{{ current_category }}">{% endif %}
+          <div class="pl-price-row">
+            <input type="number" name="prix_min" placeholder="Min" value="{{ request.GET.prix_min }}">
+            <input type="number" name="prix_max" placeholder="Max" value="{{ request.GET.prix_max }}">
+          </div>
+          <button type="submit" class="pl-filter-btn">Appliquer</button>
+        </form>
+      </div>
+    </aside>
+
+    <!-- GRILLE PRODUITS -->
+    <div class="pl-main">
+
+      <div class="pl-sort-row">
+        <form method="get" id="sortForm">
+          <input type="hidden" name="pilier" value="{{ current_pilier }}">
+          {% if current_category %}<input type="hidden" name="categorie" value="{{ current_category }}">{% endif %}
+          <select name="tri" class="pl-sort-select" onchange="document.getElementById('sortForm').submit()">
+            <option value="-created_at" {% if request.GET.tri == '-created_at' or not request.GET.tri %}selected{% endif %}>Plus récents</option>
+            <option value="price" {% if request.GET.tri == 'price' %}selected{% endif %}>Prix croissant</option>
+            <option value="-price" {% if request.GET.tri == '-price' %}selected{% endif %}>Prix décroissant</option>
+            <option value="-views_count" {% if request.GET.tri == '-views_count' %}selected{% endif %}>Popularité</option>
+          </select>
+        </form>
+      </div>
+
+      {% if products %}
+      <div class="pl-grid">
+        {% for p in products %}
+        <a href="{{ p.get_absolute_url }}" class="pr-acard">
+          <div class="pr-acard__media">
+            {% if p.main_image %}
+              <img src="{{ p.main_image.image.url }}" alt="{{ p.name }}" loading="lazy">
+            {% else %}
+              <div class="pr-emoji-ph">📦</div>
+            {% endif %}
+
+            {% if p.discount_percent > 0 %}
+              <span class="pr-acard__badge">-{{ p.discount_percent }}%</span>
+            {% endif %}
+            {% if p.is_featured %}
+              <span class="pr-acard__badge pr-acard__badge--top">★ Top vente</span>
+            {% endif %}
+
+            <button class="pr-acard__heart" type="button" onclick="event.preventDefault();event.stopPropagation()" aria-label="Favoris">
+              <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+
+            {% if not p.is_out_of_stock %}
+            <button class="pr-acard__cart" type="button" data-product-id="{{ p.id }}" onclick="addToCartGrid(event, this)" aria-label="Ajouter au panier">
+              <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            </button>
+            {% endif %}
+          </div>
+
+          <div class="pr-acard__body">
+            <p class="pr-acard__title">{{ p.name }}</p>
+
+            {% if p.avg_rating > 0 %}
+            <div class="pr-acard__stars">
+              {% for i in "12345" %}<span class="{% if forloop.counter <= p.avg_rating %}filled{% endif %}">★</span>{% endfor %}
+              <span class="pr-acard__rating-count">({{ p.reviews_count }})</span>
+            </div>
+            {% endif %}
+
+            <div class="pr-acard__meta">{{ p.category.name }} · {{ p.unit }}</div>
+
+            <div class="pr-acard__price-row">
+              <span class="pr-acard__price">{{ p.price|intcomma }} FCFA</span>
+              {% if p.compare_price %}<span class="pr-acard__old">{{ p.compare_price|intcomma }} FCFA</span>{% endif %}
+            </div>
+
+            {% if p.is_low_stock %}
+              <div class="pr-acard__stock-low">Plus que {{ p.stock }} en stock</div>
+            {% elif p.is_out_of_stock %}
+              <div class="pr-acard__stock-out">Rupture de stock</div>
+            {% endif %}
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+
+      {% if products.has_other_pages %}
+      <div class="pl-pagination">
+        {% if products.has_previous %}
+        <a href="?pilier={{ current_pilier }}&page={{ products.previous_page_number }}">‹ Précédent</a>
+        {% endif %}
+        <span class="active">{{ products.number }} / {{ products.paginator.num_pages }}</span>
+        {% if products.has_next %}
+        <a href="?pilier={{ current_pilier }}&page={{ products.next_page_number }}">Suivant ›</a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% else %}
+      <div class="pl-empty">
+        <div class="em-icon">🔍</div>
+        <p>Aucun produit dans cette catégorie pour le moment.</p>
+        <a href="?pilier=global" class="pl-filter-link active">Voir tout le catalogue</a>
+      </div>
+      {% endif %}
     </div>
-    {% if products.has_other_pages %}
-    <nav class="mt-4"><ul class="pagination justify-content-center">
-      {% if products.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}">«</a></li>{% endif %}
-      {% for num in products.paginator.page_range %}<li class="page-item {% if products.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>{% endfor %}
-      {% if products.has_next %}<li class="page-item"><a class="page-link" href="?page={{ products.next_page_number }}">»</a></li>{% endif %}
-    </ul></nav>
-    {% endif %}
   </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function addToCartGrid(event, btn) {
+  event.preventDefault();
+  event.stopPropagation();
+  const productId = btn.dataset.productId;
+  const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+
+  fetch(`/panier/ajouter/${productId}/`, {
+    method: 'POST',
+    headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+    body: new URLSearchParams({ quantity: 1 }),
+  }).then(response => {
+    if (response.ok) {
+      btn.classList.add('added');
+      const svg = btn.querySelector('svg');
+      const original = svg.innerHTML;
+      svg.innerHTML = '<path d="M20 6L9 17l-5-5"/>';
+      setTimeout(() => { btn.classList.remove('added'); svg.innerHTML = original; }, 1500);
+    }
+  }).catch(err => console.error(err));
+}
+</script>
 {% endblock %}

@@ -1,23 +1,320 @@
 {% extends 'base.html' %}
-{% block title %}Connexion{% endblock %}
+{% load static %}
+
+{% block title %}Connexion — Polyraaga{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-5">
-    <div class="card shadow-sm border-0 rounded-4 p-4 mt-4">
-      <h2 class="text-center fw-bold mb-4">🌍 Connexion Scrafit</h2>
-      <form method="post">
-        {% csrf_token %}
-        {% for field in form %}
-        <div class="mb-3">
-          <label class="form-label fw-semibold">{{ field.label }}</label>
-          {{ field }}
-          {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
-        </div>
-        {% endfor %}
-        <button class="btn btn-scrafit w-100 py-2">Se connecter</button>
-      </form>
-      <p class="text-center mt-3 text-muted small">Pas encore de compte ? <a href="{% url 'users:register' %}">S'inscrire</a></p>
+<div class="auth-wrap">
+  <div class="auth-card">
+
+    <!-- Logo -->
+    <div class="auth-header">
+      <h1 class="auth-logo">Poly<span>raaga</span></h1>
+      <p class="auth-sub">Connectez-vous à votre compte</p>
     </div>
+
+    <!-- Messages erreur Django -->
+    {% if error %}
+<div class="auth-alert">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+  {{ error }}
+</div>
+        {% endif %}
+
+    {% if messages %}
+      {% for message in messages %}
+      <div class="auth-alert auth-alert--{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <!-- Formulaire -->
+    <form method="post" class="auth-form" id="loginForm">
+      {% csrf_token %}
+
+      <div class="auth-field">
+        <label class="auth-label" for="id_username">Email</label>
+        <input
+          type="email"
+          name="username"
+          id="id_username"
+          class="auth-input"
+          placeholder="vous@exemple.com"
+          autocomplete="email"
+          required
+          value="{{ form.username.value|default:'' }}">
+      </div>
+
+      <div class="auth-field">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <label class="auth-label mb-0" for="id_password">Mot de passe</label>
+          <a href="#" class="auth-forgot">Mot de passe oublié ?</a>
+        </div>
+        <div class="auth-input-wrap">
+          <input
+            type="password"
+            name="password"
+            id="id_password"
+            class="auth-input"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            required>
+          <button type="button" class="auth-eye" id="togglePwd" tabindex="-1">
+            <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="auth-check">
+        <input type="checkbox" name="remember" id="remember" class="auth-checkbox">
+        <label for="remember" class="auth-check-label">Se souvenir de moi</label>
+      </div>
+
+      <button type="submit" class="auth-btn" id="loginBtn">
+        <span id="loginBtnText">Se connecter</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </form>
+
+    <!-- Séparateur -->
+    <div class="auth-divider"><span>ou</span></div>
+
+    <!-- Footer -->
+    <p class="auth-footer">
+      Pas encore de compte ?
+      <a href="{% url 'users:register' %}" class="auth-link">S'inscrire</a>
+    </p>
+
   </div>
 </div>
+
+<style>
+/* ── Variables ──────────────────────────────── */
+:root {
+  --auth-black:  #111111;
+  --auth-gray:   #6b7280;
+  --auth-border: #e5e7eb;
+  --auth-bg:     #f9fafb;
+  --auth-red:    #dc2626;
+  --auth-green:  #2D9B6F;
+  --pr-accent:   #1a6b3a;
+}
+
+/* ── Layout ─────────────────────────────────── */
+.auth-wrap {
+  min-height: calc(100vh - 120px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+  background: var(--auth-bg);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid var(--auth-border);
+  padding: 40px 36px;
+  box-shadow: 0 4px 24px rgba(0,0,0,.06);
+}
+
+/* ── Header ─────────────────────────────────── */
+.auth-header { text-align: center; margin-bottom: 28px; }
+
+.auth-logo {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--auth-black);
+  margin: 0 0 4px;
+  letter-spacing: -.5px;
+}
+.auth-logo span { color: var(--pr-accent); }
+
+.auth-sub {
+  font-size: .875rem;
+  color: var(--auth-gray);
+  margin: 0;
+}
+
+/* ── Alert ──────────────────────────────────── */
+.auth-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: var(--auth-red);
+  font-size: .82rem;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+.auth-alert--success {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+/* ── Formulaire ─────────────────────────────── */
+.auth-form { display: flex; flex-direction: column; gap: 16px; }
+
+.auth-field { display: flex; flex-direction: column; }
+
+.auth-label {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--auth-black);
+  margin-bottom: 6px;
+}
+
+.auth-input {
+  width: 100%;
+  border: 1.5px solid var(--auth-border);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: .9rem;
+  color: var(--auth-black);
+  background: #fff;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.auth-input:focus {
+  border-color: var(--auth-black);
+  box-shadow: 0 0 0 3px rgba(0,0,0,.06);
+}
+.auth-input::placeholder { color: #c4c4c4; }
+
+/* Input avec œil */
+.auth-input-wrap { position: relative; }
+.auth-input-wrap .auth-input { padding-right: 42px; }
+.auth-eye {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--auth-gray);
+  padding: 0;
+  line-height: 1;
+  transition: color .15s;
+}
+.auth-eye:hover { color: var(--auth-black); }
+
+.auth-forgot {
+  font-size: .78rem;
+  color: var(--auth-gray);
+  text-decoration: none;
+  transition: color .15s;
+}
+.auth-forgot:hover { color: var(--auth-black); }
+
+/* Checkbox */
+.auth-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.auth-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--auth-black);
+  cursor: pointer;
+}
+.auth-check-label {
+  font-size: .82rem;
+  color: var(--auth-gray);
+  cursor: pointer;
+  margin: 0;
+}
+
+/* ── Bouton ─────────────────────────────────── */
+.auth-btn {
+  width: 100%;
+  background: var(--auth-black);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: .9rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background .15s, transform .1s;
+  margin-top: 4px;
+}
+.auth-btn:hover { background: #222; }
+.auth-btn:active { transform: scale(.98); }
+.auth-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ── Divider ─────────────────────────────────── */
+.auth-divider {
+  text-align: center;
+  position: relative;
+  margin: 20px 0;
+  color: var(--auth-border);
+}
+.auth-divider::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0; right: 0;
+  height: 1px;
+  background: var(--auth-border);
+}
+.auth-divider span {
+  position: relative;
+  background: #fff;
+  padding: 0 12px;
+  font-size: .78rem;
+  color: var(--auth-gray);
+}
+
+/* ── Footer ──────────────────────────────────── */
+.auth-footer {
+  text-align: center;
+  font-size: .85rem;
+  color: var(--auth-gray);
+  margin: 0;
+}
+.auth-link {
+  color: var(--auth-black);
+  font-weight: 600;
+  text-decoration: none;
+  margin-left: 4px;
+}
+.auth-link:hover { text-decoration: underline; }
+
+@media (max-width: 480px) {
+  .auth-card { padding: 28px 20px; }
+}
+</style>
+
+<script>
+// Toggle mot de passe visible/caché
+document.getElementById('togglePwd').addEventListener('click', function() {
+  var input = document.getElementById('id_password');
+  var icon  = document.getElementById('eyeIcon');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+  } else {
+    input.type = 'password';
+    icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  }
+});
+
+// Anti double-submit
+document.getElementById('loginForm').addEventListener('submit', function() {
+  var btn = document.getElementById('loginBtn');
+  btn.disabled = true;
+  document.getElementById('loginBtnText').textContent = 'Connexion...';
+});
+</script>
+
 {% endblock %}

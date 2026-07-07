@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?><project name="Untitled Gantt Project" company="" webLink="http://" view-date="2026-05-11" view-index="1" gantt-divider-location="351" resource-divider-location="300" version="3.3.3322" locale="fr_FR">
+    <description/>
+    <view zooming-state="default:5" id="gantt-chart">
+        <field id="tpd3" name="Nom" width="200" order="0"/>
+        <field id="tpd4" name="Date de début" width="75" order="1"/>
+        <field id="tpd5" name="Date de fin" width="75" order="2"/>
+        <field id="tpd15" name="Notes" width="20" order="3"/>
+        <option id="filter.completedTasks" value="false"/>
+        <option id="filter.dueTodayTasks" value="false"/>
+        <option id="filter.overdueTasks" value="false"/>
+        <option id="filter.inProgressTodayTasks" value="false"/>
+        <option id="color.recent"><![CDATA[#00cccc #ffff00 #ffff33]]></option>
+    </view>
+    <view id="resource-table">
+        <field id="0" name="Nom" width="210" order="0"/>
+        <field id="1" name="Rôle par défaut" width="86" order="1"/>
+    </view>
+    <!-- -->
+    <calendars>
+        <day-types>
+            <day-type id="0"/>
+            <day-type id="1"/>
+            <default-week id="1" name="default" sun="1" mon="0" tue="0" wed="0" thu="0" fri="0" sat="1"/>
+            <only-show-weekends value="false"/>
+            <overriden-day-types/>
+            <days/>
+        </day-types>
+    </calendars>
+    <tasks empty-milestones="true">
+        <taskproperties>
+            <taskproperty id="tpd0" name="type" type="default" valuetype="icon"/>
+            <taskproperty id="tpd1" name="priority" type="default" valuetype="icon"/>
+            <taskproperty id="tpd2" name="info" type="default" valuetype="icon"/>
+            <taskproperty id="tpd3" name="name" type="default" valuetype="text"/>
+            <taskproperty id="tpd4" name="begindate" type="default" valuetype="date"/>
+            <taskproperty id="tpd5" name="enddate" type="default" valuetype="date"/>
+            <taskproperty id="tpd6" name="duration" type="default" valuetype="int"/>
+            <taskproperty id="tpd7" name="completion" type="default" valuetype="int"/>
+            <taskproperty id="tpd8" name="coordinator" type="default" valuetype="text"/>
+            <taskproperty id="tpd9" name="predecessorsr" type="default" valuetype="text"/>
+        </taskproperties>
+        <task id="1" uid="ff521a3a5b3a4a88ba908231e66cf404" name="PHASE 1 — Cadrage &amp; Conception" color="#8cb6ce" meeting="false" start="2026-04-01" duration="16" complete="0" thirdDate="2026-04-01" thirdDate-constraint="0" expand="true">
+            <task id="2" uid="56a1ad16ee4b400694494d8b16d56dc7" name="Analyse des besoins et cahier des charges" color="#8cb6ce" meeting="false" start="2026-04-01" duration="4" complete="0" thirdDate="2026-04-01" thirdDate-constraint="0" expand="true"/>
+            <task id="3" uid="ba3dab70a27a4208917a332a90cfc5a5" name="Choix de la stack technique" color="#8cb6ce" meeting="false" start="2026-04-03" duration="4" complete="0" thirdDate="2026-04-03" thirdDate-constraint="0" expand="true"/>
+            <task id="4" uid="d46bf0d7376d4b57bae9240fafe66aca" name="Modélisation UML (cas d'utilisation, classes)" color="#8cb6ce" meeting="false" start="2026-04-06" duration="6" complete="0" thirdDate="2026-04-06" thirdDate-constraint="0" expand="true"/>
+            <task id="5" uid="25a1498c2555493fbfcd7d9cd18b89a9" name="Conception architecture base de données" color="#8cb6ce" meeting="false" start="2026-04-08" duration="5" complete="0" thirdDate="2026-04-08" thirdDate-constraint="0" expand="true"/>
+            <task id="6" uid="6d98080809d744fb8c049c857ca358d7" name="Maquettage UI/UX (style Calendly)" color="#8cb6ce" meeting="false" start="2026-04-15" duration="6" complete="0" thirdDate="2026-04-10" thirdDate-constraint="0" expand="true"/>
+            <task id="7" uid="62773c8afeb0436eb220ab1d82dbc25e" name="Jalon — Validation du cadrage" color="#8cb6ce" meeting="true" start="2026-04-15" duration="0" complete="0" thirdDate="2026-04-15" thirdDate-constraint="0" expand="true">
+                <depend id="6" type="2" difference="0" hardness="Strong"/>
+            </task>
+        </task>
+        <task id="8" uid="ee793efb770a4d4db351e56a9614f68f" name="PHASE 2 — Backend Core" color="#a0d28a" meeting="false" start="2026-04-14" duration="16" complete="0" thirdDate="2026-04-14" thirdDate-constraint="0" expand="true">
+            <task id="9" uid="90417e58e77b475b9c0e4d63b38aa1e7" name="Setup projet Django + structure apps" color="#8cb6ce" meeting="false" start="2026-04-14" duration="3" complete="0" thirdDate="2026-04-14" thirdDate-constraint="0" expand="true"/>
+            <task id="10" uid="800039f0f47a46b7bde71c2ec63c6073" name="Module Users (auth JWT, register/login)" color="#8cb6ce" meeting="false" start="2026-04-15" duration="5" complete="0" thirdDate="2026-04-15" thirdDate-constraint="0" expand="true"/>
+            <task id="11" uid="900079ec484149f5af96577918990034" name="Module Universities (University + Building)" color="#8cb6ce" meeting="false" start="2026-04-20" duration="4" complete="0" thirdDate="2026-04-20" thirdDate-constraint="0" expand="true"/>
+            <task id="12" uid="90e5d15c9ae2468797eac74857cdb7cd" name="Module Rooms (CRUD salles + équipements)" color="#8cb6ce" meeting="false" start="2026-04-20" duration="6" complete="0" thirdDate="2026-04-20" thirdDate-constraint="0" expand="true"/>
+            <task id="13" uid="8acf867cba254c3e8cba476a45dd8f7d" name="Module Reservations (CRUD + annulation)" color="#8cb6ce" meeting="false" start="2026-04-23" duration="6" complete="0" thirdDate="2026-04-23" thirdDate-constraint="0" expand="true"/>
+            <task id="14" uid="ede2ba1aa72d4c00ad4449edc15ec7d1" name="Tests API des modules core (Postman/cURL)" color="#8cb6ce" meeting="false" start="2026-04-30" duration="4" complete="0" thirdDate="2026-04-27" thirdDate-constraint="0" expand="true"/>
+            <task id="15" uid="f652652f32e14fa28a9c860ceec08df4" name="Jalon — Backend core fonctionnel" color="#8cb6ce" meeting="true" start="2026-04-30" duration="0" complete="0" thirdDate="2026-04-30" thirdDate-constraint="0" expand="true">
+                <depend id="14" type="2" difference="0" hardness="Strong"/>
+            </task>
+        </task>
+        <task id="16" uid="1eb376d56a0a422aa729aac0962bd55f" name="PHASE 3 — Frontend Core" color="#f0c36d" meeting="false" start="2026-04-28" duration="19" complete="0" thirdDate="2026-04-28" thirdDate-constraint="0" expand="true">
+            <task id="17" uid="2af6ed6d842447eb8f3d38f6f1ee820b" name="Setup Next.js + TailwindCSS + structure" color="#8cb6ce" meeting="false" start="2026-04-28" duration="3" complete="0" thirdDate="2026-04-28" thirdDate-constraint="0" expand="true"/>
+            <task id="18" uid="9be30072a8db46c0a8a51b53ab2247db" name="Pages Auth (login/register)" color="#8cb6ce" meeting="false" start="2026-04-30" duration="5" complete="0" thirdDate="2026-04-30" thirdDate-constraint="0" expand="true"/>
+            <task id="19" uid="211b621df944415b9174ecc1a0675197" name="Page Accueil animée (widget calendrier)" color="#8cb6ce" meeting="false" start="2026-05-04" duration="6" complete="0" thirdDate="2026-05-04" thirdDate-constraint="0" expand="true"/>
+            <task id="20" uid="69b08a928bda428e8d519fcdf1d955cf" name="Page liste salles (style Airbnb)" color="#8cb6ce" meeting="false" start="2026-05-08" duration="5" complete="0" thirdDate="2026-05-08" thirdDate-constraint="0" expand="true"/>
+            <task id="21" uid="177dc70f4b924cb48d0ce54eba417d66" name="Page détail salle + calendrier réservation" color="#8cb6ce" meeting="false" start="2026-05-11" duration="5" complete="0" thirdDate="2026-05-11" thirdDate-constraint="0" expand="true"/>
+            <task id="22" uid="98f98c7246fb41edb7132005d0f647ad" name="Page Mes réservations" color="#8cb6ce" meeting="false" start="2026-05-18" duration="5" complete="0" thirdDate="2026-05-14" thirdDate-constraint="0" expand="true"/>
+            <task id="23" uid="0061bb64c73e4a8bbd9cad348935d9d1" name="Jalon — Frontend core connecté à l'API" color="#8cb6ce" meeting="true" start="2026-05-18" duration="0" complete="0" thirdDate="2026-05-18" thirdDate-constraint="0" expand="true">
+                <depend id="22" type="2" difference="0" hardness="Strong"/>
+            </task>
+        </task>
+        <task id="24" uid="808af0c3c012441a99a336cd0ed0d57b" name="PHASE 4 — Modules Avancés" color="#e3a6a1" meeting="false" start="2026-05-15" duration="22" complete="0" thirdDate="2026-05-15" thirdDate-constraint="0" expand="true">
+            <task id="25" uid="934d2de8fe5c464580b8b85660909a07" name="Optimiseur PLNE (SciPy linprog)" color="#8cb6ce" meeting="false" start="2026-05-15" duration="5" complete="0" thirdDate="2026-05-15" thirdDate-constraint="0" expand="true"/>
+            <task id="26" uid="e5a5cdf835a0485783fa674bdd08ec54" name="Détection de conflits + file d'attente" color="#8cb6ce" meeting="false" start="2026-05-18" duration="5" complete="0" thirdDate="2026-05-18" thirdDate-constraint="0" expand="true"/>
+            <task id="27" uid="b65c556228524181b804b9a2a0b1cce6" name="Salles virtuelles (Jitsi) + sessions de cours" color="#8cb6ce" meeting="false" start="2026-05-21" duration="6" complete="0" thirdDate="2026-05-21" thirdDate-constraint="0" expand="true"/>
+            <task id="28" uid="af786a0b18574d788d4a25a72716123f" name="QR présence anti-fraude (HMAC-SHA256)" color="#8cb6ce" meeting="false" start="2026-05-25" duration="5" complete="0" thirdDate="2026-05-25" thirdDate-constraint="0" expand="true"/>
+            <task id="29" uid="fcc5dbfbdebd4054afdbfb53cdae0e4a" name="Module Notifications (SMS Gateway + Email)" color="#8cb6ce" meeting="false" start="2026-05-28" duration="6" complete="0" thirdDate="2026-05-28" thirdDate-constraint="0" expand="true"/>
+            <task id="30" uid="788ae010a5114089a6ce0de55c8ea065" name="Module Analytics (ARIMA, K-Means, dashboard)" color="#8cb6ce" meeting="false" start="2026-06-01" duration="5" complete="0" thirdDate="2026-06-01" thirdDate-constraint="0" expand="true"/>
+            <task id="31" uid="55f9e3688bcd41e3ada770464734f257" name="Module Examens sécurisés (anti-triche)" color="#8cb6ce" meeting="false" start="2026-06-08" duration="6" complete="0" thirdDate="2026-06-03" thirdDate-constraint="0" expand="true"/>
+            <task id="32" uid="888fcd1a268c448ba66f308fd8540a74" name="Jalon — Tous les modules intégrés" color="#8cb6ce" meeting="true" start="2026-06-08" duration="0" complete="0" thirdDate="2026-06-08" thirdDate-constraint="0" expand="true">
+                <depend id="31" type="2" difference="0" hardness="Strong"/>
+            </task>
+        </task>
+        <task id="33" uid="13ad9a8d5065499a8c8f25e8228e73d0" name="PHASE 5 — Tests &amp; Qualité" color="#c9a0dc" meeting="false" start="2026-06-05" duration="17" complete="0" thirdDate="2026-06-05" thirdDate-constraint="0" expand="true">
+            <task id="34" uid="1f2ad556348d4ee4b44ec4587abb442f" name="Tests unitaires backend (pytest, 80%)" color="#8cb6ce" meeting="false" start="2026-06-05" duration="6" complete="0" thirdDate="2026-06-05" thirdDate-constraint="0" expand="true"/>
+            <task id="35" uid="c398ee8fbbaa41439bb8fabecec67314" name="Tests fonctionnels frontend" color="#8cb6ce" meeting="false" start="2026-06-09" duration="5" complete="0" thirdDate="2026-06-09" thirdDate-constraint="0" expand="true"/>
+            <task id="36" uid="3ac4bbafcc0a46ab87d6e4bd0abe748f" name="Corrections de bugs et ajustements UI" color="#8cb6ce" meeting="false" start="2026-06-12" duration="6" complete="0" thirdDate="2026-06-12" thirdDate-constraint="0" expand="true"/>
+            <task id="37" uid="3d182e546a044a3f978abec054724941" name="Page booking publique (Calendly-like)" color="#8cb6ce" meeting="false" start="2026-06-22" duration="6" complete="0" thirdDate="2026-06-15" thirdDate-constraint="0" expand="true"/>
+            <task id="38" uid="ba806ad536be4e54893e5e43710b1b7f" name="Jalon — Application stabilisée" color="#8cb6ce" meeting="true" start="2026-06-22" duration="0" complete="0" thirdDate="2026-06-22" thirdDate-constraint="0" expand="true">
+                <depend id="37" type="2" difference="0" hardness="Strong"/>
+            </task>
+        </task>
+        <task id="39" uid="0523bcb179004df2acf358aa8f474af3" name="PHASE 6 — Déploiement &amp; Livrables" color="#7fb8b0" meeting="false" start="2026-06-18" duration="11" complete="0" thirdDate="2026-06-18" thirdDate-constraint="0" expand="true">
+            <task id="40" uid="2543f7dbef7c4fd7949fcb087dc9be19" name="Dockerisation (Dockerfile + docker-compose)" color="#8cb6ce" meeting="false" start="2026-06-18" duration="4" complete="0" thirdDate="2026-06-18" thirdDate-constraint="0" expand="true"/>
+            <task id="41" uid="a3c734102b2c4d649eeb1dfecdbf2a3c" name="Déploiement Railway (PostgreSQL, Redis, S3)" color="#8cb6ce" meeting="false" start="2026-06-22" duration="4" complete="0" thirdDate="2026-06-22" thirdDate-constraint="0" expand="true"/>
+            <task id="42" uid="81d5fc0ff9fb4c29be7004a4c496ae46" name="Rédaction cahier des charges final (.docx)" color="#8cb6ce" meeting="false" start="2026-06-18" duration="6" complete="0" thirdDate="2026-06-18" thirdDate-constraint="0" expand="true"/>
+            <task id="43" uid="4c3d2532344745faac54e6937d715d7d" name="Diagrammes UML finaux (classes, séquence)" color="#8cb6ce" meeting="false" start="2026-06-22" duration="5" complete="0" thirdDate="2026-06-22" thirdDate-constraint="0" expand="true"/>
+            <task id="44" uid="32cfcb341a394fba8751399c18389239" name="Organigramme équipe + architecture système" color="#8cb6ce" meeting="false" start="2026-06-22" duration="4" complete="0" thirdDate="2026-06-22" thirdDate-constraint="0" expand="true"/>
+            <task id="45" uid="bf44c9f174994a0a8cde9086ddab59dd" name="Préparation soutenance et démo finale" color="#8cb6ce" meeting="false" start="2026-06-29" duration="4" complete="0" thirdDate="2026-06-24" thirdDate-constraint="0" expand="true"/>
+            <task id="46" uid="15eddae9774f4fbab705f9c40b901d14" name="Jalon — Livraison finale du projet" color="#8cb6ce" meeting="true" start="2026-06-29" duration="0" complete="0" thirdDate="2026-06-29" thirdDate-constraint="0" expand="true">
+                <depend id="45" type="2" difference="0" hardness="Strong"/>
+            </task>
+        </task>
+    </tasks>
+    <resources>
+        <resource id="0" name="Ossam Bangré" function="Default:1" contacts="" phone=""/>
+        <resource id="2" name="Alphonse Hema" function="Default:0" contacts="" phone=""/>
+        <resource id="3" name="Cissé Idrissa" function="Default:0" contacts="" phone=""/>
+        <resource id="4" name="Sidi Hébié" function="Default:0" contacts="" phone=""/>
+        <resource id="5" name="Ouedraogo Pawendtaoré Pierre" function="Default:0" contacts="" phone=""/>
+        <resource id="1" name="Frédéric Dabiré" function="Default:0" contacts="" phone=""/>
+    </resources>
+    <allocations/>
+    <vacations/>
+    <previous/>
+    <roles roleset-name="Default"/>
+</project>

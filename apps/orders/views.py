@@ -141,3 +141,81 @@ def order_cancel(request, order_id):
     else:
         messages.error(request, 'Cette commande ne peut plus être annulée.')
     return redirect('orders:detail', order_id=order.id)
+
+
+
+# =====================================================
+# API REST — Dashboard
+# =====================================================
+
+from rest_framework import viewsets, filters
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from django_filters.rest_framework import DjangoFilterBackend
+
+from .serializers import OrderSerializer, OrderStatusUpdateSerializer
+
+
+class OrderViewSet(viewsets.ModelViewSet):
+    """
+    API REST commandes — dashboard Polyraaga.
+
+    GET    /api/v1/orders/api/orders/            -> liste (filtrable, cherchable, triable)
+    GET    /api/v1/orders/api/orders/<id>/        -> détail
+    PATCH  /api/v1/orders/api/orders/<id>/        -> mise à jour partielle
+    POST   /api/v1/orders/api/orders/<id>/status/ -> changer le statut
+    """
+
+    queryset = Order.objects.all().prefetch_related('items').select_related('user')
+    serializer_class = OrderSerializer
+
+    filter_backends = [
+        DjangoFilterBackend,
+        filters.SearchFilter,
+        filters.OrderingFilter,
+    ]
+
+    filterset_fields = ['status', 'user']
+    search_fields = ['reference', 'delivery_name', 'delivery_phone']
+    ordering_fields = ['created_at', 'total']
+    ordering = ['-created_at']
+
+    @action(detail=True, methods=['post'])
+    def status(self, request, pk=None):
+
+        order = self.get_object()
+
+        serializer = OrderStatusUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        new_status = serializer.validated_data['status']
+        was_pending_payment = order.status == Order.Status.PENDING
+
+        order.status = new_status
+
+        if order.status == Order.Status.DELIVERED:
+            order.delivered_at = timezone.now()
+
+        if order.status == Order.Status.CONFIRMED and was_pending_payment:
+            order.paid_at = timezone.now()
+
+        order.save()
+
+        # Si on vient de confirmer le paiement, notifier le client sur WhatsApp
+        if order.status == Order.Status.CONFIRMED and was_pending_payment:
+
+            from apps.support.services.whatsapp_service import WhatsAppService
+
+            whatsapp_service = WhatsAppService()
+
+            text = (
+                f"✅ Paiement reçu pour votre commande #{order.reference} !\n\n"
+                f"Elle est maintenant en préparation. Merci pour votre confiance 🙏"
+            )
+
+            whatsapp_service.send_message(
+                phone_number=order.delivery_phone,
+                message=text,
+            )
+
+        return Response(OrderSerializer(order).data)

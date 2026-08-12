@@ -13,14 +13,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 env = environ.Env(
     DEBUG=(bool, True),
-    ALLOWED_HOSTS=(list, ['localhost', '127.0.0.1']),
+    ALLOWED_HOSTS=(list, ['localhost', '127.0.0.1', 'phillis-fussbudgety-jaclyn.ngrok-free.dev'])
+
 )
 environ.Env.read_env(BASE_DIR / '.env')
 
 # ─── Sécurité ────────────────────────────────────────────────
 SECRET_KEY = env('SECRET_KEY', default='scrafit-dev-secret-key-change-in-prod')
 DEBUG = env('DEBUG')
-ALLOWED_HOSTS = env('ALLOWED_HOSTS')
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    "phillis-fussbudgety-jaclyn.ngrok-free.dev",
+]
 
 # ─── Applications ────────────────────────────────────────────
 DJANGO_APPS = [
@@ -52,6 +57,9 @@ LOCAL_APPS = [
     'apps.orders',
     'apps.payments',
     'apps.prices',
+    'apps.support',
+    'apps.crm',
+    'apps.analytics',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -157,20 +165,25 @@ CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
 # ─── DRF ─────────────────────────────────────────────────────
 REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
-        'rest_framework.authentication.SessionAuthentication',
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
     ],
-    'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
+
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.AllowAny",
     ],
-    'DEFAULT_FILTER_BACKENDS': [
-        'django_filters.rest_framework.DjangoFilterBackend',
-        'rest_framework.filters.SearchFilter',
-        'rest_framework.filters.OrderingFilter',
+
+    "DEFAULT_FILTER_BACKENDS": [
+        "django_filters.rest_framework.DjangoFilterBackend",
+        "rest_framework.filters.SearchFilter",
+        "rest_framework.filters.OrderingFilter",
     ],
-    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
-    'PAGE_SIZE': 20,
+
+    "DEFAULT_PAGINATION_CLASS":
+        "rest_framework.pagination.PageNumberPagination",
+
+    "PAGE_SIZE": 20,
 }
 
 # ─── CORS ────────────────────────────────────────────────────
@@ -194,6 +207,8 @@ CINETPAY_API_KEY = env('CINETPAY_API_KEY', default='')
 CINETPAY_SITE_ID = env('CINETPAY_SITE_ID', default='')
 ORANGE_MONEY_CLIENT_ID = env('ORANGE_MONEY_CLIENT_ID', default='')
 ORANGE_MONEY_CLIENT_SECRET = env('ORANGE_MONEY_CLIENT_SECRET', default='')
+ORANGE_MONEY_MERCHANT_NUMBER = os.getenv("ORANGE_MONEY_MERCHANT_NUMBER", "65119587")
+COD_COMMISSION_FCFA = 200
 WAVE_API_KEY = env('WAVE_API_KEY', default='')
 FRONTEND_URL = env('FRONTEND_URL', default='http://localhost:8000')
 
@@ -235,8 +250,10 @@ YENGAPAY_BASE_URL      = os.environ.get('YENGAPAY_BASE_URL', 'https://api.yengap
 YENGAPAY_ORG_ID        = os.environ.get('YENGAPAY_ORGANIZATION_ID', '')
 YENGAPAY_PROJECT_ID    = os.environ.get('YENGAPAY_PROJECT_ID', '')
 
-STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY')
-STRIPE_PUBLIC_KEY = os.environ.get('STRIPE_PUBLIC_KEY')
+
+# ─── Taux de conversion ─────────────────────────────────────
+# Taux de conversion FCFA -> USD pour la démo (1 USD ≈ 655 FCFA, taux fixe simplifié)
+FCFA_TO_USD_RATE = 655
 
 # Taux de conversion FCFA -> EUR pour la démo (1 EUR ≈ 655 FCFA, taux fixe simplifié)
 FCFA_TO_EUR_RATE = 655
@@ -250,3 +267,58 @@ STRIPE_WEBHOOK_SECRET  = config('STRIPE_WEBHOOK_SECRET', default='')
 
 # URL de base du site (pour les redirections Stripe)
 SITE_URL = config('SITE_URL', default='http://localhost:8000')
+
+
+
+# ==================================================
+# WHATSAPP BUSINESS CLOUD API - META
+# ==================================================
+
+WHATSAPP_ACCESS_TOKEN = os.getenv(
+    "WHATSAPP_ACCESS_TOKEN",
+    ""
+)
+
+WHATSAPP_PHONE_NUMBER_ID = os.getenv(
+    "WHATSAPP_PHONE_NUMBER_ID",
+    ""
+)
+
+WHATSAPP_VERIFY_TOKEN = os.getenv(
+    "WHATSAPP_VERIFY_TOKEN",
+    "polyraaga_verify_token"
+)
+
+WHATSAPP_API_VERSION = "v20.0"
+
+WHATSAPP_TIMEOUT = 15
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": "INFO",
+    },
+}
+
+
+# ==================================================
+# TYPES MIME — correctif lecture médias WhatsApp
+# ==================================================
+
+import mimetypes
+
+mimetypes.add_type("audio/ogg", ".ogg")
+mimetypes.add_type("audio/ogg", ".oga")
+mimetypes.add_type("audio/mpeg", ".mp3")
+mimetypes.add_type("video/mp4", ".mp4")
+mimetypes.add_type("image/jpeg", ".jpg")
+mimetypes.add_type("image/png", ".png")
+mimetypes.add_type("application/pdf", ".pdf")

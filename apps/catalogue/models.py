@@ -155,6 +155,16 @@ class Product(models.Model):
     def reviews_count(self):
         return self.reviews.filter(is_approved=True).count()
 
+    @property
+    def has_variants(self):
+        return self.variants.filter(is_active=True).exists()
+
+    @property
+    def total_stock(self):
+        if self.has_variants:
+            return sum(v.stock for v in self.variants.filter(is_active=True))
+        return self.stock
+
     def increment_views(self):
         Product.objects.filter(pk=self.pk).update(views_count=models.F('views_count') + 1)
 
@@ -163,8 +173,108 @@ class Product(models.Model):
         return reverse('catalogue:product_detail', kwargs={'slug': self.slug})
 
 
+class Attribute(models.Model):
+    """
+    Type d'attribut réutilisable dans tout le catalogue : "Couleur", "Taille".
+    Un seul jeu d'attributs partagé, comme chez Amazon/Shopify.
+    """
+    name = models.CharField(max_length=50, unique=True)
+    slug = models.SlugField(unique=True, max_length=60, blank=True)
+
+    class Meta:
+        verbose_name = _('Attribut')
+        verbose_name_plural = _('Attributs')
+        ordering = ['name']
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.name
+
+
+class AttributeValue(models.Model):
+    """Valeur concrète d'un attribut : "Noir", "XL", "1L"."""
+    attribute = models.ForeignKey(Attribute, on_delete=models.CASCADE, related_name='values')
+    value = models.CharField(max_length=50)
+    hex_color = models.CharField(
+        max_length=7, blank=True,
+        help_text=_('Optionnel — pour afficher une pastille couleur, ex: #1A1A1A')
+    )
+
+    class Meta:
+        verbose_name = _('Valeur d\'attribut')
+        verbose_name_plural = _('Valeurs d\'attribut')
+        unique_together = ('attribute', 'value')
+        ordering = ['attribute', 'value']
+
+    def __str__(self):
+        return f"{self.attribute.name}: {self.value}"
+
+
+class ProductVariant(models.Model):
+    """
+    Une déclinaison concrète et vendable d'un produit (ex: Casque XY — Noir).
+    Stock, prix et SKU indépendants. Si price_override est vide, le prix
+    du produit parent s'applique.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='variants')
+    attribute_values = models.ManyToManyField(AttributeValue, related_name='variants', blank=True)
+    sku = models.CharField(max_length=100, unique=True, blank=True)
+    price_override = models.DecimalField(
+        max_digits=12, decimal_places=0, null=True, blank=True,
+        help_text=_('Laisser vide pour utiliser le prix du produit parent')
+    )
+    stock = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _('Variante')
+        verbose_name_plural = _('Variantes')
+        ordering = ['created_at']
+        constraints = [
+            models.CheckConstraint(condition=models.Q(stock__gte=0), name='variant_stock_non_negative'),
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self.sku:
+            self.sku = f"VAR-{str(self.id)[:8].upper()}"
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.product.name} — {self.display_attributes}"
+
+    @property
+    def display_attributes(self):
+        return ", ".join(av.value for av in self.attribute_values.all())
+
+    @property
+    def price(self):
+        return self.price_override if self.price_override is not None else self.product.price
+
+    @property
+    def is_low_stock(self):
+        return 0 < self.stock <= 5
+
+    @property
+    def is_out_of_stock(self):
+        return self.stock == 0
+
+    @property
+    def main_image(self):
+        return self.images.filter(is_main=True).first() or self.images.first() or self.product.main_image
+
+
 class ProductImage(models.Model):
     product  = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='images')
+    variant  = models.ForeignKey(
+        ProductVariant, on_delete=models.CASCADE, null=True, blank=True, related_name='images'
+    )
     image    = models.ImageField(upload_to='products/')
     alt_text = models.CharField(max_length=200, blank=True)
     is_main  = models.BooleanField(default=False)

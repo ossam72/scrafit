@@ -24,6 +24,17 @@ class Order(models.Model):
     user          = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
                                        related_name='orders')
     status        = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    
+    class PaymentMethod(models.TextChoices):
+        ORANGE_MONEY_MANUAL = 'orange_money_manual', _('Orange Money')
+        CASH_ON_DELIVERY    = 'cash_on_delivery',    _('Paiement à la livraison')
+
+    payment_method = models.CharField(
+        max_length=30,
+        choices=PaymentMethod.choices,
+        default=PaymentMethod.ORANGE_MONEY_MANUAL,
+    )
+    paid_at = models.DateTimeField(null=True, blank=True)
 
     # Adresse de livraison (snapshot au moment de la commande)
     delivery_name    = models.CharField(max_length=200)

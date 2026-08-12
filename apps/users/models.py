@@ -5,6 +5,7 @@ Utilisateur personnalisé avec rôles : acheteur, vendeur, agent_prix, admin
 
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 
 
@@ -82,3 +83,29 @@ class Address(models.Model):
         if self.is_default:
             Address.objects.filter(user=self.user, is_default=True).update(is_default=False)
         super().save(*args, **kwargs)
+
+
+class WhatsAppSession(models.Model):
+    whatsapp_number = models.CharField(max_length=20, unique=True)
+    current_mode = models.CharField(
+        max_length=10,
+        choices=[
+            ("BOT", "Bot"),
+            ("HUMAN", "Humain"),
+        ],
+        default="BOT",
+    )
+
+    assigned_agent = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="assigned_whatsapp_sessions",
+    )
+
+    last_interaction = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.whatsapp_number

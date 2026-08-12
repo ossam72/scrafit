@@ -116,9 +116,16 @@
               <span class="pr-acard__badge pr-acard__badge--top">★ Top vente</span>
             {% endif %}
 
-            <button class="pr-acard__heart" type="button" onclick="event.preventDefault();event.stopPropagation()" aria-label="Favoris">
-              <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-            </button>
+            <button class="pr-acard__heart"
+        type="button"
+        id="wish-{{ p.id }}"
+        onclick="toggleWish('{{ p.id }}', this, event)"
+        aria-label="Rejoindre le groupe d'achat">
+  <svg viewBox="0 0 24 24" id="wish-icon-{{ p.id }}">
+    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+          stroke="#888" fill="none" stroke-width="2"/>
+  </svg>
+</button>
 
             {% if not p.is_out_of_stock %}
             <button class="pr-acard__cart" type="button" data-product-id="{{ p.id }}" onclick="addToCartGrid(event, this)" aria-label="Ajouter au panier">

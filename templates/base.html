@@ -97,7 +97,41 @@
   <!-- LIGNE 2 : Piliers -->
   <nav class="pr-pillars" id="pr-pillars">
 
-    <div class="pr-nav__all-wrap">
+    
+
+    <div class="pr-pillars__sep"></div>
+
+    <a href="{% url 'catalogue:product_list' %}?pilier=global"
+       class="pr-pillar {% if request.GET.pilier == 'global' or not request.GET.pilier %}active{% endif %}"
+       data-pillar="global" data-color="#1a6b3a">
+      <span class="pr-pillar__icon">🌍</span>
+      <span class="pr-pillar__label">Polyglobal</span>
+    </a>
+    <a href="{% url 'catalogue:product_list' %}?pilier=meebo"
+       class="pr-pillar {% if request.GET.pilier == 'meebo' %}active{% endif %}"
+       data-pillar="meebo" data-color="#c0622a">
+      <span class="pr-pillar__icon">🏗️</span>
+      <span class="pr-pillar__label">PolyMeebo</span>
+      <span class="pr-pillar__badge">Groupé</span>
+    </a>
+    <a href="{% url 'catalogue:product_list' %}?pilier=laafi"
+       class="pr-pillar {% if request.GET.pilier == 'laafi' %}active{% endif %}"
+       data-pillar="laafi" data-color="#0c8a6b">
+      <span class="pr-pillar__icon">💊</span>
+      <span class="pr-pillar__label">PolyLaafi</span>
+    </a>
+    <a href="{% url 'catalogue:product_list' %}?pilier=service"
+       class="pr-pillar {% if request.GET.pilier == 'service' %}active{% endif %}"
+       data-pillar="service" data-color="#2d5ad6">
+      <span class="pr-pillar__icon">🛠️</span>
+      <span class="pr-pillar__label">Polyservice</span>
+    </a>
+
+  </nav>
+
+  <!-- LIGNE 3 : Subnav -->
+  <div class="pr-subnav">
+<div class="pr-nav__all-wrap">
       <button class="pr-nav__all-btn" id="megaMenuBtn" aria-expanded="false">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         Tout
@@ -181,39 +215,6 @@
         </div>
       </div>
     </div>
-
-    <div class="pr-pillars__sep"></div>
-
-    <a href="{% url 'catalogue:product_list' %}?pilier=global"
-       class="pr-pillar {% if request.GET.pilier == 'global' or not request.GET.pilier %}active{% endif %}"
-       data-pillar="global" data-color="#1a6b3a">
-      <span class="pr-pillar__icon">🌍</span>
-      <span class="pr-pillar__label">Polyglobal</span>
-    </a>
-    <a href="{% url 'catalogue:product_list' %}?pilier=meebo"
-       class="pr-pillar {% if request.GET.pilier == 'meebo' %}active{% endif %}"
-       data-pillar="meebo" data-color="#c0622a">
-      <span class="pr-pillar__icon">🏗️</span>
-      <span class="pr-pillar__label">PolyMeebo</span>
-      <span class="pr-pillar__badge">Groupé</span>
-    </a>
-    <a href="{% url 'catalogue:product_list' %}?pilier=laafi"
-       class="pr-pillar {% if request.GET.pilier == 'laafi' %}active{% endif %}"
-       data-pillar="laafi" data-color="#0c8a6b">
-      <span class="pr-pillar__icon">💊</span>
-      <span class="pr-pillar__label">PolyLaafi</span>
-    </a>
-    <a href="{% url 'catalogue:product_list' %}?pilier=service"
-       class="pr-pillar {% if request.GET.pilier == 'service' %}active{% endif %}"
-       data-pillar="service" data-color="#2d5ad6">
-      <span class="pr-pillar__icon">🛠️</span>
-      <span class="pr-pillar__label">Polyservice</span>
-    </a>
-
-  </nav>
-
-  <!-- LIGNE 3 : Subnav -->
-  <div class="pr-subnav">
     <a href="/ventes-flash/" class="pr-subnav__link pr-subnav__link--flash"><i class="ti ti-bolt"></i> Ventes flash</a>
     <a href="/polyriibo/" class="pr-subnav__link"><i class="ti ti-star"></i> PolyRiibo</a>
     <a href="/polypay/" class="pr-subnav__link"><i class="ti ti-credit-card"></i> PolyPay</a>
@@ -222,7 +223,7 @@
     <a href="/polypoints/" class="pr-subnav__link"><i class="ti ti-coin"></i> PolyPoints</a>
     <a href="/meebo/groupes/" class="pr-subnav__link"><i class="ti ti-users"></i> Achat groupé</a>
   </div>
-
+<div class="pr-mega-overlay" id="megaOverlay"></div>
 </header>
 
 <div class="pr-mega-overlay" id="megaOverlay"></div>
@@ -291,7 +292,7 @@
     <hr class="poly-footer__divider">
     <div class="d-flex justify-content-between flex-wrap gap-2">
       <span class="poly-footer__copy">© 2026 Polyraaga · UVBF · Burkina Faso</span>
-      <span class="poly-footer__copy">Sécurisé par ScrafitPay — Paiement par séquestre</span>
+      <span class="poly-footer__copy">Sécurisé par PolyPay — Paiement par séquestre</span>
     </div>
   </div>
 </footer>
@@ -585,37 +586,115 @@
 </script>
 
 <script>
-function toggleWish(productId,btn){
-  const isAuth={{ request.user.is_authenticated|yesno:"true,false" }};
-  if(!isAuth){ window.location.href='/auth/connexion/?next='+window.location.pathname; return; }
-  const icon=document.getElementById('wish-icon-'+productId);
-  const path=icon?icon.querySelector('path'):null;
-  fetch('/wishlist/toggle/'+productId+'/',{
-    method:'POST',
-    headers:{'X-CSRFToken':document.querySelector('[name=csrfmiddlewaretoken]').value,'X-Requested-With':'XMLHttpRequest'}
-  })
-  .then(r=>r.json())
-  .then(data=>{
-    if(path){ path.setAttribute('fill',data.added?'#E84D4D':'none'); path.setAttribute('stroke',data.added?'#E84D4D':'#888'); }
-    if(btn){ btn.style.transform='scale(1.3)'; setTimeout(()=>btn.style.transform='scale(1)',200); }
-    showToast(data.added,data.group);
-  })
-  .catch(e=>console.error('Wishlist error:',e));
-}
-function showToast(added,group){
-  let ex=document.getElementById('poly-toast'); if(ex) ex.remove();
-  const t=document.createElement('div'); t.id='poly-toast';
-  let msg=added?"❤️ Ajouté à vos intentions d'achat":"🗑️ Retiré de vos intentions";
-  if(added&&group){
-    if(group.status==='active'){ msg=`🔥 OFFRE GROUPE ACTIVE ! Prix groupé disponible (-${group.discount_pct}%)`; t.style.background='#F59E0B'; }
-    else{ msg=`👥 ${group.count}/${group.threshold} personnes — encore ${group.remaining} pour l'offre groupe`; }
+var POLY_IS_AUTH = "{{ request.user.is_authenticated }}" === "True";
+
+function toggleWish(productId, btn, event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
   }
-  t.innerHTML=`<span>${msg}</span>`;
-  t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#2D9B6F;color:#fff;padding:12px 24px;border-radius:40px;font-size:14px;font-weight:600;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.2);animation:slideUp 0.3s ease;white-space:nowrap;';
-  document.body.appendChild(t);
-  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity 0.3s'; setTimeout(()=>t.remove(),300); },3500);
+
+  if (!POLY_IS_AUTH) {
+    window.location.href = '/auth/connexion/?next=' + window.location.pathname;
+    return;
+  }
+
+  var csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+  if (!csrfToken) {
+    console.error('CSRF token manquant');
+    return;
+  }
+
+  fetch('/wishlist/toggle/' + productId + '/', {
+    method: 'POST',
+    headers: {
+      'X-CSRFToken': csrfToken.value,
+      'X-Requested-With': 'XMLHttpRequest',
+    }
+  })
+  .then(function(r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  })
+  .then(function(data) {
+    var icon = document.getElementById('wish-icon-' + productId);
+    if (icon) {
+      var path = icon.querySelector('path');
+      if (path) {
+        path.setAttribute('fill', data.added ? '#E84D4D' : 'none');
+        path.setAttribute('stroke', data.added ? '#E84D4D' : '#888');
+      }
+    }
+    if (btn) {
+      btn.style.transform = 'scale(1.3)';
+      setTimeout(function() { btn.style.transform = 'scale(1)'; }, 200);
+    }
+    showToast(data.added, data.group);
+  })
+  .catch(function(e) {
+    console.error('Wishlist erreur:', e);
+    showToast(false, null, 'Erreur : ' + e.message);
+  });
+}
+
+function showToast(added, group, errorMsg) {
+  var existing = document.getElementById('poly-toast');
+  if (existing) existing.remove();
+
+  var msg;
+  var bgColor = '#2D9B6F';
+
+  if (errorMsg) {
+    msg = '⚠️ ' + errorMsg;
+    bgColor = '#dc2626';
+  } else if (added && group && group.status === 'active') {
+    msg = '🔥 OFFRE GROUPE ACTIVE ! -' + group.discount_pct + '% sur ce produit !';
+    bgColor = '#F59E0B';
+  } else if (added && group) {
+    msg = '👥 ' + group.count + '/' + group.threshold + ' personnes — encore ' + group.remaining + ' pour l\'offre groupe';
+  } else if (added) {
+    msg = '❤️ Ajouté à vos intentions d\'achat';
+  } else {
+    msg = '🗑️ Retiré de vos intentions';
+  }
+
+  var toast = document.createElement('div');
+  toast.id = 'poly-toast';
+  toast.textContent = msg;
+  toast.style.cssText = [
+    'position:fixed',
+    'bottom:24px',
+    'left:50%',
+    'transform:translateX(-50%)',
+    'background:' + bgColor,
+    'color:#fff',
+    'padding:12px 24px',
+    'border-radius:40px',
+    'font-size:14px',
+    'font-weight:600',
+    'z-index:9999',
+    'box-shadow:0 4px 20px rgba(0,0,0,0.2)',
+    'white-space:nowrap',
+    'transition:opacity 0.3s'
+  ].join(';');
+
+  document.body.appendChild(toast);
+
+  setTimeout(function() {
+    toast.style.opacity = '0';
+    setTimeout(function() {
+      if (toast.parentNode) toast.remove();
+    }, 300);
+  }, 3500);
 }
 </script>
+
+<style>
+@keyframes slideUp {
+  from { opacity:0; transform:translateX(-50%) translateY(20px); }
+  to   { opacity:1; transform:translateX(-50%) translateY(0); }
+}
+</style>
 
 <style>
 @keyframes slideUp{

@@ -1737,41 +1737,38 @@ body.pr-light-mode .pr-acard__cart {
 
 
 
-/* 1. Le conteneur du bouton doit être en position relative */
-.pr-nav__all-wrap {
-    position: relative;
-}
-
-/* 2. Le Mega Menu doit être positionné en absolu pour flotter */
+/* --- MEGA MENU (Sidebar Style) --- */
 #megaMenu {
-    position: absolute;
-    top: 100%; /* Juste en dessous du bouton */
-    left: 0;
-    width: 800px; /* Largeur fixe ou max-width */
-    background: #fff;
-    border: 1px solid #ddd;
-    box-shadow: 0 10px 20px rgba(0,0,0,0.15);
-    z-index: 1000;
     display: none; /* Caché par défaut */
-    border-radius: 4px;
+    position: fixed;
+    top: 0;
+    left: -350px; /* Hors écran à gauche */
+    width: 350px;
+    height: 100vh;
+    background: #ffffff;
+    z-index: 99999;
+    transition: left 0.3s ease-in-out;
+    overflow-y: auto;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.2);
 }
 
-/* 3. La classe .open pour afficher le menu */
 #megaMenu.open {
-    display: flex; /* ou block selon ta structure interne */
+    display: flex; /* Active l'affichage */
+    left: 0;       /* Glisse dans l'écran */
 }
 
-/* 4. Overlay pour assombrir le reste quand le menu est ouvert */
+/* --- OVERLAY --- */
 .pr-mega-overlay {
+    display: none;
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
     background: rgba(0,0,0,0.5);
-    display: none;
-    z-index: 999;
+    z-index: 99998; /* Juste en dessous du menu */
 }
+
 .pr-mega-overlay.show {
     display: block;
 }

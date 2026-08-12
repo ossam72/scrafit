@@ -144,12 +144,11 @@
             <button class="pr-card__wish"
         type="button"
         id="wish-{{ produit.id }}"
-        onclick="toggleWish('{{ produit.id }}', this)"
-        aria-label="Rejoindre le groupe d'achat"
-        title="Rejoindre le groupe d'achat">
+        onclick="toggleWish('{{ produit.id }}', this, event)"
+        aria-label="Rejoindre le groupe d'achat">
   <svg viewBox="0 0 24 24" id="wish-icon-{{ produit.id }}">
     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
-          stroke="#888" fill="{% if request.user in produit.wishlist_items.all.values_list and produit.id in user_wishlist %}#E84D4D{% else %}none{% endif %}"/>
+          stroke="#888" fill="none" stroke-width="2"/>
   </svg>
 </button>
           </div>

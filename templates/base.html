@@ -4,66 +4,265 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Polyraaga{% endblock %}</title>
+
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<<<<<<< HEAD
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
   <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   {% load static %}
   <link href="{% static 'css/polyraaga.css' %}" rel="stylesheet">
-=======
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
-  <link href="{% static 'css/scrafit.css' %}?v=amazon-header" rel="stylesheet">
->>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
+
+  <style>
+    /* ═══════════════════════════════════════════
+       HEADER FLIPKART-STYLE — POLYRAAGA
+       ═══════════════════════════════════════════ */
+    * { font-family: 'Inter', -apple-system, sans-serif; }
+
+    .pr-header {
+      background: #2D9B6F;
+      padding: 10px 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .pr-header__top {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Sélecteur pilier */
+    .pr-pilier-select { position: relative; flex-shrink: 0; }
+    .pr-pilier-select__btn {
+      display: flex; align-items: center; gap: 8px;
+      background: #fff; border: none; border-radius: 10px;
+      padding: 7px 12px; cursor: pointer;
+      transition: box-shadow 0.15s;
+    }
+    .pr-pilier-select__btn:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    .pr-pilier-select__icon { font-size: 20px; }
+    .pr-pilier-select__text { display: flex; flex-direction: column; text-align: left; }
+    .pr-pilier-select__name { font-size: 13px; font-weight: 700; color: #111; line-height: 1.2; }
+    .pr-pilier-select__sub { font-size: 10px; color: #888; line-height: 1.2; white-space: nowrap; }
+    .pr-pilier-select__chevron { color: #888; transition: transform 0.2s; flex-shrink: 0; }
+    .pr-pilier-select.open .pr-pilier-select__chevron { transform: rotate(180deg); }
+
+    .pr-pilier-dropdown {
+      display: none;
+      position: absolute; top: calc(100% + 8px); left: 0;
+      background: #fff; border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+      width: 300px; padding: 8px; z-index: 1001;
+    }
+    .pr-pilier-dropdown.open { display: block; }
+    .pr-pilier-option {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 12px; border-radius: 10px;
+      text-decoration: none; transition: background 0.15s;
+    }
+    .pr-pilier-option:hover { background: #f7f7f7; }
+    .pr-pilier-option__icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .pr-pilier-option__text { display: flex; flex-direction: column; flex: 1; }
+    .pr-pilier-option__name { font-size: 14px; font-weight: 600; color: #111; }
+    .pr-pilier-option__sub { font-size: 11px; color: #888; }
+    .pr-pilier-option__check { display: none; flex-shrink: 0; }
+    .pr-pilier-option.active .pr-pilier-option__check { display: block; }
+    .pr-pilier-option.active { background: #f0faf5; }
+
+    /* Recherche */
+    .pr-search-flip {
+      flex: 1; display: flex;
+      background: #fff; border-radius: 8px;
+      overflow: hidden; max-width: 700px;
+    }
+    .pr-search-flip input {
+      flex: 1; border: none; outline: none;
+      padding: 10px 16px; font-size: 14px;
+    }
+    .pr-search-flip__btn {
+      background: #fff; border: none; padding: 0 16px;
+      cursor: pointer; color: #2D9B6F; display: flex; align-items: center;
+    }
+
+    /* Localisation */
+    .pr-loc-flip {
+      display: flex; align-items: center; gap: 6px;
+      background: transparent; border: none; color: #fff;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .pr-loc-flip:hover { text-decoration: underline; }
+
+    /* Icônes droite */
+    .pr-header__icons { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+
+    .pr-flip-account {
+      display: flex; align-items: center; gap: 8px;
+      color: #fff; text-decoration: none; cursor: pointer;
+    }
+    .pr-flip-account:hover { color: #fff; }
+    .pr-flip-account__text { display: flex; flex-direction: column; line-height: 1.2; }
+    .pr-flip-account__label { font-size: 10px; opacity: 0.85; }
+    .pr-flip-account__name { font-size: 13px; font-weight: 600; }
+    .pr-avatar-circle {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #fff; color: #2D9B6F;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700;
+    }
+
+    .pr-flip-cart {
+      display: flex; align-items: center; gap: 6px;
+      color: #fff; text-decoration: none; position: relative;
+      font-size: 13px; font-weight: 600;
+    }
+    .pr-flip-cart:hover { color: #fff; }
+    .pr-badge {
+      position: absolute; top: -8px; right: -10px;
+      background: #E84D4D; color: #fff;
+      font-size: 10px; font-weight: 700;
+      min-width: 16px; height: 16px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Bande ambiante sous header */
+    .pr-ambient-band { height: 3px; background: #1f7a55; }
+
+    /* Databtn */
+    .pr-databtn {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .pr-loc-flip, .pr-pilier-select__sub, .pr-flip-account__text { display: none; }
+      .pr-header__top { flex-wrap: wrap; gap: 10px; }
+      .pr-search-flip { order: 3; width: 100%; max-width: 100%; }
+    }
+
+    /* Toast animation */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+      to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+  </style>
+
   {% block extra_css %}{% endblock %}
+
+  <script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          'poly-green': '#2D9B6F',
+          'poly-greendark': '#1a6b3a',
+          'poly-orange': '#E8820C',
+          'poly-pink': '#E84D4D',
+        }
+      }
+    }
+  }
+</script>
 </head>
 <body>
+
 {% csrf_token %}
 
+<!-- ═══ HEADER POLYRAAGA — Style Flipkart ═══ -->
 <header class="pr-header">
-
-  <!-- LIGNE 1 -->
   <div class="pr-header__top">
-    <a href="{% url 'catalogue:home' %}" class="pr-logo">Poly<span>raaga</span></a>
 
-    <div class="pr-search-pill">
-      <button type="button" class="pr-search-pill__location" data-bs-toggle="modal" data-bs-target="#locationModal">
-        <span>
-          <span class="pr-loc-label">Livrer à</span>
-          <span class="pr-loc-value" id="navCity">
-            {% if user.is_authenticated and user.city %}{{ user.city }}
-            {% elif request.session.city %}{{ request.session.city }}
-            {% else %}Burkina Faso{% endif %}
-          </span>
+    <!-- Sélecteur de pilier -->
+    <div class="pr-pilier-select" id="pilierSelect">
+      <button type="button" class="pr-pilier-select__btn" onclick="togglePilierDropdown()">
+        <span class="pr-pilier-select__icon" id="pilierIcon">🌍</span>
+        <span class="pr-pilier-select__text">
+          <span class="pr-pilier-select__name" id="pilierName">Polyglobal</span>
+          <span class="pr-pilier-select__sub" id="pilierSub">Un shopping à guichet unique</span>
         </span>
+        <svg class="pr-pilier-select__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
       </button>
-      <form action="{% url 'catalogue:search' %}" method="get" style="flex:1;display:flex">
-        <input type="search" name="q" placeholder="Rechercher sur Polyraaga..." value="{{ request.GET.q }}">
-        <button type="submit" class="pr-search-pill__btn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        </button>
-      </form>
+
+      <div class="pr-pilier-dropdown" id="pilierDropdown">
+        <a href="/produits/?pilier=global" class="pr-pilier-option" data-pilier="global" data-icon="🌍" data-name="Polyglobal" data-sub="Un shopping à guichet unique">
+          <span class="pr-pilier-option__icon" style="background:#f0faf5;">🌍</span>
+          <span class="pr-pilier-option__text">
+            <span class="pr-pilier-option__name">Polyglobal</span>
+            <span class="pr-pilier-option__sub">Un shopping à guichet unique</span>
+          </span>
+          <svg class="pr-pilier-option__check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2D9B6F" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+        </a>
+
+        <a href="/produits/?pilier=meebo" class="pr-pilier-option" data-pilier="meebo" data-icon="🏗️" data-name="PolyMeebo" data-sub="Construction & achat groupé">
+          <span class="pr-pilier-option__icon" style="background:#fff8ec;">🏗️</span>
+          <span class="pr-pilier-option__text">
+            <span class="pr-pilier-option__name">PolyMeebo</span>
+            <span class="pr-pilier-option__sub">Construction & achat groupé</span>
+          </span>
+          <svg class="pr-pilier-option__check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2D9B6F" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+        </a>
+
+        <a href="/produits/?pilier=laafi" class="pr-pilier-option" data-pilier="laafi" data-icon="💊" data-name="PolyLaafi" data-sub="Santé & bien-être">
+          <span class="pr-pilier-option__icon" style="background:#eff6ff;">💊</span>
+          <span class="pr-pilier-option__text">
+            <span class="pr-pilier-option__name">PolyLaafi</span>
+            <span class="pr-pilier-option__sub">Santé & bien-être</span>
+          </span>
+          <svg class="pr-pilier-option__check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2D9B6F" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+        </a>
+
+        <a href="/produits/?pilier=service" class="pr-pilier-option" data-pilier="service" data-icon="🛠️" data-name="Polyservice" data-sub="Tous vos besoins de service">
+          <span class="pr-pilier-option__icon" style="background:#f5f0ff;">🛠️</span>
+          <span class="pr-pilier-option__text">
+            <span class="pr-pilier-option__name">Polyservice</span>
+            <span class="pr-pilier-option__sub">Tous vos besoins de service</span>
+          </span>
+          <svg class="pr-pilier-option__check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2D9B6F" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+        </a>
+      </div>
     </div>
 
-    <div class="pr-header__icons">
-      <button class="pr-databtn" id="dataModeBtn" onclick="toggleDataMode()" title="Mode données réduites">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h2M6 12h2M10 12h2M14 12h2M18 12h2"/></svg>
-        Léger
+    <!-- Barre de recherche -->
+    <form action="/recherche/" method="get" class="pr-search-flip">
+      <input type="search" name="q" placeholder="Rechercher sur Polyraaga..." value="{{ request.GET.q }}">
+      <button type="submit" class="pr-search-flip__btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
       </button>
+    </form>
 
+    <!-- Localisation -->
+    <button type="button" class="pr-loc-flip" data-bs-toggle="modal" data-bs-target="#locationModal">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span>{% if user.is_authenticated and user.city %}{{ user.city }}{% elif request.session.city %}{{ request.session.city }}{% else %}Burkina Faso{% endif %}</span>
+    </button>
+
+    <!-- Icônes droite -->
+    <div class="pr-header__icons">
       {% if user.is_authenticated %}
-<<<<<<< HEAD
       <div class="dropdown">
-        <a href="#" class="pr-icon-btn" data-bs-toggle="dropdown">
-          <span class="pr-avatar-circle">{{ user.first_name|first|default:user.username|first|upper }}</span>
+        <a href="#" class="pr-flip-account" data-bs-toggle="dropdown">
+          <span class="pr-avatar-circle">{{ user.username|first|upper }}</span>
+          <span class="pr-flip-account__text">
+            <span class="pr-flip-account__label">Compte</span>
+            <span class="pr-flip-account__name">{{ user.first_name|default:user.username|truncatechars:12 }}</span>
+          </span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
         </a>
         <ul class="dropdown-menu dropdown-menu-end shadow">
           <li><a class="dropdown-item" href="{% url 'users:profile' %}">Mon profil</a></li>
+          <li><a class="dropdown-item" href="{% url 'catalogue:wishlist' %}">❤️ Mes intentions d'achat</a></li>
           <li><a class="dropdown-item" href="{% url 'orders:list' %}">Mes commandes</a></li>
-          <li><a class="dropdown-item" href="{% url 'users:my_price_alerts' %}">Alertes prix</a></li>
-          <li><a class="dropdown-item" href="{% url 'catalogue:wishlist' %}"><i class="ti ti-heart me-2 text-danger"></i>Ma wishlist</a></li>
           {% if user.is_seller %}<li><a class="dropdown-item" href="{% url 'catalogue:seller_dashboard' %}">Espace vendeur</a></li>{% endif %}
-          {% if user.is_staff %}<li><a class="dropdown-item" href="{% url 'admin:index' %}">Admin</a></li>{% endif %}
+          {% if user.is_staff %}<li><a class="dropdown-item" href="/admin/">Admin</a></li>{% endif %}
           <li><hr class="dropdown-divider"></li>
           <li>
             <form method="post" action="{% url 'users:logout' %}">
@@ -73,169 +272,34 @@
           </li>
         </ul>
       </div>
-=======
-        <a href="{% url 'users:profile' %}">Mon compte</a> &nbsp;|&nbsp;
-        <a href="{% url 'orders:list' %}">Mes commandes</a> &nbsp;|&nbsp;
-        <form action="{% url 'users:logout' %}" method="post" class="d-inline">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-link p-0 align-baseline text-white text-decoration-underline" style="font-size:inherit">Déconnexion</button>
-        </form>
->>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
       {% else %}
-      <a href="{% url 'users:login' %}" class="pr-icon-btn" title="Connexion">
-        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <a href="{% url 'users:login' %}" class="pr-flip-account">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="pr-flip-account__text">
+          <span class="pr-flip-account__label">Connexion</span>
+          <span class="pr-flip-account__name">S'inscrire</span>
+        </span>
       </a>
       {% endif %}
 
-      <a href="{% url 'catalogue:cart' %}" class="pr-icon-btn" title="Panier">
-        <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <a href="{% url 'catalogue:cart' %}" class="pr-flip-cart">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span>Panier</span>
         {% if cart_item_count %}<span class="pr-badge">{{ cart_item_count }}</span>{% endif %}
       </a>
     </div>
   </div>
-
-  <!-- LIGNE 2 : Piliers -->
-  <nav class="pr-pillars" id="pr-pillars">
-
-    
-
-    <div class="pr-pillars__sep"></div>
-
-    <a href="{% url 'catalogue:product_list' %}?pilier=global"
-       class="pr-pillar {% if request.GET.pilier == 'global' or not request.GET.pilier %}active{% endif %}"
-       data-pillar="global" data-color="#1a6b3a">
-      <span class="pr-pillar__icon">🌍</span>
-      <span class="pr-pillar__label">Polyglobal</span>
-    </a>
-    <a href="{% url 'catalogue:product_list' %}?pilier=meebo"
-       class="pr-pillar {% if request.GET.pilier == 'meebo' %}active{% endif %}"
-       data-pillar="meebo" data-color="#c0622a">
-      <span class="pr-pillar__icon">🏗️</span>
-      <span class="pr-pillar__label">PolyMeebo</span>
-      <span class="pr-pillar__badge">Groupé</span>
-    </a>
-    <a href="{% url 'catalogue:product_list' %}?pilier=laafi"
-       class="pr-pillar {% if request.GET.pilier == 'laafi' %}active{% endif %}"
-       data-pillar="laafi" data-color="#0c8a6b">
-      <span class="pr-pillar__icon">💊</span>
-      <span class="pr-pillar__label">PolyLaafi</span>
-    </a>
-    <a href="{% url 'catalogue:product_list' %}?pilier=service"
-       class="pr-pillar {% if request.GET.pilier == 'service' %}active{% endif %}"
-       data-pillar="service" data-color="#2d5ad6">
-      <span class="pr-pillar__icon">🛠️</span>
-      <span class="pr-pillar__label">Polyservice</span>
-    </a>
-
-  </nav>
-
-  <!-- LIGNE 3 : Subnav -->
-  <div class="pr-subnav">
-<div class="pr-nav__all-wrap">
-      <button class="pr-nav__all-btn" id="megaMenuBtn" aria-expanded="false">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-        Tout
-      </button>
-
-      <div class="pr-mega" id="megaMenu">
-        <div class="pr-mega__left">
-          <div class="pr-mega__left-header">
-            {% if user.is_authenticated %}
-            <div class="pr-mega__user">
-              <div class="pr-mega__avatar">{{ user.first_name|first|default:'U'|upper }}</div>
-              <span>Bonjour, {{ user.first_name|default:user.username }}</span>
-            </div>
-            {% else %}
-            <a href="{% url 'users:login' %}" class="pr-mega__signin">
-              <i class="ti ti-login me-2"></i>Se connecter
-            </a>
-            {% endif %}
-          </div>
-          <div class="pr-mega__cats">
-            <a href="/produits/?pilier=global&categorie=electronique" class="pr-mega__cat"><i class="ti ti-device-laptop me-2"></i>Électronique</a>
-            <a href="/produits/?pilier=global&categorie=mode" class="pr-mega__cat"><i class="ti ti-shirt me-2"></i>Mode & Vêtements</a>
-            <a href="/produits/?pilier=global&categorie=alimentation" class="pr-mega__cat"><i class="ti ti-apple me-2"></i>Alimentation</a>
-            <a href="/produits/?pilier=global&categorie=maison" class="pr-mega__cat"><i class="ti ti-home me-2"></i>Maison & Cuisine</a>
-            <a href="/produits/?pilier=meebo&categorie=ciment" class="pr-mega__cat"><i class="ti ti-building me-2"></i>Ciment & Béton</a>
-            <a href="/produits/?pilier=meebo&categorie=fer" class="pr-mega__cat"><i class="ti ti-tool me-2"></i>Fer & Métaux</a>
-            <a href="/produits/?pilier=meebo&categorie=carrelage" class="pr-mega__cat"><i class="ti ti-grid-dots me-2"></i>Carrelage & Sol</a>
-            <a href="/produits/?pilier=laafi&categorie=medicaments" class="pr-mega__cat"><i class="ti ti-pill me-2"></i>Médicaments</a>
-            <a href="/produits/?pilier=laafi&categorie=complements" class="pr-mega__cat"><i class="ti ti-leaf me-2"></i>Compléments alimentaires</a>
-            <a href="/services/?categorie=beaute" class="pr-mega__cat"><i class="ti ti-scissors me-2"></i>Coiffure & Beauté</a>
-            <a href="/services/?categorie=informatique" class="pr-mega__cat"><i class="ti ti-cpu me-2"></i>Informatique</a>
-            <a href="/services/?categorie=transport" class="pr-mega__cat"><i class="ti ti-car me-2"></i>Transport</a>
-            <a href="/produits/?categorie=agriculture" class="pr-mega__cat"><i class="ti ti-plant me-2"></i>Agriculture & Élevage</a>
-            <a href="/produits/?categorie=sport" class="pr-mega__cat"><i class="ti ti-ball-football me-2"></i>Sport & Loisirs</a>
-          </div>
-        </div>
-        <div class="pr-mega__right">
-          <div class="pr-mega__grid">
-            <div class="pr-mega__section">
-              <h4 class="pr-mega__section-title">🌍 Polyglobal</h4>
-              <a href="/produits/?pilier=global&categorie=electronique">Électronique & High-Tech</a>
-              <a href="/produits/?pilier=global&categorie=mode">Mode & Textile</a>
-              <a href="/produits/?pilier=global&categorie=alimentation">Alimentation & Boissons</a>
-              <a href="/produits/?pilier=global&categorie=maison">Maison & Décoration</a>
-              <a href="/produits/?pilier=global" class="pr-mega__see-all">Voir tout Polyglobal →</a>
-            </div>
-            <div class="pr-mega__section">
-              <h4 class="pr-mega__section-title">🏗️ PolyMeebo</h4>
-              <a href="/produits/?pilier=meebo&categorie=ciment">Ciment & Béton</a>
-              <a href="/produits/?pilier=meebo&categorie=fer">Fer à béton & Métaux</a>
-              <a href="/produits/?pilier=meebo&categorie=carrelage">Carrelage & Revêtement</a>
-              <a href="/meebo/groupes/">Groupes d'achat actifs</a>
-              <a href="/produits/?pilier=meebo" class="pr-mega__see-all">Voir tout PolyMeebo →</a>
-            </div>
-            <div class="pr-mega__section">
-              <h4 class="pr-mega__section-title">💊 PolyLaafi</h4>
-              <a href="/produits/?pilier=laafi&categorie=medicaments">Médicaments</a>
-              <a href="/produits/?pilier=laafi&categorie=complements">Compléments & Vitamines</a>
-              <a href="/produits/?pilier=laafi&categorie=materiel">Matériel médical</a>
-              <a href="/laafi/pharmacies/">Pharmacies partenaires</a>
-              <a href="/produits/?pilier=laafi" class="pr-mega__see-all">Voir tout PolyLaafi →</a>
-            </div>
-            <div class="pr-mega__section">
-              <h4 class="pr-mega__section-title">🛠️ Polyservice</h4>
-              <a href="/services/?categorie=beaute">Coiffure & Beauté</a>
-              <a href="/services/?categorie=informatique">Informatique & Tech</a>
-              <a href="/services/?categorie=education">Cours particuliers</a>
-              <a href="/services/?categorie=transport">Transport & Livraison</a>
-              <a href="/services/" class="pr-mega__see-all">Voir tout Polyservice →</a>
-            </div>
-          </div>
-          <div class="pr-mega__quick">
-            <a href="/ventes-flash/"><i class="ti ti-bolt me-1"></i>Ventes flash</a>
-            <a href="/polyriibo/"><i class="ti ti-star me-1"></i>PolyRiibo</a>
-            <a href="/polypay/"><i class="ti ti-credit-card me-1"></i>PolyPay</a>
-            <a href="/polybusiness/"><i class="ti ti-briefcase me-1"></i>PolyBusiness</a>
-            <a href="/polynews/"><i class="ti ti-news me-1"></i>PolyNews</a>
-            <a href="/polypoints/"><i class="ti ti-coin me-1"></i>PolyPoints</a>
-            <a href="/meebo/groupes/"><i class="ti ti-users me-1"></i>Achat groupé</a>
-          </div>
-        </div>
-      </div>
-    </div>
-    <a href="/ventes-flash/" class="pr-subnav__link pr-subnav__link--flash"><i class="ti ti-bolt"></i> Ventes flash</a>
-    <a href="/polyriibo/" class="pr-subnav__link"><i class="ti ti-star"></i> PolyRiibo</a>
-    <a href="/polypay/" class="pr-subnav__link"><i class="ti ti-credit-card"></i> PolyPay</a>
-    <a href="/polybusiness/" class="pr-subnav__link"><i class="ti ti-briefcase"></i> PolyBusiness</a>
-    <a href="/polynews/" class="pr-subnav__link"><i class="ti ti-news"></i> PolyNews</a>
-    <a href="/polypoints/" class="pr-subnav__link"><i class="ti ti-coin"></i> PolyPoints</a>
-    <a href="/meebo/groupes/" class="pr-subnav__link"><i class="ti ti-users"></i> Achat groupé</a>
-  </div>
-<div class="pr-mega-overlay" id="megaOverlay"></div>
 </header>
-
-<div class="pr-mega-overlay" id="megaOverlay"></div>
 <div class="pr-ambient-band" id="ambientBand"></div>
 
+<!-- CONTENU -->
 <main id="main-content">
   {% if messages %}
     <div class="container-fluid px-4 pt-3">
       {% for message in messages %}
         <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
           {{ message }}
-          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
       {% endfor %}
     </div>
@@ -243,6 +307,7 @@
   {% block content %}{% endblock %}
 </main>
 
+<!-- FOOTER -->
 <footer class="poly-footer">
   <div class="poly-footer__inner">
     <div class="row g-4">
@@ -257,10 +322,10 @@
       <div class="col-lg-2 col-md-6">
         <h6 class="poly-footer__title">Nos piliers</h6>
         <ul class="poly-footer__list">
-          <li><a href="{% url 'catalogue:product_list' %}?pilier=global">Polyglobal</a></li>
-          <li><a href="{% url 'catalogue:product_list' %}?pilier=meebo">PolyMeebo</a></li>
-          <li><a href="{% url 'catalogue:product_list' %}?pilier=laafi">PolyLaafi</a></li>
-          <li><a href="{% url 'catalogue:product_list' %}?pilier=service">Polyservice</a></li>
+          <li><a href="/produits/?pilier=global">Polyglobal</a></li>
+          <li><a href="/produits/?pilier=meebo">PolyMeebo</a></li>
+          <li><a href="/produits/?pilier=laafi">PolyLaafi</a></li>
+          <li><a href="/produits/?pilier=service">Polyservice</a></li>
         </ul>
       </div>
       <div class="col-lg-2 col-md-6">
@@ -292,33 +357,31 @@
     <hr class="poly-footer__divider">
     <div class="d-flex justify-content-between flex-wrap gap-2">
       <span class="poly-footer__copy">© 2026 Polyraaga · UVBF · Burkina Faso</span>
-      <span class="poly-footer__copy">Sécurisé par PolyPay — Paiement par séquestre</span>
+      <span class="poly-footer__copy">Paiement sécurisé par Yenga Pay</span>
     </div>
   </div>
 </footer>
 
 <!-- MODAL LOCALISATION -->
-<div class="modal fade" id="locationModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="locationModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content poly-modal">
       <div class="modal-header border-0">
-        <h5 class="modal-title"><i class="ti ti-map-pin me-2 text-warning"></i>Choisir votre ville</h5>
+        <h5 class="modal-title">
+          <i class="ti ti-map-pin me-2 text-warning"></i>Choisir votre ville
+        </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
         <p class="text-muted small mb-3">Votre ville permet d'afficher les agents disponibles près de vous.</p>
-        <form method="POST" action="{% url 'catalogue:set_location' %}">
+        <form method="POST" action="/set-location/">
           {% csrf_token %}
-          <input type="hidden" name="next" value="{{ request.path }}">
           <div class="d-grid gap-2">
             <button type="submit" name="city" value="Ouagadougou" class="btn poly-city-btn {% if request.session.city == 'Ouagadougou' %}poly-city-btn--active{% endif %}"><i class="ti ti-building me-2"></i>Ouagadougou</button>
             <button type="submit" name="city" value="Bobo-Dioulasso" class="btn poly-city-btn {% if request.session.city == 'Bobo-Dioulasso' %}poly-city-btn--active{% endif %}"><i class="ti ti-building me-2"></i>Bobo-Dioulasso</button>
             <button type="submit" name="city" value="Koudougou" class="btn poly-city-btn {% if request.session.city == 'Koudougou' %}poly-city-btn--active{% endif %}"><i class="ti ti-building me-2"></i>Koudougou</button>
             <button type="submit" name="city" value="Ouahigouya" class="btn poly-city-btn {% if request.session.city == 'Ouahigouya' %}poly-city-btn--active{% endif %}"><i class="ti ti-building me-2"></i>Ouahigouya</button>
             <button type="submit" name="city" value="Banfora" class="btn poly-city-btn {% if request.session.city == 'Banfora' %}poly-city-btn--active{% endif %}"><i class="ti ti-building me-2"></i>Banfora</button>
-            <button type="submit" name="city" value="Dédougou" class="btn poly-city-btn {% if request.session.city == 'Dédougou' %}poly-city-btn--active{% endif %}"><i class="ti ti-building me-2"></i>Dédougou</button>
-            <button type="submit" name="city" value="Fada N'Gourma" class="btn poly-city-btn"><i class="ti ti-building me-2"></i>Fada N'Gourma</button>
-            <button type="submit" name="city" value="Tenkodogo" class="btn poly-city-btn {% if request.session.city == 'Tenkodogo' %}poly-city-btn--active{% endif %}"><i class="ti ti-building me-2"></i>Tenkodogo</button>
           </div>
         </form>
       </div>
@@ -334,258 +397,67 @@
   </div>
   <div class="offcanvas-body">
     <div class="d-flex flex-column gap-2">
-      <a href="{% url 'catalogue:product_list' %}?pilier=global" class="poly-mobile-pilier"><i class="ti ti-world"></i> Polyglobal</a>
-      <a href="{% url 'catalogue:product_list' %}?pilier=meebo" class="poly-mobile-pilier"><i class="ti ti-building"></i> PolyMeebo</a>
-      <a href="{% url 'catalogue:product_list' %}?pilier=laafi" class="poly-mobile-pilier"><i class="ti ti-heart-rate-monitor"></i> PolyLaafi</a>
-      <a href="{% url 'catalogue:product_list' %}?pilier=service" class="poly-mobile-pilier"><i class="ti ti-tool"></i> Polyservice</a>
+      <a href="/produits/?pilier=global" class="poly-mobile-pilier"><i class="ti ti-world"></i> Polyglobal</a>
+      <a href="/produits/?pilier=meebo" class="poly-mobile-pilier"><i class="ti ti-building"></i> PolyMeebo</a>
+      <a href="/produits/?pilier=laafi" class="poly-mobile-pilier"><i class="ti ti-heart-rate-monitor"></i> PolyLaafi</a>
+      <a href="/produits/?pilier=service" class="poly-mobile-pilier"><i class="ti ti-tool"></i> Polyservice</a>
       <hr style="border-color:rgba(255,255,255,.1)">
       {% if user.is_authenticated %}
-      <a href="{% url 'users:profile' %}" class="poly-mobile-pilier"><i class="ti ti-user"></i> Mon profil</a>
-      <a href="{% url 'orders:list' %}" class="poly-mobile-pilier"><i class="ti ti-package"></i> Mes commandes</a>
-      <form method="post" action="{% url 'users:logout' %}">
-        {% csrf_token %}
-        <button type="submit" class="poly-mobile-pilier w-100 border-0 bg-transparent text-start" style="color:#E84D4D;">
-          <i class="ti ti-logout"></i> Déconnexion
-        </button>
-      </form>
+        <form method="post" action="{% url 'users:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="poly-mobile-pilier w-100 border-0 bg-transparent text-start" style="color:#E84D4D;">
+            <i class="ti ti-logout"></i> Déconnexion
+          </button>
+        </form>
       {% else %}
-      <a href="{% url 'users:login' %}" class="poly-mobile-pilier" style="color:#E8820C;"><i class="ti ti-login"></i> Se connecter</a>
+        <a href="{% url 'users:login' %}" class="poly-mobile-pilier" style="color:#E8820C;"><i class="ti ti-login"></i> Se connecter</a>
       {% endif %}
     </div>
   </div>
 </div>
 
-<<<<<<< HEAD
-=======
-<!-- NAVBAR PRINCIPALE -->
-<nav class="scrafit-nav navbar navbar-expand-lg sticky-top">
-  <div class="container d-flex align-items-center gap-3">
-
-    <!-- Logo -->
-    <a class="navbar-brand me-0" href="{% url 'catalogue:home' %}">
-      Scra<span>fit</span>
-    </a>
-
-    <!-- Livraison -->
-    <a href="#" class="nav-link-white text-decoration-none d-none d-xl-block" style="min-width:90px">
-      <div class="nav-top"><i class="fas fa-map-marker-alt me-1"></i>Livrer à</div>
-      <div class="nav-bot">Ouagadougou</div>
-    </a>
-
-    <!-- Barre de recherche -->
-    <div class="scrafit-search flex-grow-1">
-      <form action="{% url 'catalogue:search' %}" method="get">
-        <div class="input-group">
-          <input class="form-control" type="search" name="q"
-            placeholder="Cherchez un produit, une marque..."
-            value="{{ request.GET.q }}">
-          <button class="btn" type="submit">
-            <i class="fas fa-search"></i>
-          </button>
-        </div>
-      </form>
-    </div>
-
-    <!-- Compte -->
-    {% if user.is_authenticated %}
-    <div class="dropdown d-none d-lg-block">
-      <a class="nav-link-white text-decoration-none dropdown-toggle" href="#" data-bs-toggle="dropdown">
-        <div class="nav-top">Bonjour, {{ user.first_name|default:user.username }}</div>
-        <div class="nav-bot">Compte & listes</div>
-      </a>
-      <ul class="dropdown-menu dropdown-menu-end shadow">
-        <li><a class="dropdown-item" href="{% url 'users:profile' %}"><i class="fas fa-user me-2 text-success"></i>Mon profil</a></li>
-        <li><a class="dropdown-item" href="{% url 'orders:list' %}"><i class="fas fa-box me-2 text-success"></i>Mes commandes</a></li>
-        <li><a class="dropdown-item" href="{% url 'users:my_price_alerts' %}"><i class="fas fa-bell me-2 text-warning"></i>Alertes prix</a></li>
-        {% if user.is_seller %}
-        <li><a class="dropdown-item" href="{% url 'catalogue:seller_dashboard' %}"><i class="fas fa-store me-2 text-success"></i>Espace vendeur</a></li>
-        {% endif %}
-        {% if user.is_staff %}
-        <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="fas fa-cog me-2 text-secondary"></i>Administration</a></li>
-        {% endif %}
-        <li><hr class="dropdown-divider"></li>
-        <li>
-          <form action="{% url 'users:logout' %}" method="post" class="m-0">
-            {% csrf_token %}
-            <button type="submit" class="dropdown-item text-danger">
-              <i class="fas fa-sign-out-alt me-2"></i>Déconnexion
-            </button>
-          </form>
-        </li>
-      </ul>
-    </div>
-    {% else %}
-    <a href="{% url 'users:login' %}" class="nav-link-white text-decoration-none d-none d-lg-block">
-      <div class="nav-top">Bonjour</div>
-      <div class="nav-bot">Connexion</div>
-    </a>
-    {% endif %}
-
-    <!-- Commandes -->
-    <a href="{% url 'orders:list' %}" class="nav-link-white text-decoration-none d-none d-lg-block">
-      <div class="nav-top">Retours &</div>
-      <div class="nav-bot">Commandes</div>
-    </a>
-
-    <!-- Panier -->
-    <a href="{% url 'catalogue:cart' %}" class="nav-link-white text-decoration-none d-flex align-items-center gap-1 position-relative">
-      <div class="position-relative">
-        <i class="fas fa-shopping-cart" style="font-size:1.7rem"></i>
-        {% if cart_item_count %}
-        <span class="cart-count-badge">{{ cart_item_count }}</span>
-        {% endif %}
-      </div>
-      <span class="nav-bot d-none d-lg-inline">Panier</span>
-    </a>
-
-  </div>
-</nav>
-
-<!-- BARRE CATEGORIES -->
-<div class="scrafit-catbar d-none d-md-block">
-  <div class="container overflow-hidden">
-    <a href="{% url 'catalogue:product_list' %}">
-      <i class="fas fa-bars me-1"></i>Tout voir
-    </a>
-    <a href="{% url 'catalogue:product_list' %}?categorie=cereales">🌾 Céréales</a>
-    <a href="{% url 'catalogue:product_list' %}?categorie=legumes">🥦 Légumes</a>
-    <a href="{% url 'catalogue:product_list' %}?categorie=electronique">📱 Électronique</a>
-    <a href="{% url 'catalogue:product_list' %}?categorie=artisanat">🎨 Artisanat</a>
-    <a href="{% url 'catalogue:product_list' %}?categorie=vetements">👗 Vêtements</a>
-    <a href="{% url 'prices:dashboard' %}">
-      <i class="fas fa-chart-line me-1"></i>Prix marchés
-    </a>
-    {% if user.is_authenticated and user.is_seller %}
-    <a href="{% url 'catalogue:seller_dashboard' %}">🏪 Mon espace</a>
-    {% endif %}
-    {% if not user.is_authenticated %}
-    <a href="{% url 'users:register' %}">
-      <i class="fas fa-store me-1"></i>Vendre sur Scrafit
-    </a>
-    {% endif %}
-  </div>
-</div>
-
-<!-- MESSAGES -->
-{% if messages %}
-<div class="container mt-2">
-  {% for msg in messages %}
-  <div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show py-2 mb-1" role="alert">
-    {{ msg }}
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-  </div>
-  {% endfor %}
-</div>
-{% endif %}
-
-<!-- CONTENU PRINCIPAL -->
-<main class="{% block main_class %}container py-3{% endblock %}">
-  {% block content %}{% endblock %}
-</main>
-
-<!-- FOOTER -->
-<footer class="scrafit-footer">
-  <div class="footer-back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
-    <i class="fas fa-chevron-up me-2"></i>Retour en haut de page
-  </div>
-  <div class="footer-main">
-    <div class="container">
-      <div class="row g-4">
-        <div class="col-6 col-md-3">
-          <h6>À propos de Scrafit</h6>
-          <a href="#">Qui sommes-nous</a>
-          <a href="#">Carrières</a>
-          <a href="#">Presse & Médias</a>
-          <a href="#">Relations investisseurs</a>
-          <a href="#">Développement durable</a>
-        </div>
-        <div class="col-6 col-md-3">
-          <h6>Gagnez de l'argent</h6>
-          <a href="{% url 'users:register' %}">Vendre sur Scrafit</a>
-          <a href="#">Devenir agent terrain</a>
-          <a href="#">Programme affilié</a>
-          <a href="#">Publicitez vos produits</a>
-        </div>
-        <div class="col-6 col-md-3">
-          <h6>Service client</h6>
-          <a href="#">Centre d'aide</a>
-          <a href="#">Suivi de commande</a>
-          <a href="#">Retours & remboursements</a>
-          <a href="#">Signaler un problème</a>
-          <a href="#">Contact</a>
-        </div>
-        <div class="col-6 col-md-3">
-          <h6>Paiements acceptés</h6>
-          <div class="mb-2">
-            <span class="pay-badge">🟠 Orange Money</span>
-            <span class="pay-badge">🔵 Moov Flooz</span>
-            <span class="pay-badge">💙 Wave</span>
-            <span class="pay-badge">💵 Cash livraison</span>
-          </div>
-          <h6 class="mt-3">Téléchargez l'app</h6>
-          <a href="#"><i class="fab fa-google-play me-1"></i>Google Play</a>
-          <a href="#"><i class="fab fa-apple me-1"></i>App Store</a>
-          <h6 class="mt-3">Suivez-nous</h6>
-          <a href="#"><i class="fab fa-facebook me-1"></i>Facebook</a>
-          <a href="#"><i class="fab fa-whatsapp me-1"></i>WhatsApp</a>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="footer-bottom">
-    <div class="container">
-      <span style="color:#fff;font-weight:800;font-size:15px">Scrafit</span> &nbsp;·&nbsp;
-      © 2025 Scrafit — Université Virtuelle du Burkina Faso &nbsp;·&nbsp;
-      Conçu au Burkina Faso 🇧🇫 pour l'Afrique et le monde 🌍
-    </div>
-  </div>
-</footer>
-
->>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist@2.32.0/plotly.min.js"></script>
 
 <script>
-(function(){
-  var pillarColors = {global:'#1a6b3a',meebo:'#c0622a',laafi:'#0c8a6b',service:'#2d5ad6'};
-  function applyColor(c){
-    document.documentElement.style.setProperty('--pr-accent',c);
-    var b=document.getElementById('ambientBand'); if(b) b.style.background=c;
-    var a=document.getElementById('megaMenuBtn'); if(a) a.style.background=c;
-    var p=document.querySelector('.pr-pillars'); if(p) p.style.borderBottomColor=c;
+/* ═══ SÉLECTEUR PILIER ═══ */
+function togglePilierDropdown() {
+  document.getElementById('pilierSelect').classList.toggle('open');
+  document.getElementById('pilierDropdown').classList.toggle('open');
+}
+
+document.addEventListener('click', function(e) {
+  var select = document.getElementById('pilierSelect');
+  if (select && !select.contains(e.target)) {
+    select.classList.remove('open');
+    document.getElementById('pilierDropdown').classList.remove('open');
   }
-  var ap=document.querySelector('.pr-pillar.active');
-  if(ap) applyColor(ap.dataset.color||pillarColors.global);
-  document.querySelectorAll('.pr-pillar').forEach(function(p){
-    p.addEventListener('mouseenter',function(){ applyColor(this.dataset.color||pillarColors.global); });
-    p.addEventListener('mouseleave',function(){ var a=document.querySelector('.pr-pillar.active'); if(a) applyColor(a.dataset.color||pillarColors.global); });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+  var params = new URLSearchParams(window.location.search);
+  var currentPilier = params.get('pilier') || 'global';
+
+  var options = document.querySelectorAll('.pr-pilier-option');
+  options.forEach(function(opt) {
+    if (opt.dataset.pilier === currentPilier) {
+      opt.classList.add('active');
+      document.getElementById('pilierIcon').textContent = opt.dataset.icon;
+      document.getElementById('pilierName').textContent = opt.dataset.name;
+      document.getElementById('pilierSub').textContent = opt.dataset.sub;
+    }
+    opt.addEventListener('click', function() {
+      document.getElementById('pilierIcon').textContent = this.dataset.icon;
+      document.getElementById('pilierName').textContent = this.dataset.name;
+      document.getElementById('pilierSub').textContent = this.dataset.sub;
+    });
   });
-  var mb=document.getElementById('megaMenuBtn'), mm=document.getElementById('megaMenu'), mo=document.getElementById('megaOverlay');
-  if(mb&&mm){
-    function openM(){ mm.classList.add('open'); if(mo) mo.classList.add('show'); mb.classList.add('active'); mb.setAttribute('aria-expanded','true'); }
-    function closeM(){ mm.classList.remove('open'); if(mo) mo.classList.remove('show'); mb.classList.remove('active'); mb.setAttribute('aria-expanded','false'); }
-    mb.addEventListener('click',function(e){ e.stopPropagation(); mm.classList.contains('open')?closeM():openM(); });
-    if(mo) mo.addEventListener('click',closeM);
-    document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeM(); });
-    mm.addEventListener('click',function(e){ e.stopPropagation(); });
-    document.addEventListener('click',closeM);
-  }
-  window.toggleDataMode=function(){
-    var b=document.getElementById('dataModeBtn');
-    document.body.classList.toggle('pr-light-mode');
-    var a=document.body.classList.contains('pr-light-mode');
-    if(b) b.classList.toggle('active',a);
-    localStorage.setItem('pr_light_mode',a?'1':'0');
-  };
-  if(localStorage.getItem('pr_light_mode')==='1'){
-    document.body.classList.add('pr-light-mode');
-    var db=document.getElementById('dataModeBtn'); if(db) db.classList.add('active');
-  }
-})();
-</script>
 
-<script>
+  var pillarColors = { global:'#2D9B6F', meebo:'#c0622a', laafi:'#0c8a6b', service:'#2d5ad6' };
+  document.getElementById('ambientBand').style.background = pillarColors[currentPilier] || pillarColors.global;
+});
+
+/* ═══ WISHLIST / GROUPE D'ACHAT ═══ */
 var POLY_IS_AUTH = "{{ request.user.is_authenticated }}" === "True";
 
 function toggleWish(productId, btn, event) {
@@ -662,46 +534,43 @@ function showToast(added, group, errorMsg) {
   toast.id = 'poly-toast';
   toast.textContent = msg;
   toast.style.cssText = [
-    'position:fixed',
-    'bottom:24px',
-    'left:50%',
-    'transform:translateX(-50%)',
-    'background:' + bgColor,
-    'color:#fff',
-    'padding:12px 24px',
-    'border-radius:40px',
-    'font-size:14px',
-    'font-weight:600',
-    'z-index:9999',
-    'box-shadow:0 4px 20px rgba(0,0,0,0.2)',
-    'white-space:nowrap',
-    'transition:opacity 0.3s'
+    'position:fixed', 'bottom:24px', 'left:50%', 'transform:translateX(-50%)',
+    'background:' + bgColor, 'color:#fff', 'padding:12px 24px',
+    'border-radius:40px', 'font-size:14px', 'font-weight:600',
+    'z-index:9999', 'box-shadow:0 4px 20px rgba(0,0,0,0.2)',
+    'white-space:nowrap', 'transition:opacity 0.3s', 'animation:slideUp 0.3s ease'
   ].join(';');
 
   document.body.appendChild(toast);
 
   setTimeout(function() {
     toast.style.opacity = '0';
-    setTimeout(function() {
-      if (toast.parentNode) toast.remove();
-    }, 300);
+    setTimeout(function() { if (toast.parentNode) toast.remove(); }, 300);
   }, 3500);
 }
+
+/* ═══ AJOUT PANIER ═══ */
+function addToCartGrid(event, btn) {
+  event.preventDefault();
+  event.stopPropagation();
+  var productId = btn.dataset.productId;
+  var csrftoken = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+
+  fetch('/panier/ajouter/' + productId + '/', {
+    method: 'POST',
+    headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
+    body: new URLSearchParams({ quantity: 1 }),
+  }).then(function(response) {
+    if (response.ok) {
+      btn.classList.add('added');
+      var svg = btn.querySelector('svg');
+      var original = svg.innerHTML;
+      svg.innerHTML = '<path d="M20 6L9 17l-5-5"/>';
+      setTimeout(function() { btn.classList.remove('added'); svg.innerHTML = original; }, 1500);
+    }
+  }).catch(function(err) { console.error(err); });
+}
 </script>
-
-<style>
-@keyframes slideUp {
-  from { opacity:0; transform:translateX(-50%) translateY(20px); }
-  to   { opacity:1; transform:translateX(-50%) translateY(0); }
-}
-</style>
-
-<style>
-@keyframes slideUp{
-  from{opacity:0;transform:translateX(-50%) translateY(20px);}
-  to{opacity:1;transform:translateX(-50%) translateY(0);}
-}
-</style>
 
 {% block extra_js %}{% endblock %}
 </body>

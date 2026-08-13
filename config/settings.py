@@ -322,3 +322,18 @@ mimetypes.add_type("video/mp4", ".mp4")
 mimetypes.add_type("image/jpeg", ".jpg")
 mimetypes.add_type("image/png", ".png")
 mimetypes.add_type("application/pdf", ".pdf")
+
+CLOUDINARY_STORAGE = {
+    'CLOUD_NAME': config('CLOUDINARY_CLOUD_NAME', default=''),
+    'API_KEY': config('CLOUDINARY_API_KEY', default=''),
+    'API_SECRET': config('CLOUDINARY_API_SECRET', default=''),
+}
+
+STORAGES = {
+    "default": {
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}

@@ -1,9 +1,13 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout, authenticate, get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.utils import timezone
 
 from apps.prices.models import PriceAlert
+from apps.orders.models import Order
+from apps.catalogue.models import Product
+from apps.users.models import Address
 
 User = get_user_model()
 
@@ -18,7 +22,6 @@ def login_view(request):
         email    = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
 
-        # Authentification par email
         user = authenticate(request, username=email, password=password)
 
         if user is None:
@@ -57,7 +60,6 @@ def register_view(request):
         city       = request.POST.get('city', '').strip()
         role       = request.POST.get('account_type', 'buyer')
 
-        # Validations
         if not email or not password1:
             messages.error(request, 'Email et mot de passe requis.')
         elif password1 != password2:
@@ -76,7 +78,6 @@ def register_view(request):
                     last_name=last_name,
                 )
 
-                # Champs optionnels si ton modèle User les a
                 if hasattr(user, 'phone'):
                     user.phone = phone
                 if hasattr(user, 'city'):
@@ -97,11 +98,8 @@ def register_view(request):
 
 @login_required
 def profile_view(request):
-    return render(request, 'users/profile.html', {
+    context = {
         'user': request.user,
-<<<<<<< HEAD
-    })
-=======
         'orders_count': Order.objects.filter(user=request.user).count(),
         'recent_orders': Order.objects.filter(user=request.user).order_by('-created_at')[:5],
         'alerts_count': PriceAlert.objects.filter(user=request.user, is_active=True).count(),
@@ -110,6 +108,7 @@ def profile_view(request):
         'products_count': Product.objects.filter(seller=request.user).count() if request.user.is_seller else 0,
     }
     return render(request, 'users/profile.html', context)
+
 
 @login_required
 def profile_edit(request):
@@ -125,7 +124,6 @@ def profile_edit(request):
         user.moov_money_number   = request.POST.get('moov_money_number', '')
         user.wave_number         = request.POST.get('wave_number', '')
 
-        # Mise à jour de la géolocalisation
         lat = request.POST.get('latitude')
         lng = request.POST.get('longitude')
         if lat and lng:
@@ -134,7 +132,7 @@ def profile_edit(request):
                 user.longitude = float(lng)
                 user.location_updated = timezone.now()
             except ValueError:
-                pass  # Ignore les valeurs invalides
+                pass
 
         if request.FILES.get('avatar'):
             user.avatar = request.FILES['avatar']
@@ -143,10 +141,10 @@ def profile_edit(request):
         return redirect('users:profile')
     return render(request, 'users/profile_edit.html', {'user': request.user})
 
+
 @login_required
 def addresses(request):
     if request.method == 'POST':
-        from apps.users.models import Address
         Address.objects.create(
             user=request.user,
             label=request.POST.get('label', 'Maison'),
@@ -166,7 +164,6 @@ def addresses(request):
 def my_orders(request):
     orders = Order.objects.filter(user=request.user).order_by('-created_at')
     return render(request, 'users/my_orders.html', {'orders': orders})
->>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
 
 
 @login_required
@@ -177,46 +174,7 @@ def my_price_alerts(request):
 
 @login_required
 def delete_price_alert(request, alert_id):
-    from apps.prices.models import PriceAlert
-    from django.shortcuts import get_object_or_404
     alert = get_object_or_404(PriceAlert, id=alert_id, user=request.user)
     alert.delete()
-    messages.success(request, "Alerte supprimée.")
-    return redirect('users:my_price_alerts')
-    
-    alert = get_object_or_404(PriceAlert, id=alert_id, user=request.user)
-    alert.delete()
-    messages.success(request, "Alerte supprimée.")
-    return redirect('users:my_price_alerts')
-    alert = get_object_or_404(PriceAlert, id=alert_id, user=request.user)
-    alert.delete()
-    messages.success(request, "Alerte supprimée.")
-    return redirect('users:my_price_alerts')
-    alert = get_object_or_404(PriceAlert, id=alert_id, user=request.user)
-    alert.delete()
-    messages.success(request, "Alerte supprimée.")
-    return redirect('users:my_price_alerts')
-    messages.success(request, "Alerte supprimée.")
-    return redirect('users:my_price_alerts')
-    messages.success(request, "Alerte supprimée.")
-    return redirect('users:my_price_alerts')
-    messages.success(request, "Alerte supprimée.")
-    return redirect('users:my_price_alerts')
-    messages.success(request, "Alerte supprimée.")
-    return redirect('users:my_price_alerts')
-    messages.success(request, "Alerte supprimée.")
-    return redirect('users:my_price_alerts')
-    messages.success(request, "Alerte supprimée.")
-    return redirect('users:my_price_alerts')
-    messages.success(request, "Alerte supprimée.")
-    return redirect('users:my_price_alerts')
-    messages.success(request, "Alerte supprimée.")
-    return redirect('users:my_price_alerts')
-    messages.success(request, "Alerte supprimée.")
-    return redirect('users:my_price_alerts')
-    messages.success(request, "Alerte supprimée.")
-    return redirect('users:my_price_alerts')
-    messages.success(request, "Alerte supprimée.")
-    return redirect('users:my_price_alerts')
     messages.success(request, "Alerte supprimée.")
     return redirect('users:my_price_alerts')

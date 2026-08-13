@@ -1,211 +1,202 @@
 {% extends 'base.html' %}
 {% load humanize %}
-{% block title %}Catalogue — Polyraaga{% endblock %}
+
+{% block title %}{{ total_count }} produits — Polyraaga{% endblock %}
 
 {% block content %}
-<style>
-  .pl-wrap { max-width:1400px; margin:0 auto; padding:24px 32px 60px; }
-  .pl-header { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:24px; flex-wrap:wrap; gap:12px; }
-  .pl-header h1 { font-size:1.5rem; font-weight:800; color:var(--pr-ink); margin:0; }
-  .pl-count { font-size:.85rem; color:var(--pr-gray-500); }
 
-  .pl-layout { display:grid; grid-template-columns:240px 1fr; gap:32px; }
-  @media (max-width:900px) { .pl-layout { grid-template-columns:1fr; } .pl-sidebar { display:none; } }
+<div class="hidden lg:block px-8 pt-4 text-[12px] text-neutral-500">
+  <a href="{% url 'catalogue:home' %}" class="hover:text-poly-greendark">Accueil</a>
+  {% if active_pilier %} / <span class="text-neutral-800 font-medium">{{ active_pilier|capfirst }}</span>{% endif %}
+</div>
 
-  .pl-sidebar { position:sticky; top:90px; align-self:start; }
-  .pl-filter-block { margin-bottom:28px; }
-  .pl-filter-block h6 { font-size:.85rem; font-weight:800; margin-bottom:12px; color:var(--pr-ink); }
-  .pl-filter-link { display:block; padding:7px 0; font-size:.85rem; color:var(--pr-gray-700); text-decoration:none; border-radius:8px; transition:color .15s; }
-  .pl-filter-link:hover { color:var(--pr-accent); }
-  .pl-filter-link.active { color:var(--pr-accent); font-weight:700; }
-  .pl-price-form input { font-size:.82rem; padding:6px 10px; border-radius:10px; border:1px solid var(--pr-gray-200); width:100%; }
-  .pl-price-row { display:flex; gap:8px; margin-bottom:10px; }
-  .pl-filter-btn { width:100%; background:var(--pr-ink); color:#fff; border:none; border-radius:10px; padding:8px 0; font-size:.82rem; font-weight:700; cursor:pointer; }
+<div class="lg:flex lg:gap-5 lg:px-8 lg:py-4">
 
-  .pl-sort-row { display:flex; justify-content:flex-end; margin-bottom:16px; }
-  .pl-sort-select { font-size:.82rem; padding:8px 14px; border-radius:20px; border:1px solid var(--pr-gray-200); background:#fff; }
-
-  .pl-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:24px 20px; }
-  @media (max-width:1200px) { .pl-grid { grid-template-columns:repeat(3, 1fr); } }
-  @media (max-width:700px)  { .pl-grid { grid-template-columns:repeat(2, 1fr); } }
-
-  .pl-empty { text-align:center; padding:80px 20px; color:var(--pr-gray-500); }
-  .pl-empty .em-icon { font-size:3rem; margin-bottom:12px; }
-
-  .pl-pagination { display:flex; justify-content:center; gap:6px; margin-top:40px; }
-  .pl-pagination a, .pl-pagination span { padding:8px 14px; border-radius:10px; font-size:.85rem; text-decoration:none; color:var(--pr-ink); border:1px solid var(--pr-gray-200); }
-  .pl-pagination .active { background:var(--pr-ink); color:#fff; border-color:var(--pr-ink); }
-
-  .pr-acard__badge--top { left: auto; right: 10px; top: 10px; background: #222; }
-  .pr-acard__stars { font-size: .75rem; color: var(--pr-gray-200); margin-bottom: 4px; }
-  .pr-acard__stars .filled { color: #f4c430; }
-  .pr-acard__rating-count { color: var(--pr-gray-500); font-size: .72rem; margin-left: 2px; }
-  .pr-acard__stock-low { font-size: .72rem; color: #c0622a; font-weight: 700; margin-top: 4px; }
-  .pr-acard__stock-out { font-size: .72rem; color: #999; font-weight: 700; margin-top: 4px; }
-</style>
-
-<div class="pl-wrap">
-
-  <div class="pl-header">
-    <h1>
-      {% if current_pilier == 'meebo' %}🏗️ PolyMeebo — Construction & Co-achat
-      {% elif current_pilier == 'laafi' %}💊 PolyLaafi — Santé & Bien-être
-      {% elif current_pilier == 'service' %}🛠️ Polyservice — Prestations & Artisans
-      {% else %}🌍 Polyglobal — Tout le catalogue{% endif %}
-    </h1>
-    <span class="pl-count">{{ products.paginator.count }} produit{{ products.paginator.count|pluralize }}</span>
-  </div>
-
-  <div class="pl-layout">
-
-    <!-- SIDEBAR FILTRES -->
-    <aside class="pl-sidebar">
-      <div class="pl-filter-block">
-        <h6>Catégories</h6>
-        <a href="?pilier={{ current_pilier }}" class="pl-filter-link {% if not current_category %}active{% endif %}">Toutes les catégories</a>
-        {% for cat in categories %}
-        <a href="?pilier={{ current_pilier }}&categorie={{ cat.slug }}" class="pl-filter-link {% if current_category == cat.slug %}active{% endif %}">{{ cat.name }}</a>
-        {% endfor %}
+  <aside class="hidden lg:block w-[260px] shrink-0">
+    <div class="sticky top-4 rounded-xl bg-white p-4 shadow-sm ring-1 ring-black/5 max-h-[calc(100vh-2rem)] overflow-y-auto">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-[13px] font-extrabold uppercase tracking-wide text-neutral-800">Filtres</h3>
+        <a href="{% url 'catalogue:product_list' %}{% if active_pilier %}?pilier={{ active_pilier }}{% endif %}" class="text-[11px] font-semibold text-poly-greendark">Réinitialiser</a>
       </div>
 
-      <div class="pl-filter-block">
-        <h6>Prix (FCFA)</h6>
-        <form method="get" class="pl-price-form">
-          <input type="hidden" name="pilier" value="{{ current_pilier }}">
-          {% if current_category %}<input type="hidden" name="categorie" value="{{ current_category }}">{% endif %}
-          <div class="pl-price-row">
-            <input type="number" name="prix_min" placeholder="Min" value="{{ request.GET.prix_min }}">
-            <input type="number" name="prix_max" placeholder="Max" value="{{ request.GET.prix_max }}">
+      <form method="get" id="filterForm">
+        {% if active_pilier %}<input type="hidden" name="pilier" value="{{ active_pilier }}">{% endif %}
+
+        <div class="mb-5 border-b border-neutral-100 pb-4">
+          <h4 class="mb-2 text-[12px] font-bold uppercase text-neutral-600">Catégories</h4>
+          <div class="flex flex-col gap-1.5">
+            {% for cat in categories %}
+            <label class="flex items-center gap-2 text-[13px] text-neutral-700">
+              <input type="radio" name="categorie" value="{{ cat.slug }}" {% if active_categorie == cat.slug %}checked{% endif %} onchange="document.getElementById('filterForm').submit()" class="accent-poly-green">
+              {{ cat.name }}
+            </label>
+            {% endfor %}
           </div>
-          <button type="submit" class="pl-filter-btn">Appliquer</button>
-        </form>
-      </div>
-    </aside>
+        </div>
 
-    <!-- GRILLE PRODUITS -->
-    <div class="pl-main">
-
-      <div class="pl-sort-row">
-        <form method="get" id="sortForm">
-          <input type="hidden" name="pilier" value="{{ current_pilier }}">
-          {% if current_category %}<input type="hidden" name="categorie" value="{{ current_category }}">{% endif %}
-          <select name="tri" class="pl-sort-select" onchange="document.getElementById('sortForm').submit()">
-            <option value="-created_at" {% if request.GET.tri == '-created_at' or not request.GET.tri %}selected{% endif %}>Plus récents</option>
-            <option value="price" {% if request.GET.tri == 'price' %}selected{% endif %}>Prix croissant</option>
-            <option value="-price" {% if request.GET.tri == '-price' %}selected{% endif %}>Prix décroissant</option>
-            <option value="-views_count" {% if request.GET.tri == '-views_count' %}selected{% endif %}>Popularité</option>
-          </select>
-        </form>
-      </div>
-
-      {% if products %}
-      <div class="pl-grid">
-        {% for p in products %}
-        <a href="{{ p.get_absolute_url }}" class="pr-acard">
-          <div class="pr-acard__media">
-            {% if p.main_image %}
-              <img src="{{ p.main_image.image.url }}" alt="{{ p.name }}" loading="lazy">
-            {% else %}
-              <div class="pr-emoji-ph">📦</div>
-            {% endif %}
-
-            {% if p.discount_percent > 0 %}
-              <span class="pr-acard__badge">-{{ p.discount_percent }}%</span>
-            {% endif %}
-            {% if p.is_featured %}
-              <span class="pr-acard__badge pr-acard__badge--top">★ Top vente</span>
-            {% endif %}
-
-            <button class="pr-acard__heart"
-        type="button"
-        id="wish-{{ p.id }}"
-        onclick="toggleWish('{{ p.id }}', this, event)"
-        aria-label="Rejoindre le groupe d'achat">
-  <svg viewBox="0 0 24 24" id="wish-icon-{{ p.id }}">
-    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
-          stroke="#888" fill="none" stroke-width="2"/>
-  </svg>
-</button>
-
-            {% if not p.is_out_of_stock %}
-            <button class="pr-acard__cart" type="button" data-product-id="{{ p.id }}" onclick="addToCartGrid(event, this)" aria-label="Ajouter au panier">
-              <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-            </button>
-            {% endif %}
+        <div class="mb-5 border-b border-neutral-100 pb-4">
+          <h4 class="mb-2 text-[12px] font-bold uppercase text-neutral-600">Prix (FCFA)</h4>
+          <div class="flex items-center gap-2">
+            <input type="number" name="min_price" value="{{ active_min_price|default:'' }}" placeholder="Min" class="w-full rounded-lg border border-neutral-200 px-2 py-1.5 text-[12px] outline-none focus:border-poly-green">
+            <span class="text-neutral-400">—</span>
+            <input type="number" name="max_price" value="{{ active_max_price|default:'' }}" placeholder="Max" class="w-full rounded-lg border border-neutral-200 px-2 py-1.5 text-[12px] outline-none focus:border-poly-green">
           </div>
+          <button type="submit" class="mt-2 w-full rounded-lg bg-poly-greendark py-1.5 text-[12px] font-bold text-white">Appliquer</button>
+        </div>
 
-          <div class="pr-acard__body">
-            <p class="pr-acard__title">{{ p.name }}</p>
-
-            {% if p.avg_rating > 0 %}
-            <div class="pr-acard__stars">
-              {% for i in "12345" %}<span class="{% if forloop.counter <= p.avg_rating %}filled{% endif %}">★</span>{% endfor %}
-              <span class="pr-acard__rating-count">({{ p.reviews_count }})</span>
-            </div>
-            {% endif %}
-
-            <div class="pr-acard__meta">{{ p.category.name }} · {{ p.unit }}</div>
-
-            <div class="pr-acard__price-row">
-              <span class="pr-acard__price">{{ p.price|intcomma }} FCFA</span>
-              {% if p.compare_price %}<span class="pr-acard__old">{{ p.compare_price|intcomma }} FCFA</span>{% endif %}
-            </div>
-
-            {% if p.is_low_stock %}
-              <div class="pr-acard__stock-low">Plus que {{ p.stock }} en stock</div>
-            {% elif p.is_out_of_stock %}
-              <div class="pr-acard__stock-out">Rupture de stock</div>
-            {% endif %}
+        {% if brands %}
+        <div class="mb-5 border-b border-neutral-100 pb-4">
+          <h4 class="mb-2 text-[12px] font-bold uppercase text-neutral-600">Marque</h4>
+          <div class="flex flex-col gap-1.5">
+            {% for brand in brands %}
+            <label class="flex items-center gap-2 text-[13px] text-neutral-700">
+              <input type="checkbox" name="marque" value="{{ brand.slug }}" {% if brand.slug in active_brands %}checked{% endif %} onchange="document.getElementById('filterForm').submit()" class="accent-poly-green">
+              {{ brand.name }}
+            </label>
+            {% endfor %}
           </div>
-        </a>
-        {% endfor %}
-      </div>
-
-      {% if products.has_other_pages %}
-      <div class="pl-pagination">
-        {% if products.has_previous %}
-        <a href="?pilier={{ current_pilier }}&page={{ products.previous_page_number }}">‹ Précédent</a>
+        </div>
         {% endif %}
-        <span class="active">{{ products.number }} / {{ products.paginator.num_pages }}</span>
-        {% if products.has_next %}
-        <a href="?pilier={{ current_pilier }}&page={{ products.next_page_number }}">Suivant ›</a>
-        {% endif %}
+      </form>
+    </div>
+  </aside>
+
+  <div class="flex-1 min-w-0">
+
+    <div class="flex items-center justify-between gap-2 px-4 py-3 lg:px-0">
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="document.getElementById('mobileFilters').classList.remove('hidden')"
+          class="lg:hidden flex items-center gap-1.5 rounded-full border border-neutral-300 px-3 py-1.5 text-[12px] font-semibold text-neutral-700">
+          🎛️ Filtres
+        </button>
+        <span class="text-[12px] text-neutral-500">{{ total_count }} produit{{ total_count|pluralize }}</span>
       </div>
+      <form method="get" class="flex items-center gap-1.5">
+        {% for key, val in request.GET.items %}{% if key != 'tri' %}<input type="hidden" name="{{ key }}" value="{{ val }}">{% endif %}{% endfor %}
+        <label class="hidden sm:block text-[12px] text-neutral-500">Trier :</label>
+        <select name="tri" onchange="this.form.submit()" class="rounded-lg border border-neutral-200 px-2 py-1.5 text-[12px] text-neutral-700 outline-none">
+          <option value="recent" {% if active_sort == 'recent' %}selected{% endif %}>Plus récents</option>
+          <option value="popularite" {% if active_sort == 'popularite' %}selected{% endif %}>Popularité</option>
+          <option value="prix_asc" {% if active_sort == 'prix_asc' %}selected{% endif %}>Prix croissant</option>
+          <option value="prix_desc" {% if active_sort == 'prix_desc' %}selected{% endif %}>Prix décroissant</option>
+        </select>
+      </form>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 px-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4 lg:px-0">
+      {% for p in products %}
+      <a href="{{ p.get_absolute_url }}" class="group relative flex flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-black/5 hover:shadow-md transition-shadow">
+
+        {% if forloop.counter|divisibleby:5 %}
+        <span class="absolute left-2 top-2 z-10 rounded bg-neutral-800/80 px-1.5 py-0.5 text-[9px] font-semibold text-white">Sponsorisé</span>
+        {% elif p.is_featured %}
+        <span class="absolute left-2 top-2 z-10 rounded bg-emerald-600 px-1.5 py-0.5 text-[9px] font-bold text-white">Bestseller</span>
+        {% endif %}
+
+        <button type="button" onclick="toggleWish('{{ p.id }}', this, event)"
+          class="absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 shadow-sm">
+          <svg id="wish-icon-{{ p.id }}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2">
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/>
+          </svg>
+        </button>
+
+        <div class="aspect-square bg-neutral-50 p-3">
+          {% if p.main_image %}
+          <img src="{{ p.main_image.image.url }}" alt="{{ p.name }}" class="h-full w-full object-contain group-hover:scale-105 transition-transform" loading="lazy">
+          {% else %}
+          <div class="flex h-full items-center justify-center text-3xl opacity-30">📦</div>
+          {% endif %}
+        </div>
+
+        <div class="flex flex-1 flex-col gap-1 p-2.5">
+          <p class="line-clamp-2 text-[12px] leading-tight text-neutral-800">{{ p.name }}</p>
+
+          {% if p.avg_rating %}
+          <div class="flex items-center gap-1 text-[11px]">
+            <span class="rounded bg-poly-greendark px-1 py-0.5 font-bold text-white">{{ p.avg_rating }}★</span>
+            <span class="text-neutral-400">({{ p.reviews_count }})</span>
+          </div>
+          {% endif %}
+
+          <div class="mt-auto flex flex-wrap items-baseline gap-1.5">
+            <span class="text-[14px] font-extrabold text-neutral-900">{{ p.price|intcomma }} FCFA</span>
+          </div>
+          {% if p.is_on_sale %}
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] text-neutral-400 line-through">{{ p.compare_price|intcomma }}</span>
+            <span class="text-[11px] font-bold text-emerald-600">{{ p.discount_percent }}% off</span>
+          </div>
+          {% endif %}
+
+          {% if p.is_low_stock %}
+          <span class="text-[10px] font-semibold text-orange-600">Plus que {{ p.stock }} en stock</span>
+          {% endif %}
+        </div>
+      </a>
+      {% empty %}
+      <div class="col-span-full py-16 text-center text-neutral-400">
+        <p class="text-3xl mb-2">🔍</p>
+        <p class="text-[13px]">Aucun produit ne correspond à ces filtres.</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="mt-6 flex items-center justify-center gap-2 pb-6">
+      {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}" class="rounded-full border border-neutral-200 px-3 py-1.5 text-[12px] font-semibold text-neutral-600">← Précédent</a>
       {% endif %}
-
-      {% else %}
-      <div class="pl-empty">
-        <div class="em-icon">🔍</div>
-        <p>Aucun produit dans cette catégorie pour le moment.</p>
-        <a href="?pilier=global" class="pl-filter-link active">Voir tout le catalogue</a>
-      </div>
+      <span class="text-[12px] text-neutral-500">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}" class="rounded-full border border-neutral-200 px-3 py-1.5 text-[12px] font-semibold text-neutral-600">Suivant →</a>
       {% endif %}
     </div>
+    {% endif %}
+
   </div>
 </div>
-{% endblock %}
 
-{% block extra_js %}
-<script>
-function addToCartGrid(event, btn) {
-  event.preventDefault();
-  event.stopPropagation();
-  const productId = btn.dataset.productId;
-  const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+<div id="mobileFilters" class="hidden fixed inset-0 z-50 flex items-end bg-black/40" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div class="max-h-[85vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 pb-8">
+    <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-neutral-300"></div>
+    <div class="mb-4 flex items-center justify-between">
+      <h3 class="text-[15px] font-bold text-neutral-900">Filtres</h3>
+      <button onclick="document.getElementById('mobileFilters').classList.add('hidden')" class="text-neutral-400">✕</button>
+    </div>
 
-  fetch(`/panier/ajouter/${productId}/`, {
-    method: 'POST',
-    headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
-    body: new URLSearchParams({ quantity: 1 }),
-  }).then(response => {
-    if (response.ok) {
-      btn.classList.add('added');
-      const svg = btn.querySelector('svg');
-      const original = svg.innerHTML;
-      svg.innerHTML = '<path d="M20 6L9 17l-5-5"/>';
-      setTimeout(() => { btn.classList.remove('added'); svg.innerHTML = original; }, 1500);
-    }
-  }).catch(err => console.error(err));
-}
-</script>
+    <form method="get">
+      {% if active_pilier %}<input type="hidden" name="pilier" value="{{ active_pilier }}">{% endif %}
+
+      <h4 class="mb-2 text-[12px] font-bold uppercase text-neutral-600">Catégories</h4>
+      <div class="mb-4 flex flex-wrap gap-2">
+        {% for cat in categories %}
+        <label class="flex items-center gap-1.5 rounded-full border border-neutral-200 px-3 py-1.5 text-[12px] has-[:checked]:bg-poly-green/10 has-[:checked]:border-poly-green">
+          <input type="radio" name="categorie" value="{{ cat.slug }}" {% if active_categorie == cat.slug %}checked{% endif %} class="hidden">
+          {{ cat.name }}
+        </label>
+        {% endfor %}
+      </div>
+
+      <h4 class="mb-2 text-[12px] font-bold uppercase text-neutral-600">Prix (FCFA)</h4>
+      <div class="mb-4 flex items-center gap-2">
+        <input type="number" name="min_price" value="{{ active_min_price|default:'' }}" placeholder="Min" class="w-full rounded-lg border border-neutral-200 px-3 py-2 text-[13px]">
+        <span class="text-neutral-400">—</span>
+        <input type="number" name="max_price" value="{{ active_max_price|default:'' }}" placeholder="Max" class="w-full rounded-lg border border-neutral-200 px-3 py-2 text-[13px]">
+      </div>
+
+      <h4 class="mb-2 text-[12px] font-bold uppercase text-neutral-600">Trier par</h4>
+      <select name="tri" class="mb-5 w-full rounded-lg border border-neutral-200 px-3 py-2 text-[13px]">
+        <option value="recent" {% if active_sort == 'recent' %}selected{% endif %}>Plus récents</option>
+        <option value="popularite" {% if active_sort == 'popularite' %}selected{% endif %}>Popularité</option>
+        <option value="prix_asc" {% if active_sort == 'prix_asc' %}selected{% endif %}>Prix croissant</option>
+        <option value="prix_desc" {% if active_sort == 'prix_desc' %}selected{% endif %}>Prix décroissant</option>
+      </select>
+
+      <button type="submit" class="w-full rounded-full bg-poly-greendark py-3 text-[13px] font-bold text-white">
+        Voir les résultats
+      </button>
+    </form>
+  </div>
+</div>
+
 {% endblock %}

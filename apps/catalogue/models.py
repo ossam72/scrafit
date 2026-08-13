@@ -495,7 +495,6 @@ class CartItem(models.Model):
     @property
     def subtotal(self):
         return self.product.price * self.quantity
-<<<<<<< HEAD
 
 
 class GroupBuy(models.Model):
@@ -674,5 +673,3 @@ class GroupDemand(models.Model):
             if product.price:
                 demand.group_price = int(product.price * 0.80)
             demand.save()
-=======
->>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36

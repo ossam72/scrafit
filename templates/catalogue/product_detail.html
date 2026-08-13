@@ -1,192 +1,17 @@
 {% extends 'base.html' %}
 {% load humanize %}
-<<<<<<< HEAD
-{% block title %}{{ product.name }} — Polyraaga{% endblock %}
 
-{% block content %}
-<style>
-  .pd-wrap { max-width:1400px; margin:0 auto; padding:24px 32px 60px; }
-  .pd-breadcrumb { font-size:.82rem; color:var(--pr-gray-500); margin-bottom:20px; }
-  .pd-breadcrumb a { color:var(--pr-gray-500); text-decoration:none; }
-  .pd-breadcrumb a:hover { color:var(--pr-accent); }
-
-  .pd-layout { display:grid; grid-template-columns:480px 1fr; gap:48px; }
-  @media (max-width:992px) { .pd-layout { grid-template-columns:1fr; gap:24px; } }
-
-  .pd-gallery__main {
-    border-radius:var(--pr-radius-card); overflow:hidden; background:var(--pr-gray-100);
-    aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; margin-bottom:12px;
-  }
-  .pd-gallery__main img { width:100%; height:100%; object-fit:cover; }
-  .pd-gallery__main .ph { font-size:5rem; opacity:.25; }
-  .pd-gallery__thumbs { display:flex; gap:10px; flex-wrap:wrap; }
-  .pd-gallery__thumb {
-    width:70px; height:70px; border-radius:10px; overflow:hidden; cursor:pointer;
-    border:2px solid transparent; opacity:.7; transition:opacity .15s, border-color .15s;
-  }
-  .pd-gallery__thumb img { width:100%; height:100%; object-fit:cover; }
-  .pd-gallery__thumb:hover, .pd-gallery__thumb.active { opacity:1; border-color:var(--pr-accent); }
-
-  .pd-title { font-size:1.6rem; font-weight:800; color:var(--pr-ink); margin-bottom:8px; }
-  .pd-stars { font-size:.9rem; color:var(--pr-gray-200); margin-bottom:14px; }
-  .pd-stars .filled { color:#f4c430; }
-  .pd-stars .count { color:var(--pr-gray-500); font-size:.82rem; margin-left:6px; }
-
-  .pd-price-row { display:flex; align-items:baseline; gap:12px; margin-bottom:16px; }
-  .pd-price { font-size:1.9rem; font-weight:800; color:var(--pr-ink); }
-  .pd-old-price { font-size:1.1rem; color:var(--pr-gray-500); text-decoration:line-through; }
-  .pd-discount { background:var(--pr-accent); color:#fff; font-size:.78rem; font-weight:800; padding:3px 10px; border-radius:12px; }
-
-  .pd-stock { font-size:.85rem; font-weight:700; margin-bottom:20px; }
-  .pd-stock.ok { color:var(--pr-global); }
-  .pd-stock.low { color:#c0622a; }
-  .pd-stock.out { color:#999; }
-
-  .pd-desc { font-size:.92rem; color:var(--pr-gray-700); line-height:1.7; margin-bottom:24px; }
-
-  .pd-buybox { display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
-  .pd-qty {
-    width:80px; border:1px solid var(--pr-gray-200); border-radius:12px;
-    padding:10px 14px; font-size:.95rem; text-align:center;
-  }
-  .pd-btn-cart {
-    flex:1; min-width:200px; background:var(--pr-ink); color:#fff; border:none;
-    border-radius:var(--pr-radius-pill); padding:13px 24px; font-weight:700; font-size:.95rem;
-    cursor:pointer; transition:background .15s; display:flex; align-items:center; justify-content:center; gap:8px;
-  }
-  .pd-btn-cart:hover { background:var(--pr-accent); }
-  .pd-btn-cart.added { background:var(--pr-global); }
-  .pd-btn-cart:disabled { background:var(--pr-gray-200); color:var(--pr-gray-500); cursor:not-allowed; }
-
-  .pd-btn-alert {
-    display:inline-flex; align-items:center; gap:6px; font-size:.82rem; font-weight:700;
-    color:var(--pr-gray-700); border:1px solid var(--pr-gray-200); border-radius:var(--pr-radius-pill);
-    padding:9px 16px; text-decoration:none; transition:border-color .15s, color .15s;
-  }
-  .pd-btn-alert:hover { border-color:var(--pr-accent); color:var(--pr-accent); }
-
-  .pd-section-title { font-size:1.2rem; font-weight:800; color:var(--pr-ink); margin:48px 0 18px; }
-  .pd-similar-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:20px; }
-  @media (max-width:900px) { .pd-similar-grid { grid-template-columns:repeat(2, 1fr); } }
-</style>
-
-<div class="pd-wrap">
-
-  <nav class="pd-breadcrumb">
-    <a href="{% url 'catalogue:home' %}">Accueil</a> ›
-    <a href="{% url 'catalogue:product_list' %}?pilier={{ product.pilier }}">{{ product.get_pilier_display }}</a> ›
-    <a href="{% url 'catalogue:product_list' %}?pilier={{ product.pilier }}&categorie={{ product.category.slug }}">{{ product.category.name }}</a> ›
-    <span>{{ product.name }}</span>
-  </nav>
-
-  <div class="pd-layout">
-
-    <!-- GALERIE -->
-    <div class="pd-gallery">
-      <div class="pd-gallery__main" id="pdMainImage">
-        {% if product.main_image %}
-          <img src="{{ product.main_image.image.url }}" alt="{{ product.name }}" id="pdMainImg">
-        {% else %}
-          <div class="ph">📦</div>
-        {% endif %}
-      </div>
-      {% if product.images.count > 1 %}
-      <div class="pd-gallery__thumbs">
-        {% for img in product.images.all %}
-        <div class="pd-gallery__thumb {% if img.is_main %}active{% endif %}" onclick="document.getElementById('pdMainImg').src='{{ img.image.url }}'; document.querySelectorAll('.pd-gallery__thumb').forEach(t=>t.classList.remove('active')); this.classList.add('active')">
-          <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}">
-        </div>
-        {% endfor %}
-      </div>
-      {% endif %}
-    </div>
-
-    <!-- INFOS PRODUIT -->
-    <div class="pd-info">
-      <h1 class="pd-title">{{ product.name }}</h1>
-
-      {% if product.avg_rating > 0 %}
-      <div class="pd-stars">
-        {% for i in "12345" %}<span class="{% if forloop.counter <= product.avg_rating %}filled{% endif %}">★</span>{% endfor %}
-        <span class="count">{{ product.avg_rating }}/5 · {{ product.reviews_count }} avis</span>
-      </div>
-      {% endif %}
-
-      <div class="pd-price-row">
-        <span class="pd-price">{{ product.price|intcomma }} FCFA</span>
-        {% if product.compare_price %}<span class="pd-old-price">{{ product.compare_price|intcomma }} FCFA</span>{% endif %}
-        {% if product.discount_percent > 0 %}<span class="pd-discount">-{{ product.discount_percent }}%</span>{% endif %}
-      </div>
-      <div style="font-size:.82rem;color:var(--pr-gray-500);margin-bottom:14px;">Prix par {{ product.unit }}</div>
-
-      {% if product.is_out_of_stock %}
-        <div class="pd-stock out">✕ Rupture de stock</div>
-      {% elif product.is_low_stock %}
-        <div class="pd-stock low">⚠ Plus que {{ product.stock }} en stock — dépêchez-vous</div>
-      {% else %}
-        <div class="pd-stock ok">✓ En stock ({{ product.stock }} disponibles)</div>
-      {% endif %}
-
-      <p class="pd-desc">{{ product.description }}</p>
-
-      {% if not product.is_out_of_stock %}
-      <form id="pdAddCartForm" class="pd-buybox" data-product-id="{{ product.id }}">
-        {% csrf_token %}
-        <input type="number" name="quantity" id="pdQty" value="1" min="1" max="{{ product.stock }}" class="pd-qty">
-        <button type="submit" class="pd-btn-cart" id="pdCartBtn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-          Ajouter au panier
-        </button>
-      </form>
-      {% else %}
-      <button class="pd-btn-cart" disabled style="margin-bottom:14px">Indisponible</button>
-      {% endif %}
-
-      <a href="{% url 'prices:create_alert' product.id %}" class="pd-btn-alert">
-        🔔 Alerte si le prix baisse
-      </a>
-    </div>
-  </div>
-
-  <!-- HISTORIQUE DES PRIX -->
-  {% if chart_data %}
-  <h2 class="pd-section-title">📊 Historique des prix sur les marchés</h2>
-  <div id="price-chart" style="height:350px"></div>
-  {% endif %}
-
-  <!-- PRODUITS SIMILAIRES -->
-  {% if similar_products %}
-  <h2 class="pd-section-title">Produits similaires</h2>
-  <div class="pd-similar-grid">
-    {% for p in similar_products %}
-    <a href="{{ p.get_absolute_url }}" class="pr-acard">
-      <div class="pr-acard__media">
-        {% if p.main_image %}
-          <img src="{{ p.main_image.image.url }}" alt="{{ p.name }}" loading="lazy">
-        {% else %}
-          <div class="pr-emoji-ph">📦</div>
-        {% endif %}
-      </div>
-      <div class="pr-acard__body">
-        <p class="pr-acard__title">{{ p.name }}</p>
-        <div class="pr-acard__price-row">
-          <span class="pr-acard__price">{{ p.price|intcomma }} FCFA</span>
-        </div>
-=======
 {% block title %}{{ product.name }}{% endblock %}
 
 {% block extra_css %}
 <style>
-/* ═══ PAGE DÉTAIL PRODUIT STYLE JUMIA ═══ */
 .breadcrumb { font-size:12px; padding:8px 0; background:transparent; }
 .breadcrumb-item a { color:#1a6b3a; text-decoration:none; }
 
-/* Layout */
 .detail-layout { display:grid; grid-template-columns:1fr 1.2fr 280px; gap:16px; padding:12px 0; }
 @media(max-width:992px){ .detail-layout { grid-template-columns:1fr 1fr; } .delivery-box{display:none;} }
 @media(max-width:576px){ .detail-layout { grid-template-columns:1fr; } }
 
-/* Photos */
 .photo-box { background:#fff; border-radius:8px; padding:16px; }
 .main-photo { width:100%; height:320px; object-fit:contain; border-radius:6px; background:#fafafa; display:flex; align-items:center; justify-content:center; margin-bottom:12px; border:1px solid #eee; }
 .main-photo img { max-width:100%; max-height:300px; object-fit:contain; }
@@ -196,7 +21,6 @@
 .thumb-item.active { border-color:#e8a020; }
 .thumb-item img { width:100%; height:100%; object-fit:cover; }
 
-/* Infos produit */
 .info-box { background:#fff; border-radius:8px; padding:20px; }
 .official-badge { background:#e8a020; color:#000; font-size:10px; font-weight:800; padding:2px 8px; border-radius:3px; display:inline-block; margin-bottom:8px; }
 .product-title { font-size:1.2rem; font-weight:700; color:#222; margin-bottom:6px; line-height:1.4; }
@@ -212,7 +36,6 @@
 .in-stock { color:#1a6b3a; font-weight:700; }
 .out-stock { color:#e74c3c; font-weight:700; }
 
-/* Options quantité */
 .qty-section { margin-bottom:16px; }
 .qty-label { font-size:13px; font-weight:700; color:#444; margin-bottom:8px; }
 .qty-control { display:flex; align-items:center; gap:0; border:1px solid #ddd; border-radius:4px; width:fit-content; }
@@ -220,22 +43,18 @@
 .qty-btn:hover { background:#eee; }
 .qty-input { width:50px; height:36px; border:none; border-left:1px solid #ddd; border-right:1px solid #ddd; text-align:center; font-size:14px; font-weight:700; }
 
-/* Bouton acheter */
-.btn-buy-now { width:100%; background:#e8a020; color:#000; border:none; border-radius:4px; padding:14px; font-size:16px; font-weight:900; cursor:pointer; margin-bottom:8px; transition:background .15s; display:flex; align-items:center; justify-content:center; gap:8px; }
-.btn-buy-now:hover { background:#ffa500; }
+.btn-buy-now { width:100%; background:#e8a020; color:#000; border:none; border-radius:4px; padding:14px; font-size:16px; font-weight:900; cursor:pointer; margin-bottom:8px; transition:background .15s; display:flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; }
+.btn-buy-now:hover { background:#ffa500; color:#000; }
 .btn-add-cart-lg { width:100%; background:#fff; color:#1a6b3a; border:2px solid #1a6b3a; border-radius:4px; padding:12px; font-size:14px; font-weight:800; cursor:pointer; margin-bottom:12px; transition:all .15s; display:flex; align-items:center; justify-content:center; gap:8px; }
 .btn-add-cart-lg:hover { background:#1a6b3a; color:#fff; }
 
-/* Garanties */
 .guarantees { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
 .guarantee-item { display:flex; align-items:center; gap:6px; font-size:11px; color:#555; }
 .guarantee-item .gi { font-size:1.2rem; }
 
-/* Partage */
 .share-line { font-size:12px; color:#888; margin-top:12px; }
 .share-line a { font-size:1.2rem; margin-right:8px; text-decoration:none; }
 
-/* Box livraison */
 .delivery-box { background:#fff; border-radius:8px; padding:16px; height:fit-content; }
 .delivery-box h6 { font-size:13px; font-weight:800; color:#222; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #eee; }
 .delivery-option { display:flex; gap:12px; padding:10px 0; border-bottom:1px solid #f5f5f5; }
@@ -248,22 +67,15 @@
 .seller-info .stitle { font-size:12px; font-weight:700; color:#444; margin-bottom:4px; }
 .seller-badge { background:#e8fff0; color:#1a6b3a; font-size:11px; font-weight:700; padding:3px 8px; border-radius:3px; }
 
-/* Sticky buy sur mobile */
-.sticky-buy { display:none; position:fixed; bottom:0; left:0; right:0; background:#fff; padding:10px 16px; box-shadow:0 -2px 10px rgba(0,0,0,.15); z-index:1000; }
-@media(max-width:768px){ .sticky-buy { display:flex; gap:8px; } }
+.sticky-buy { display:none; position:fixed; bottom:0; left:0; right:0; background:#fff; padding:10px 16px; box-shadow:0 -2px 10px rgba(0,0,0,.15); z-index:1000; gap: 8px; }
+@media(max-width:768px){ .sticky-buy { display:flex; } }
 
-/* Graphique prix */
 .price-chart-section { background:#fff; border-radius:8px; padding:20px; margin-top:16px; }
 .price-chart-section h5 { font-size:14px; font-weight:800; color:#222; margin-bottom:12px; padding-bottom:8px; border-bottom:2px solid #1a6b3a; }
 
-/* Description */
 .desc-section { background:#fff; border-radius:8px; padding:20px; margin-top:16px; }
 .desc-section h5 { font-size:14px; font-weight:800; margin-bottom:12px; padding-bottom:8px; border-bottom:2px solid #e8a020; }
-.desc-tabs { display:flex; gap:0; border-bottom:1px solid #eee; margin-bottom:16px; }
-.desc-tab { padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer; border-bottom:2px solid transparent; color:#888; }
-.desc-tab.active { color:#1a6b3a; border-bottom-color:#1a6b3a; }
 
-/* Produits similaires */
 .similar-section { background:#fff; border-radius:8px; padding:20px; margin-top:16px; }
 .similar-section h5 { font-size:14px; font-weight:800; margin-bottom:12px; padding-bottom:8px; border-bottom:2px solid #e8a020; }
 .similar-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
@@ -280,7 +92,6 @@
 {% block content %}
 <div class="container">
 
-<!-- BREADCRUMB -->
 <nav aria-label="breadcrumb">
   <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="{% url 'catalogue:home' %}">Accueil</a></li>
@@ -290,16 +101,14 @@
   </ol>
 </nav>
 
-<!-- LAYOUT PRINCIPAL -->
 <div class="detail-layout">
 
-  <!-- PHOTOS -->
   <div class="photo-box">
     <div class="main-photo" id="mainPhoto">
       {% if product.main_image %}
       <img src="{{ product.main_image.image.url }}" alt="{{ product.name }}" id="mainImg">
       {% else %}
-      <div class="no-img">🛒</div>
+      <div class="no-img">📦</div>
       {% endif %}
     </div>
     {% if product.images.count > 1 %}
@@ -315,11 +124,9 @@
       <span>Partager :</span>
       <a href="#" title="Facebook" style="color:#1877f2"><i class="fab fa-facebook"></i></a>
       <a href="#" title="WhatsApp" style="color:#25d366"><i class="fab fa-whatsapp"></i></a>
-      <a href="#" title="Twitter" style="color:#1da1f2"><i class="fab fa-twitter"></i></a>
     </div>
   </div>
 
-  <!-- INFOS PRODUIT -->
   <div class="info-box">
     <span class="official-badge">✓ Produit vérifié</span>
     <h1 class="product-title">{{ product.name }}</h1>
@@ -328,7 +135,6 @@
       &nbsp;·&nbsp; Catégorie : <a href="{% url 'catalogue:product_list' %}?categorie={{ product.category.slug }}">{{ product.category.name }}</a>
     </div>
 
-    <!-- PRIX -->
     <div class="price-section">
       <div class="price-main">
         <span class="currency">FCFA</span> {{ product.price|intcomma }}
@@ -337,7 +143,6 @@
       <div class="price-old-line">
         <span class="old">{{ product.compare_price|intcomma }} FCFA</span>
         <span class="pct">-{{ product.discount_percent }}%</span>
-        <span style="color:#1a6b3a;font-size:12px"> Vous économisez {{ product.compare_price|add:"-"|add:product.price|intcomma }} FCFA</span>
       </div>
       {% endif %}
       <div class="stock-line">
@@ -351,7 +156,6 @@
       </div>
     </div>
 
-    <!-- QUANTITÉ -->
     {% if product.stock > 0 %}
     <div class="qty-section">
       <div class="qty-label">Quantité :</div>
@@ -362,7 +166,6 @@
       </div>
     </div>
 
-    <!-- BOUTONS ACHAT -->
     <a href="{% url 'orders:checkout' %}" class="btn-buy-now">
       <i class="fas fa-bolt"></i> J'achète maintenant
     </a>
@@ -375,31 +178,18 @@
     </form>
     {% endif %}
 
-    <!-- GARANTIES -->
     <div class="guarantees">
       <div class="guarantee-item"><span class="gi">🔒</span> Paiement sécurisé</div>
       <div class="guarantee-item"><span class="gi">↩️</span> Retour sous 7 jours</div>
       <div class="guarantee-item"><span class="gi">✓</span> Produit authentique</div>
-      <div class="guarantee-item"><span class="gi">📞</span> Support client</div>
-    </div>
-
-    <!-- ALERTE PRIX -->
-    <div style="background:#f0fff4;border:1px solid #b2dfdb;border-radius:6px;padding:10px;margin-top:8px;">
-      <div style="font-size:12px;font-weight:700;color:#1a6b3a;margin-bottom:6px;">
-        <i class="fas fa-bell me-1"></i>Alerte prix — Soyez notifié si le prix baisse
-      </div>
-      <a href="{% url 'prices:create_alert' product.id %}" class="btn btn-sm btn-outline-success" style="font-size:11px">
-        Créer une alerte prix gratuite
-      </a>
     </div>
   </div>
 
-  <!-- BOX LIVRAISON -->
   <div class="delivery-box">
     <h6><i class="fas fa-truck me-2"></i>Livraison & Retours</h6>
 
     <div class="delivery-option">
-      <span class="dicon">🛵</span>
+      <span class="dicon">🏍️</span>
       <div>
         <div class="dtitle">Livraison moto — Ouagadougou</div>
         <div class="dsub">Livré sous 24-48h</div>
@@ -425,36 +215,24 @@
       </div>
     </div>
 
-    <div class="delivery-option">
-      <span class="dicon">↩️</span>
-      <div>
-        <div class="dtitle">Politique de retour</div>
-        <div class="dsub">Retour gratuit sous 7 jours</div>
-      </div>
-    </div>
-
     <div class="seller-info">
       <div class="stitle">Informations sur le vendeur</div>
       <div style="font-weight:700;font-size:13px;margin:4px 0">{{ product.seller.get_full_name|default:product.seller.username }}</div>
-      <span class="seller-badge">✓ Vendeur vérifié Scrafit</span>
-      <div style="font-size:11px;color:#888;margin-top:4px">100% d'évaluation positive</div>
+      <span class="seller-badge">✓ Vendeur vérifié Polyraaga</span>
     </div>
 
-    <!-- Mobile Money acceptés -->
     <div style="margin-top:12px;padding-top:12px;border-top:1px solid #eee;">
       <div style="font-size:11px;font-weight:700;color:#444;margin-bottom:6px;">Paiements acceptés</div>
       <div style="display:flex;gap:4px;flex-wrap:wrap;">
         <span style="background:#fff3e0;color:#e65100;font-size:10px;font-weight:700;padding:3px 6px;border-radius:3px;">🟠 Orange</span>
         <span style="background:#e3f2fd;color:#1565c0;font-size:10px;font-weight:700;padding:3px 6px;border-radius:3px;">🔵 Moov</span>
         <span style="background:#e1f5fe;color:#0277bd;font-size:10px;font-weight:700;padding:3px 6px;border-radius:3px;">💙 Wave</span>
-        <span style="background:#f3e5f5;color:#6a1b9a;font-size:10px;font-weight:700;padding:3px 6px;border-radius:3px;">💵 Cash</span>
       </div>
     </div>
   </div>
 
 </div>
 
-<!-- GRAPHIQUE PRIX -->
 {% if chart_data %}
 <div class="price-chart-section">
   <h5><i class="fas fa-chart-line me-2" style="color:#1a6b3a"></i>Évolution des prix sur les marchés locaux</h5>
@@ -462,13 +240,7 @@
 </div>
 {% endif %}
 
-<!-- DESCRIPTION -->
 <div class="desc-section">
-  <div class="desc-tabs">
-    <div class="desc-tab active">Détails du produit</div>
-    <div class="desc-tab">Fiche technique</div>
-    <div class="desc-tab">Avis clients ({{ reviews.count }})</div>
-  </div>
   <p style="font-size:14px;color:#444;line-height:1.7">{{ product.description }}</p>
   <table class="table table-sm table-bordered mt-3" style="font-size:13px">
     <tr><td class="fw-bold" style="width:40%;background:#f9f9f9">Nom</td><td>{{ product.name }}</td></tr>
@@ -476,11 +248,9 @@
     <tr><td class="fw-bold" style="background:#f9f9f9">Prix</td><td>{{ product.price|intcomma }} FCFA / {{ product.unit }}</td></tr>
     <tr><td class="fw-bold" style="background:#f9f9f9">Stock disponible</td><td>{{ product.stock }} {{ product.unit }}</td></tr>
     <tr><td class="fw-bold" style="background:#f9f9f9">Référence (SKU)</td><td>{{ product.sku }}</td></tr>
-    <tr><td class="fw-bold" style="background:#f9f9f9">Vendeur</td><td>{{ product.seller.get_full_name|default:product.seller.username }}</td></tr>
   </table>
 </div>
 
-<!-- AVIS CLIENTS -->
 {% if reviews %}
 <div class="desc-section">
   <h5><i class="fas fa-star me-2" style="color:#e8a020"></i>Avis clients</h5>
@@ -498,7 +268,6 @@
 </div>
 {% endif %}
 
-<!-- PRODUITS SIMILAIRES -->
 {% if similar_products %}
 <div class="similar-section">
   <h5><i class="fas fa-th-large me-2" style="color:#e8a020"></i>Produits similaires</h5>
@@ -506,68 +275,19 @@
     {% for p in similar_products %}
     <div class="sim-card" onclick="window.location='{{ p.get_absolute_url }}'">
       {% if p.main_image %}<img src="{{ p.main_image.image.url }}" alt="{{ p.name }}">
-      {% else %}<div style="height:120px;background:#fafafa;display:flex;align-items:center;justify-content:center;font-size:2.5rem;opacity:.2">🛒</div>{% endif %}
+      {% else %}<div style="height:120px;background:#fafafa;display:flex;align-items:center;justify-content:center;font-size:2.5rem;opacity:.2">📦</div>{% endif %}
       <div class="sim-info">
         <div class="sim-name">{{ p.name }}</div>
         <div class="sim-price">{{ p.price|intcomma }} FCFA</div>
->>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
       </div>
-    </a>
+    </div>
     {% endfor %}
   </div>
-  {% endif %}
-
 </div>
-<<<<<<< HEAD
-{% endblock %}
-
-{% block extra_js %}
-<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
-<script>
-// Ajout au panier — page détail
-document.getElementById('pdAddCartForm')?.addEventListener('submit', function(e) {
-  e.preventDefault();
-  const form = this;
-  const productId = form.dataset.productId;
-  const quantity = document.getElementById('pdQty').value;
-  const csrftoken = form.querySelector('[name=csrfmiddlewaretoken]').value;
-  const btn = document.getElementById('pdCartBtn');
-
-  fetch(`/panier/ajouter/${productId}/`, {
-    method: 'POST',
-    headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' },
-    body: new URLSearchParams({ quantity }),
-  }).then(response => {
-    if (response.ok) {
-      btn.classList.add('added');
-      btn.innerHTML = '✓ Ajouté au panier';
-      setTimeout(() => {
-        btn.classList.remove('added');
-        btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> Ajouter au panier';
-      }, 2000);
-    }
-  }).catch(err => console.error(err));
-});
-
-{% if chart_data %}
-const data = {{ chart_data|safe }};
-const traces = data.map(r => ({
-  x: [r.date], y: [r.price], name: r.market,
-  type: 'scatter', mode: 'lines+markers'
-}));
-Plotly.newPlot('price-chart', traces, {
-  title: 'Évolution des prix (FCFA)',
-  xaxis: {title: 'Date'},
-  yaxis: {title: 'Prix (FCFA)'},
-  plot_bgcolor: '#fff',
-  paper_bgcolor: '#fff'
-});
-=======
 {% endif %}
 
 </div>
 
-<!-- STICKY BUY MOBILE -->
 <div class="sticky-buy">
   <div style="flex:1">
     <div style="font-size:11px;color:#888">Prix</div>
@@ -625,7 +345,6 @@ Plotly.newPlot('priceChart', traces, {
   legend: {orientation:'h', y:-0.25},
   font: {size: 11}
 }, {responsive: true});
->>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
 {% endif %}
 </script>
 {% endblock %}

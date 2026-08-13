@@ -7,11 +7,12 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Q, F
+from django.db.models import Q, Avg, Count
+from django.shortcuts import render
 from django.core.paginator import Paginator
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from django.contrib.postgres.search import SearchVector, SearchQuery, SearchRank
-<<<<<<< HEAD
 from .models import Product, Category, Cart, CartItem, Review
 from .forms import ProductForm
 from django.db import models
@@ -90,9 +91,7 @@ def build_discovery_rows():
         if non_empty:
             filtered_rows.append(non_empty)
     return filtered_rows
-=======
 from .models import Product, Category, Cart, CartItem, Review, EssentialCategory, Brand
->>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
 
 
 # ──────────────────────────────────────────────
@@ -147,11 +146,9 @@ def home(request):
     return render(request, 'catalogue/home.html', context)
 
 
-<<<<<<< HEAD
 # ──────────────────────────────────────────────
 # PRODUCT LIST (catalogue par pilier)
 # ──────────────────────────────────────────────
-=======
 def brand_detail(request, slug):
     brand    = get_object_or_404(Brand, slug=slug)
     products = brand.products.filter(status='active').select_related('category')
@@ -169,40 +166,73 @@ def brand_detail(request, slug):
     })
 
 
->>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
+
 def product_list(request):
-    pilier        = request.GET.get('pilier', 'global')
-    category_slug = request.GET.get('categorie')
-    min_price     = request.GET.get('prix_min')
-    max_price     = request.GET.get('prix_max')
-    sort          = request.GET.get('tri', '-created_at')
+    products = Product.objects.filter(status='active').select_related('category').prefetch_related('images', 'brands')
 
-    products = Product.objects.for_pilier(pilier)
+    # ── Filtres ──
+    pilier = request.GET.get('pilier')
+    if pilier:
+        products = products.filter(pilier=pilier)
 
-    if category_slug:
-        category = get_object_or_404(Category, slug=category_slug)
-        products = products.filter(Q(category=category) | Q(category__parent=category))
+    categorie = request.GET.get('categorie')
+    if categorie:
+        products = products.filter(category__slug=categorie)
+
+    q = request.GET.get('q')
+    if q:
+        products = products.filter(Q(name__icontains=q) | Q(description__icontains=q))
+
+    min_price = request.GET.get('min_price')
+    max_price = request.GET.get('max_price')
     if min_price:
         products = products.filter(price__gte=min_price)
     if max_price:
         products = products.filter(price__lte=max_price)
 
-    ALLOWED_SORTS = ['-created_at', 'price', '-price', '-views_count']
-    if sort in ALLOWED_SORTS:
-        products = products.order_by(sort)
+    brand_slug = request.GET.getlist('marque')
+    if brand_slug:
+        products = products.filter(brands__slug__in=brand_slug).distinct()
 
-    paginator = Paginator(products, 20)
-    page      = paginator.get_page(request.GET.get('page'))
+    min_rating = request.GET.get('note')
+    if min_rating:
+        products = products.annotate(rating_avg=Avg('reviews__rating')).filter(rating_avg__gte=min_rating)
+
+    if request.GET.get('promo'):
+        products = products.filter(compare_price__isnull=False)
+
+    # ── Tri ──
+    sort = request.GET.get('tri', 'recent')
+    sort_map = {
+        'recent': '-created_at',
+        'prix_asc': 'price',
+        'prix_desc': '-price',
+        'popularite': '-views_count',
+    }
+    products = products.order_by(sort_map.get(sort, '-created_at'))
+
+    # ── Pagination ──
+    paginator = Paginator(products, 24)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
+    # ── Données pour la sidebar filtres ──
+    categories = Category.objects.filter(is_active=True).order_by('name')
+    brands = Brand.objects.filter(is_official=True).order_by('name')
 
     context = {
-        'products':         page,
-        'categories':       Category.objects.filter(is_active=True, parent=None),
-        'current_category': category_slug,
-        'current_pilier':   pilier,
+        'page_obj': page_obj,
+        'products': page_obj.object_list,
+        'total_count': paginator.count,
+        'categories': categories,
+        'brands': brands,
+        'active_pilier': pilier,
+        'active_categorie': categorie,
+        'active_sort': sort,
+        'active_min_price': min_price,
+        'active_max_price': max_price,
+        'active_brands': brand_slug,
     }
     return render(request, 'catalogue/product_list.html', context)
-
-
 # ──────────────────────────────────────────────
 # PRODUCT DETAIL
 # ──────────────────────────────────────────────

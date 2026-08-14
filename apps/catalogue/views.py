@@ -11,7 +11,6 @@ from django.core.paginator import Paginator
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from django.contrib.postgres.search import SearchVector, SearchQuery, SearchRank
-<<<<<<< HEAD
 from .models import Product, Category, Cart, CartItem, Review
 from .forms import ProductForm
 from django.db import models
@@ -90,9 +89,7 @@ def build_discovery_rows():
         if non_empty:
             filtered_rows.append(non_empty)
     return filtered_rows
-=======
 from .models import Product, Category, Cart, CartItem, Review, EssentialCategory, Brand
->>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
 
 
 # ──────────────────────────────────────────────
@@ -147,11 +144,9 @@ def home(request):
     return render(request, 'catalogue/home.html', context)
 
 
-<<<<<<< HEAD
 # ──────────────────────────────────────────────
 # PRODUCT LIST (catalogue par pilier)
 # ──────────────────────────────────────────────
-=======
 def brand_detail(request, slug):
     brand    = get_object_or_404(Brand, slug=slug)
     products = brand.products.filter(status='active').select_related('category')
@@ -169,7 +164,6 @@ def brand_detail(request, slug):
     })
 
 
->>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
 def product_list(request):
     pilier        = request.GET.get('pilier', 'global')
     category_slug = request.GET.get('categorie')

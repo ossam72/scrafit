@@ -1,25 +1,19 @@
-<<<<<<< HEAD
 import stripe
-=======
 """
 Scrafit — Vues Paiements
 Intégration CinetPay (Orange Money, Moov, Wave, Carte) et ScrafitPay wallet
 """
 
->>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
-<<<<<<< HEAD
 from django.http import HttpResponse
-=======
 from django.utils import timezone
 import requests, json
 from decimal import Decimal
 from .models import Payment
->>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
 from apps.orders.models import Order
 from apps.catalogue.models import ServiceZone
 
@@ -84,12 +78,10 @@ stripe.api_key = settings.STRIPE_SECRET_KEY
 @login_required
 def payment_page(request, order_id):
     order = get_object_or_404(Order, id=order_id, user=request.user)
-<<<<<<< HEAD
 
     if order.status in ('delivered', 'cancelled'):
         messages.info(request, 'Cette commande ne peut plus être payée.')
         return redirect('orders:detail', pk=order_id)
-=======
     payment_methods = Payment.Method.choices
 
     # Vérifier la disponibilité du service
@@ -103,7 +95,6 @@ def payment_page(request, order_id):
         'payment_allowed': service_check['payment_allowed'],
         'zone_message': service_check['message']
     }
->>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
 
     if request.method == 'POST':
         method = request.POST.get('method', 'stripe')
@@ -115,10 +106,9 @@ def payment_page(request, order_id):
             messages.success(request, 'Commande confirmée ! Vous paierez à la réception.')
             return redirect('payments:success', order_id=order.pk)
 
-<<<<<<< HEAD
         # ── Stripe Checkout ─────────────────────────────────────────
         if method == 'stripe':
-            try:
+             try:
                 line_items = []
                 for item in order.items.all():
                     line_items.append({
@@ -141,7 +131,6 @@ def payment_page(request, order_id):
                         },
                         'quantity': 1,
                     })
-=======
         # ScrafitPay wallet payment
         if method == 'scrafit_wallet':
             try:
@@ -195,9 +184,8 @@ def payment_page(request, order_id):
         messages.info(request, "📍 Localisation non détectée. Le paiement est autorisé partout au Burkina Faso.")
 
     return render(request, 'payments/initiate.html', context)
->>>>>>> ea6dc6e218f5a0792c6d87a44f35bcbb2fce1f36
 
-                checkout_session = stripe.checkout.Session.create(
+                 checkout_session = stripe.checkout.Session.create(
                     payment_method_types=['card'],
                     line_items=line_items,
                     mode='payment',

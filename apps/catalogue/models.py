@@ -45,10 +45,12 @@ class PilierProductManager(models.Manager):
 
 class Product(models.Model):
     class Pilier(models.TextChoices):
-        GLOBAL  = 'global',  _('Polyglobal')
+        GLOBAL  = 'global',  _('Polyraaga — Marketplace générale')
         MEEBO   = 'meebo',   _('PolyMeebo — Construction & Co-achat')
-        LAAFI   = 'laafi',   _('PolyLaafi — Santé & Bien-être')
+        LAAFI   = 'laafi',   _('PolyMinute — Pharmacie & livraison 60 min')
         SERVICE = 'service', _('Polyservice — Prestations & Artisans')
+        RIIBO   = 'riibo',   _('PolyRiibo — Courses & épicerie')
+        TRAVEL  = 'travel',  _('PolyTravel — Voyages & billets')
 
     class Status(models.TextChoices):
         DRAFT     = 'draft',    _('Brouillon')
@@ -154,6 +156,22 @@ class Product(models.Model):
     @property
     def reviews_count(self):
         return self.reviews.filter(is_approved=True).count()
+    
+    # ═══ Étiquette plateforme (façon Flipkart / Flipkart Minutes) ═══
+    PLATFORM_LABELS = {
+        'global':  ('Polyraaga',   '#2D9B6F'),
+        'meebo':   ('Polyraaga',   '#2D9B6F'),   # BTP = catégorie dans Polyraaga
+        'laafi':   ('PolyMinute',  '#E8820C'),   # santé/pharmacie = livraison rapide
+        'service': ('Polyservice', '#2d5ad6'),
+    }
+
+    @property
+    def platform_label(self):
+        return self.PLATFORM_LABELS.get(self.pilier, ('Polyraaga', '#2D9B6F'))[0]
+
+    @property
+    def platform_color(self):
+        return self.PLATFORM_LABELS.get(self.pilier, ('Polyraaga', '#2D9B6F'))[1]
 
     @property
     def has_variants(self):

@@ -63,3 +63,4 @@ whitenoise==6.9.0
 python-decouple==3.8
 django-cloudinary-storage==0.3.0
 cloudinary==1.44.1
+stripe==11.0.0

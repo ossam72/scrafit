@@ -1,15 +1,15 @@
 # ─── Core Django ──────────────────────────────────────────────
-Django==6.0.4
+Django==5.1.12
 django-environ==0.11.2
 django-extensions==3.2.3
 
 # ─── Auth & Sécurité ──────────────────────────────────────────
-djangorestframework==3.15.2
+djangorestframework==3.16.0
 djangorestframework-simplejwt==5.3.1
-django-allauth==0.63.3
-django-cors-headers==4.3.1
+django-allauth==65.8.0
+django-cors-headers==4.7.0
 Pillow==11.1.0
-qrcode==7.4.2
+qrcode==8.0
 
 # ─── Base de données ──────────────────────────────────────────
 psycopg2-binary==2.9.9
@@ -21,7 +21,7 @@ requests==2.32.3
 # ─── Tâches asynchrones (Celery) ──────────────────────────────
 celery==5.4.0
 redis==5.0.6
-django-celery-beat==2.6.0
+django-celery-beat==2.8.1
 django-celery-results==2.5.1
 
 # ─── Scraping ─────────────────────────────────────────────────
@@ -34,8 +34,8 @@ selenium==4.21.0
 plotly==5.22.0
 
 # ─── Recherche avancée ────────────────────────────────────────
-django-filter==24.2
-django-haystack==3.2.1
+django-filter==25.1
+django-haystack==3.3.0
 
 # ─── Internationalisation ─────────────────────────────────────
 django-parler==2.3
@@ -49,17 +49,17 @@ django-jazzmin==3.0.0
 # ─── Utilitaires ──────────────────────────────────────────────
 python-slugify==8.0.4
 Faker==25.2.0
-django-import-export==4.0.7
+django-import-export==4.1.1
 
 # ─── Dev & Tests ──────────────────────────────────────────────
-pytest-django==4.8.0
-factory-boy==3.3.0
-coverage==7.5.3
+pytest-django==4.11.1
+factory-boy==3.3.1
+coverage==7.8.0
 
 # ─── Production ───────────────────────────────────────────────
 gunicorn==22.0.0
-whitenoise==6.7.0
+whitenoise==6.9.0
 
 python-decouple==3.8
 django-cloudinary-storage==0.3.0
-cloudinary==1.45.0
+cloudinary==1.44.1

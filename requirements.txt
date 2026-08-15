@@ -1,5 +1,5 @@
 # ─── Core Django ──────────────────────────────────────────────
-Django==5.0.6
+Django==6.0.4
 django-environ==0.11.2
 django-extensions==3.2.3
 

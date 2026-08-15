@@ -21,10 +21,10 @@ environ.Env.read_env(BASE_DIR / '.env')
 # ─── Sécurité ────────────────────────────────────────────────
 SECRET_KEY = env('SECRET_KEY', default='scrafit-dev-secret-key-change-in-prod')
 DEBUG = env('DEBUG')
-ALLOWED_HOSTS = [
-    "localhost",
-    "127.0.0.1",
-    "phillis-fussbudgety-jaclyn.ngrok-free.dev",
+ALLOWED_HOSTS = env('ALLOWED_HOSTS')
+
+CSRF_TRUSTED_ORIGINS = [
+    f"https://{host}" for host in ALLOWED_HOSTS if host not in ('localhost', '127.0.0.1')
 ]
 
 # ─── Applications ────────────────────────────────────────────
@@ -136,7 +136,14 @@ LOCALE_PATHS = [BASE_DIR / 'locale']
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+STORAGES = {
+    "default": {
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'

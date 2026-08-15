@@ -6,4 +6,7 @@ media/
 staticfiles/
 *.sqlite3
 db.sqlite3
-*.pem
+*.pemapps.zip
+cls
+curl
+tape

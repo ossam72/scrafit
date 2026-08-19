@@ -1,0 +1,10 @@
+{
+  "/dashboard/chat/page": "app/dashboard/chat/page.js",
+  "/dashboard/crm/page": "app/dashboard/crm/page.js",
+  "/dashboard/customers/page": "app/dashboard/customers/page.js",
+  "/dashboard/orders/page": "app/dashboard/orders/page.js",
+  "/dashboard/page": "app/dashboard/page.js",
+  "/dashboard/products/page": "app/dashboard/products/page.js",
+  "/favicon.ico/route": "app/favicon.ico/route.js",
+  "/login/page": "app/login/page.js"
+}

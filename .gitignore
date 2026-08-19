@@ -6,7 +6,6 @@ media/
 staticfiles/
 *.sqlite3
 db.sqlite3
-*.pemapps.zip
-cls
-curl
-tape
+*.pem
+node_modules/
+**/node_modules/

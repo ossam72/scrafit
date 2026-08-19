@@ -1,0 +1,55 @@
+<!-- ═══ FLASH SALE — bandeau bleu avec créneaux horaires ═══ -->
+<div class="my-6 rounded-xl overflow-hidden bg-gradient-to-r from-blue-700 to-blue-500 text-white relative"
+     x-data="flashSaleTimer()" x-init="init()">
+  <div class="p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div>
+      <p class="text-2xl font-black tracking-tight">⚡ FLASH SALE</p>
+      <p class="text-sm opacity-90 mt-1">Jusqu'à -50% sur une sélection Polyraaga</p>
+    </div>
+    <div class="flex gap-2 flex-wrap">
+      <span class="bg-white/20 backdrop-blur px-3 py-1.5 rounded-full text-xs font-bold" :class="slot===0 && 'bg-yellow-400 text-blue-900'">14h - 15h</span>
+      <span class="bg-white/20 backdrop-blur px-3 py-1.5 rounded-full text-xs font-bold" :class="slot===1 && 'bg-yellow-400 text-blue-900'">20h - 21h</span>
+      <span class="bg-white/20 backdrop-blur px-3 py-1.5 rounded-full text-xs font-bold" :class="slot===2 && 'bg-yellow-400 text-blue-900'">22h - 00h</span>
+    </div>
+  </div>
+  <template x-if="active">
+    <div class="bg-black/20 px-5 py-2 text-sm font-semibold">
+      ⏱ Se termine dans <span x-text="remaining"></span>
+    </div>
+  </template>
+</div>
+
+{% if flash_products %}
+<div class="flex gap-3 overflow-x-auto pb-2" style="scrollbar-width:none">
+  {% for product in flash_products %}
+  {% include 'catalogue/partials/product_card_flipkart.html' with product=product %}
+  {% endfor %}
+</div>
+{% endif %}
+
+<script>
+function flashSaleTimer() {
+  return {
+    slot: -1, active: false, remaining: '',
+    init() {
+      this.tick();
+      setInterval(() => this.tick(), 1000);
+    },
+    tick() {
+      const now = new Date();
+      const h = now.getHours();
+      const slots = [[14,15],[20,21],[22,24]];
+      this.slot = slots.findIndex(([s,e]) => h >= s && h < e);
+      this.active = this.slot !== -1;
+      if (this.active) {
+        const end = new Date(now);
+        end.setHours(slots[this.slot][1], 0, 0, 0);
+        const diff = Math.max(0, end - now);
+        const mm = String(Math.floor(diff / 60000) % 60).padStart(2, '0');
+        const ss = String(Math.floor(diff / 1000) % 60).padStart(2, '0');
+        this.remaining = `${mm}:${ss}`;
+      }
+    }
+  }
+}
+</script>

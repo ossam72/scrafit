@@ -107,15 +107,18 @@ def home(request):
         status='active', compare_price__isnull=False
     ).filter(compare_price__gt=F('price')).select_related('category')[:10]
 
-    # Robustesse : si aucune vraie promo n'existe encore, on retombe sur les plus récents
     if not flash_products.exists():
         flash_products = Product.objects.filter(status='active').order_by('-created_at')[:10]
 
+    recent_products = Product.objects.filter(status='active').select_related('category').order_by('-created_at')[:12]
+
     piliers_data = [
-        ('global',  'Polyglobal',  '🌍', Product.objects.for_pilier('global').order_by('-created_at')[:10]),
+        ('global',  'Polyraaga',   '🌍', Product.objects.for_pilier('global').order_by('-created_at')[:10]),
         ('meebo',   'PolyMeebo',   '🏗️', Product.objects.for_pilier('meebo')[:10]),
-        ('laafi',   'PolyLaafi',   '💊', Product.objects.for_pilier('laafi')[:10]),
+        ('laafi',   'PolyMinute',  '⚡', Product.objects.for_pilier('laafi')[:10]),
+        ('riibo',   'PolyRiibo',   '🛒', Product.objects.for_pilier('riibo')[:10]),
         ('service', 'Polyservice', '🛠️', Product.objects.for_pilier('service')[:10]),
+        ('travel',  'PolyTravel',  '✈️', Product.objects.for_pilier('travel')[:10]),
     ]
 
     latest_prices = PriceRecord.objects.select_related(
@@ -133,6 +136,7 @@ def home(request):
         'featured_products':   featured,
         'categories':          categories,
         'flash_products':      flash_products,
+        'recent_products':     recent_products,
         'piliers_data':        piliers_data,
         'discovery_rows':      build_discovery_rows(),
         'latest_prices':       latest_prices,

@@ -1,0 +1,71 @@
+{% load humanize %}
+<!-- ═══ CARTE PRODUIT STYLE FLIPKART — Tailwind + Alpine ═══ -->
+<div class="group relative bg-white rounded-lg border border-gray-100 hover:shadow-lg transition-shadow duration-200 overflow-hidden flex-shrink-0"
+     x-data="{ qty: 0 }">
+
+  <!-- Zone image cliquable -->
+  <a href="{{ product.get_absolute_url }}" class="block relative bg-gray-50 aspect-square">
+    {% if product.main_image %}
+    <img src="{{ product.main_image.image.url }}" alt="{{ product.name }}"
+         class="w-full h-full object-contain p-3 group-hover:scale-105 transition-transform duration-300"
+         loading="lazy">
+    {% else %}
+    <div class="w-full h-full flex items-center justify-center text-4xl opacity-20">📦</div>
+    {% endif %}
+
+    <!-- Badge remise — vert, haut gauche -->
+    {% if product.is_on_sale %}
+    <span class="absolute top-2 left-2 bg-green-600 text-white text-[11px] font-bold px-1.5 py-0.5 rounded">
+      -{{ product.discount_percent }}%
+    </span>
+    {% endif %}
+
+    <!-- Badge note — vert/blanc, bas gauche -->
+    {% if product.avg_rating %}
+    <span class="absolute bottom-2 left-2 bg-green-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5">
+      {{ product.avg_rating }} ★
+    </span>
+    {% endif %}
+  </a>
+
+  <!-- Bouton + rond, bas droite de l'image — devient sélecteur de quantité -->
+  <div class="absolute bottom-16 right-2 z-10" @click.stop.prevent>
+    <template x-if="qty === 0">
+      <button
+        @click="qty = 1; $dispatch('cart-add', {id: {{ product.id|safe }}, delta: 1})"
+        hx-post="{% url 'catalogue:cart_add' product.id %}"
+        hx-vals='{"quantity": 1}'
+        hx-swap="none"
+        hx-headers='{"X-Requested-With": "XMLHttpRequest"}'
+        class="w-8 h-8 rounded-full bg-white border-2 border-green-600 text-green-700 font-bold text-lg flex items-center justify-center shadow-md hover:bg-green-50 transition-colors">
+        +
+      </button>
+    </template>
+    <template x-if="qty > 0">
+      <div class="flex items-center bg-green-700 rounded-full shadow-md overflow-hidden h-8">
+        <button @click="qty = Math.max(0, qty - 1)"
+                class="w-7 h-full text-white font-bold flex items-center justify-center hover:bg-green-800">−</button>
+        <span class="w-6 text-center text-white text-xs font-bold" x-text="qty"></span>
+        <button @click="qty++;
+                hx-post='{% url 'catalogue:cart_add' product.id %}'"
+                class="w-7 h-full text-white font-bold flex items-center justify-center hover:bg-green-800">+</button>
+      </div>
+    </template>
+  </div>
+
+  <!-- Corps texte -->
+  <a href="{{ product.get_absolute_url }}" class="block px-2.5 pb-2.5 pt-1">
+    <p class="text-[13px] text-gray-800 leading-snug line-clamp-2 min-h-[2.4em]">{{ product.name }}</p>
+
+    {% if product.unit %}
+    <p class="text-[11px] text-gray-400 mt-0.5">{{ product.unit }}</p>
+    {% endif %}
+
+    <div class="flex items-baseline gap-1.5 mt-1">
+      <span class="text-[14px] font-bold text-gray-900">{{ product.price|intcomma }} FCFA</span>
+      {% if product.compare_price %}
+      <span class="text-[11px] text-gray-400 line-through">{{ product.compare_price|intcomma }}</span>
+      {% endif %}
+    </div>
+  </a>
+</div>

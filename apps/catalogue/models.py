@@ -14,9 +14,40 @@ class Category(models.Model):
     parent      = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL, related_name='children')
     description = models.TextField(blank=True)
     image       = models.ImageField(upload_to='categories/', blank=True, null=True)
+    icon        = models.CharField(max_length=50, default='📦',
+                                     help_text=_('Emoji ou classe Tabler icon pour le mega-menu'))
+    banner      = models.ImageField(upload_to='categories/banners/', blank=True, null=True,
+                                     help_text=_('Bannière large pour la page catégorie'))
+    is_featured = models.BooleanField(default=False, help_text=_('Mise en avant dans le mega-menu'))
+    order       = models.PositiveSmallIntegerField(default=0)
     is_active   = models.BooleanField(default=True)
     created_at  = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        verbose_name = _('Catégorie')
+        verbose_name_plural = _('Catégories')
+        ordering = ['order', 'name']
+
+    def __str__(self):
+        if self.parent:
+            return f"{self.parent.name} > {self.name}"
+        return self.name
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
+
+    @property
+    def level(self):
+        """0 = département racine, 1 = sous-catégorie, etc."""
+        return 0 if not self.parent else self.parent.level + 1
+
+    @property
+    def full_path(self):
+        if self.parent:
+            return f"{self.parent.full_path} / {self.name}"
+        return self.name
     class Meta:
         verbose_name = _('Catégorie')
         verbose_name_plural = _('Catégories')

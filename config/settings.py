@@ -13,9 +13,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 env = environ.Env(
     DEBUG=(bool, True),
-    ALLOWED_HOSTS=(list, ['localhost', '127.0.0.1', 'phillis-fussbudgety-jaclyn.ngrok-free.dev'])
-
-)
+ALLOWED_HOSTS=(list, ['localhost', '127.0.0.1', 'phillis-fussbudgety-jaclyn.ngrok-free.dev', 'polyraaga.onrender.com', '.onrender.com']))
 environ.Env.read_env(BASE_DIR / '.env')
 
 # ─── Sécurité ────────────────────────────────────────────────
@@ -49,6 +47,7 @@ THIRD_PARTY_APPS = [
     'django_celery_beat',
     'django_celery_results',
     'import_export',
+        'django_vite',
 ]
 
 LOCAL_APPS = [
@@ -88,6 +87,8 @@ TEMPLATES = [
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
+                                'apps.catalogue.context_processors.cart_processor',
+                'apps.catalogue.context_processors.header_categories_processor',
                 'django.template.context_processors.debug',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
@@ -136,6 +137,15 @@ LOCALE_PATHS = [BASE_DIR / 'locale']
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+
+# ─── Django-Vite (HAT stack : HTMX + Alpine + Tailwind) ──────
+DJANGO_VITE = {
+    "default": {
+        "dev_mode": DEBUG,
+        "manifest_path": BASE_DIR / "static" / "dist" / ".vite" / "manifest.json",
+    }
+}
+
 STORAGES = {
     "default": {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
@@ -195,9 +205,12 @@ REST_FRAMEWORK = {
 
 # ─── CORS ────────────────────────────────────────────────────
 CORS_ALLOWED_ORIGINS = [
-    'http://localhost:3000',
-    'http://127.0.0.1:3000',
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "https://polyraaga.onrender.com",
+    "http://localhost:5173",
 ]
+CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_CREDENTIALS = True
 
 # ─── Email ───────────────────────────────────────────────────

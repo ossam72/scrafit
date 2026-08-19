@@ -9,3 +9,10 @@ def cart_processor(request):
     except Exception:
         count = 0
     return {'cart_item_count': count}
+
+def header_categories_processor(request):
+    from apps.catalogue.models import Category
+    categories = Category.objects.filter(
+        is_active=True, parent=None
+    ).order_by('order', 'name')[:10]
+    return {'header_categories': categories}

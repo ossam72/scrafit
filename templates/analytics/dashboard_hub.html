@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Tableau de bord{% endblock %}
+
+{% block content %}
+<div class="max-w-[1000px] mx-auto px-4 py-6">
+
+  <h1 class="text-xl font-extrabold text-gray-900 mb-1">Tableau de bord</h1>
+  <p class="text-[13px] text-gray-500 mb-6">Vue d'ensemble — clique sur une carte pour voir le détail.</p>
+
+  <div class="grid md:grid-cols-2 gap-4">
+
+    <a href="{% url 'realtime_dashboard_page' %}" class="border border-gray-100 rounded-xl p-5 hover:border-[#2A55E5] transition-colors block">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-2xl">🟢</span>
+        <span class="text-[12px] text-[#2A55E5] font-bold">Voir le détail →</span>
+      </div>
+      <p class="text-[28px] font-extrabold text-green-600">{{ active_now|default:"—" }}</p>
+      <p class="text-[13px] text-gray-500">Actifs maintenant · {{ events_today }} événements aujourd'hui</p>
+    </a>
+
+    <a href="{% url 'revenue_dashboard_page' %}" class="border border-gray-100 rounded-xl p-5 hover:border-[#2A55E5] transition-colors block">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-2xl">💰</span>
+        <span class="text-[12px] text-[#2A55E5] font-bold">Voir le détail →</span>
+      </div>
+      <p class="text-[28px] font-extrabold text-gray-900">{{ revenue_30d|floatformat:0|intcomma }} FCFA</p>
+      <p class="text-[13px] text-gray-500">Revenus (30j) · {{ orders_30d }} commande{{ orders_30d|pluralize }}</p>
+    </a>
+
+  </div>
+
+</div>
+{% endblock %}

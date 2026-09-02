@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}PolyRaaga Dot{% endblock %}
+
+{% block content %}
+<div class="max-w-[900px] mx-auto px-4 py-8">
+
+  <div class="bg-gradient-to-br from-[#2A55E5] to-[#1a3ba8] rounded-2xl p-8 text-white mb-6">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="text-2xl">●</span>
+      <h1 class="text-2xl font-extrabold">PolyRaaga Dot</h1>
+    </div>
+    <p class="text-white/80 text-[14px]">Le programme de fidélité Polyraaga — plus tu commandes, plus tu montes de palier.</p>
+
+    <div class="mt-6 flex items-center gap-4">
+      <span class="bg-white text-[#2A55E5] font-extrabold text-[15px] px-4 py-1.5 rounded-full">Palier {{ tier }}</span>
+      {% if tier_next %}
+      <span class="text-[13px] text-white/80">{{ tier_progress }}% vers le palier suivant</span>
+      {% else %}
+      <span class="text-[13px] text-white/80">Palier maximum atteint 🎉</span>
+      {% endif %}
+    </div>
+
+    {% if tier_next %}
+    <div class="mt-3 w-full bg-white/20 rounded-full h-2">
+      <div class="bg-white h-2 rounded-full" style="width: {{ tier_progress }}%"></div>
+    </div>
+    <p class="text-[12px] text-white/70 mt-2">Encore {{ tier_remaining|floatformat:0|intcomma }} FCFA de commandes livrées pour débloquer le palier suivant.</p>
+    {% endif %}
+  </div>
+
+  <div class="grid grid-cols-2 gap-4 mb-6">
+    <div class="border border-gray-100 rounded-xl p-5">
+      <p class="text-[12px] text-gray-500 mb-1">Total dépensé (commandes livrées)</p>
+      <p class="text-[22px] font-extrabold text-gray-900">{{ total_spent|floatformat:0|intcomma }} FCFA</p>
+    </div>
+    <div class="border border-gray-100 rounded-xl p-5">
+      <p class="text-[12px] text-gray-500 mb-1">Commandes livrées</p>
+      <p class="text-[22px] font-extrabold text-gray-900">{{ order_count }}</p>
+    </div>
+  </div>
+
+  <div class="border border-gray-100 rounded-xl p-5">
+    <h2 class="font-bold text-[15px] mb-3">Les paliers PolyRaaga Dot</h2>
+    <ul class="space-y-2 text-[13px] text-gray-700">
+      <li class="flex justify-between"><span>🥉 Bronze</span><span class="text-gray-400">0 — 150 000 FCFA</span></li>
+      <li class="flex justify-between"><span>🥈 Argent</span><span class="text-gray-400">150 000 — 500 000 FCFA</span></li>
+      <li class="flex justify-between"><span>🥇 Or</span><span class="text-gray-400">500 000 FCFA et plus</span></li>
+    </ul>
+  </div>
+
+</div>
+{% endblock %}

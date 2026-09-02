@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 16, "column": 0}, "map": {"version":3,"sources":["turbopack:///[project]/polyraaga-dashboard/src/middleware.ts"],"sourcesContent":["import { NextRequest, NextResponse } from \"next/server\";\r\n\r\nexport function middleware(request: NextRequest) {\r\n  const access = request.cookies.get(\"polyraaga_access_mw\")?.value;\r\n\r\n  if (!access && request.nextUrl.pathname.startsWith(\"/dashboard\")) {\r\n    return NextResponse.redirect(new URL(\"/login\", request.url));\r\n  }\r\n\r\n  return NextResponse.next();\r\n}\r\n\r\nexport const config = {\r\n  matcher: [\"/dashboard/:path*\"],\r\n};"],"names":[],"mappings":";;;;;;AAAA;AAAA;;AAEO,SAAS,WAAW,OAAoB;IAC7C,MAAM,SAAS,QAAQ,OAAO,CAAC,GAAG,CAAC,wBAAwB;IAE3D,IAAI,CAAC,UAAU,QAAQ,OAAO,CAAC,QAAQ,CAAC,UAAU,CAAC,eAAe;QAChE,OAAO,0NAAY,CAAC,QAAQ,CAAC,IAAI,IAAI,UAAU,QAAQ,GAAG;IAC5D;IAEA,OAAO,0NAAY,CAAC,IAAI;AAC1B;AAEO,MAAM,SAAS;IACpB,SAAS;QAAC;KAAoB;AAChC"}}]
+}

@@ -73,9 +73,11 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
+       'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'apps.analytics.middleware.ActivityTrackingMiddleware',
 ]
+
 
 ROOT_URLCONF = 'config.urls'
 
@@ -89,6 +91,7 @@ TEMPLATES = [
             'context_processors': [
                                 'apps.catalogue.context_processors.cart_processor',
                 'apps.catalogue.context_processors.header_categories_processor',
+                                'apps.catalogue.context_processors.location_processor',
                 'django.template.context_processors.debug',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
@@ -224,6 +227,11 @@ EMAIL_USE_TLS = True
 DEFAULT_FROM_EMAIL = 'Scrafit <noreply@scrafit.bf>'
 
 # ─── Paiements ───────────────────────────────────────────────
+# Interrupteur unique : passe à True dès que le registre de commerce est prêt
+# et que l'API CinetPay/YengaPay est approuvée (KYC). Tant que c'est False,
+# seul le paiement à la livraison (COD) est proposé aux clients — honnête,
+# zéro API requise, zéro risque en attendant.
+PAYMENT_GATEWAYS_LIVE = env.bool('PAYMENT_GATEWAYS_LIVE', default=False)
 CINETPAY_API_KEY = env('CINETPAY_API_KEY', default='')
 CINETPAY_SITE_ID = env('CINETPAY_SITE_ID', default='')
 ORANGE_MONEY_CLIENT_ID = env('ORANGE_MONEY_CLIENT_ID', default='')

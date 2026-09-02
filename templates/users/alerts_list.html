@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Mes alertes{% endblock %}
+{% block content %}
+<div class="max-w-[600px] mx-auto px-4 py-8">
+  <h1 class="text-xl font-extrabold text-gray-900 mb-1">Mes alertes</h1>
+  <a href="{% url 'users:alert_preferences' %}" class="text-[13px] text-[#2A55E5] font-semibold">Gérer mes préférences →</a>
+  <div class="border border-gray-100 rounded-xl divide-y divide-gray-100 mt-5">
+    {% for a in alerts %}
+    <a href="{{ a.link_url|default:'#' }}" class="block px-4 py-3 {% if not a.is_read %}bg-[#F0F5FF]{% endif %}">
+      <p class="text-[13px] font-bold text-gray-900">{{ a.title }}</p>
+      <p class="text-[12px] text-gray-500">{{ a.body }}</p>
+      <p class="text-[11px] text-gray-400 mt-1">{{ a.created_at|date:"d/m/Y H:i" }}</p>
+    </a>
+    {% empty %}
+    <p class="text-[13px] text-gray-400 p-6 text-center">Aucune alerte pour l'instant.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

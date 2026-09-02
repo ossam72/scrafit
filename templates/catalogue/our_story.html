@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Notre histoire{% endblock %}
+
+{% block content %}
+<div class="max-w-[720px] mx-auto px-4 py-10">
+
+  <div class="text-center mb-8">
+    <span class="text-5xl">🎓</span>
+    <h1 class="text-2xl font-extrabold text-gray-900 mt-3">Pourquoi le soutien étudiant existe sur Polyraaga</h1>
+  </div>
+
+  <div class="prose text-[14px] text-gray-700 leading-relaxed space-y-4">
+    <p>
+      <!-- TODO équipe : remplacer ce paragraphe par la vraie histoire, écrite avec vos mots —
+           qui vous êtes, pourquoi vous vous êtes réunis, ce que le manque de moyens
+           a représenté concrètement pour vous. -->
+      Polyraaga a été construit par une petite équipe d'étudiants qui s'est réunie
+      parce que, seuls, aucun d'entre nous n'avait les moyens de porter un projet
+      pareil. Chaque commande qui inclut un soutien nous aide à continuer — et à
+      aider d'autres étudiants dans la même situation à aller plus loin, jusqu'au master.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-2 md:grid-cols-3 gap-4 my-8">
+    <!-- TODO équipe : remplacer chaque bloc par une vraie photo + un vrai prénom + un vrai rôle -->
+    <div class="text-center">
+      <div class="w-full aspect-square rounded-xl bg-gray-100 flex items-center justify-center text-gray-300 text-3xl">👤</div>
+      <p class="text-[12px] font-semibold text-gray-800 mt-2">Prénom</p>
+      <p class="text-[11px] text-gray-500">Rôle dans l'équipe</p>
+    </div>
+    <div class="text-center">
+      <div class="w-full aspect-square rounded-xl bg-gray-100 flex items-center justify-center text-gray-300 text-3xl">👤</div>
+      <p class="text-[12px] font-semibold text-gray-800 mt-2">Prénom</p>
+      <p class="text-[11px] text-gray-500">Rôle dans l'équipe</p>
+    </div>
+    <div class="text-center">
+      <div class="w-full aspect-square rounded-xl bg-gray-100 flex items-center justify-center text-gray-300 text-3xl">👤</div>
+      <p class="text-[12px] font-semibold text-gray-800 mt-2">Prénom</p>
+      <p class="text-[11px] text-gray-500">Rôle dans l'équipe</p>
+    </div>
+  </div>
+
+  <div class="bg-[#FFF9DB] border border-[#FFE11B] rounded-xl p-5 text-[13px] text-gray-700">
+    <p class="font-bold text-gray-900 mb-1">Où va ton soutien ?</p>
+    <p>
+      <!-- TODO équipe : expliquer concrètement et honnêtement — frais de master,
+           réinvestissement dans la plateforme, aide à d'autres étudiants, etc. -->
+      À compléter par l'équipe : la destination exacte et transparente de ces montants.
+    </p>
+  </div>
+
+  <p class="text-center text-[12px] text-gray-400 mt-8">
+    Le soutien est entièrement volontaire — commander sur Polyraaga ne l'exige jamais.
+  </p>
+
+</div>
+{% endblock %}

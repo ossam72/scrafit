@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Télécharger l'application{% endblock %}
+
+{% block content %}
+<div class="max-w-[700px] mx-auto px-4 py-8 text-center">
+
+  <img src="{% static 'img/icons/icon-192.png' %}" alt="Polyraaga" class="w-20 h-20 mx-auto rounded-2xl shadow-lg mb-4">
+  <h1 class="text-xl font-extrabold text-gray-900 mb-2">Installe Polyraaga</h1>
+  <p class="text-[13px] text-gray-500 mb-6">
+    Polyraaga fonctionne comme une application — installe-la sur ton téléphone ou ton ordinateur,
+    sans passer par un store, en quelques secondes.
+  </p>
+
+  <button id="pr-install-btn" type="button"
+          class="hidden bg-[#2A55E5] text-white font-bold text-[14px] rounded-lg px-6 py-3 mb-8">
+    Installer Polyraaga
+  </button>
+
+  <div class="text-left border border-gray-100 rounded-xl p-5 space-y-4">
+    <div>
+      <p class="font-semibold text-[13px] text-gray-900">📱 Sur Android (Chrome)</p>
+      <p class="text-[12px] text-gray-500">Menu ⋮ en haut à droite → « Installer l'application » ou « Ajouter à l'écran d'accueil ».</p>
+    </div>
+    <div>
+      <p class="font-semibold text-[13px] text-gray-900">📱 Sur iPhone (Safari)</p>
+      <p class="text-[12px] text-gray-500">Bouton Partager en bas → « Sur l'écran d'accueil ».</p>
+    </div>
+    <div>
+      <p class="font-semibold text-[13px] text-gray-900">💻 Sur ordinateur (Chrome/Edge)</p>
+      <p class="text-[12px] text-gray-500">Icône d'installation ⊕ dans la barre d'adresse, à droite.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const btn = document.getElementById('pr-install-btn');
+  function showInstallButton() {
+    if (window.polyraagaInstallPrompt) btn.classList.remove('hidden');
+  }
+  document.addEventListener('polyraaga:installable', showInstallButton);
+  showInstallButton();
+
+  btn.addEventListener('click', async () => {
+    if (!window.polyraagaInstallPrompt) return;
+    window.polyraagaInstallPrompt.prompt();
+    await window.polyraagaInstallPrompt.userChoice;
+    window.polyraagaInstallPrompt = null;
+    btn.classList.add('hidden');
+  });
+</script>
+{% endblock %}

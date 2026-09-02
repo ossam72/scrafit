@@ -14,7 +14,7 @@ class GroqService:
     CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
     TRANSCRIPTION_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
 
-    CHAT_MODEL = "llama-3.3-70b-versatile"
+    CHAT_MODEL = "openai/gpt-oss-120b"
     WHISPER_MODEL = "whisper-large-v3"
 
     def __init__(self):

@@ -71,6 +71,12 @@ class WhatsAppSession(models.Model):
     )
 
 
+    pending_order = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Infos de commande en cours de collecte (nom, téléphone, adresse, produit) avant création réelle."
+    )
+
     class Meta:
         ordering = [
             "-last_message_at"

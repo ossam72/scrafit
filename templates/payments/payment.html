@@ -1,148 +1,153 @@
 {% extends 'base.html' %}
 {% load humanize %}
 
-{% block title %}Paiement — Polyraaga{% endblock %}
+{% block title %}Paiement{% endblock %}
 
 {% block content %}
-<div class="pay-wrap">
-  <div class="pay-card">
+<div class="max-w-[600px] mx-auto px-4 py-6">
 
-    <h1 class="pay-title">Paiement</h1>
-    <p class="pay-sub">
-      Commande <strong>#{{ order.reference }}</strong> —
-      <span class="pay-amount">{{ order.total|intcomma }} FCFA</span>
+  {% if messages %}
+    {% for message in messages %}
+      <div class="bg-red-50 text-red-700 text-[13px] rounded-lg px-4 py-2.5 mb-4">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- Bandeau de confiance — rassure d'un coup d'œil, sans texte à lire -->
+  <div class="bg-[#E8F5E9] border border-green-200 rounded-xl p-4 flex items-center gap-3 mb-5">
+    <span class="text-3xl">🛡️</span>
+    <p class="text-[13px] text-green-900 font-semibold">
+      Zéro risque : tu payes à la réception, ou ton argent reste bloqué jusqu'à ta confirmation.
     </p>
+  </div>
 
-    {% if messages %}
-      {% for message in messages %}
-        <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-3">
-          {{ message }}
-          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-      {% endfor %}
-    {% endif %}
+  <div class="border border-gray-100 rounded-xl p-4 mb-5">
+    <p class="text-[12px] text-gray-500">Commande</p>
+    <p class="text-[15px] font-bold text-gray-900">{{ order.reference }}</p>
+    <p class="text-[22px] font-extrabold text-[#2A55E5] mt-1" id="pr-total-display">{{ order.total|floatformat:0|intcomma }} FCFA</p>
+  </div>
 
-    <!-- Résumé commande -->
-    <div class="pay-summary">
-      {% for item in order.items.all %}
-<div class="pay-summary-row">
-  <span>{{ item.product_name|truncatechars:35 }} × {{ item.quantity }}</span>
-  <span>{{ item.subtotal|intcomma }} FCFA</span>
-</div>
-{% endfor %}
-      {% if order.frais_livraison %}
-      <div class="pay-summary-row">
-        <span>Livraison</span>
-        <span>{{ order.frais_livraison|intcomma }} FCFA</span>
-      </div>
+  <form method="post" id="pr-payment-form">
+    {% csrf_token %}
+
+    <p class="text-[14px] font-bold text-gray-900 mb-3">Comment veux-tu payer ?</p>
+
+    <div class="space-y-2.5">
+
+      {% if payment_allowed %}
+      <label class="flex items-center gap-4 border-2 border-[#2A55E5] bg-[#F0F5FF] rounded-xl p-4 cursor-pointer relative">
+        <span class="absolute -top-2.5 left-4 bg-green-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Recommandé</span>
+        <input type="radio" name="method" value="cash" class="w-5 h-5 accent-[#2A55E5]" checked>
+        <span class="w-11 h-11 rounded-full bg-green-100 flex items-center justify-center text-2xl">💵</span>
+        <span class="flex-1">
+          <span class="block text-[14px] font-bold text-gray-900">Paiement à la livraison</span>
+          <span class="block text-[12px] text-gray-500">Tu payes cash quand tu as le produit en main — sans risque</span>
+        </span>
+      </label>
       {% endif %}
-      <div class="pay-summary-row pay-summary-row--total">
-        <span>Total à payer</span>
-        <span>{{ order.total|intcomma }} FCFA</span>
+
+      <label class="flex items-center gap-4 border-2 border-gray-100 rounded-xl p-4 cursor-pointer has-[:checked]:border-[#2A55E5] has-[:checked]:bg-[#F0F5FF]">
+        <input type="radio" name="method" value="scrafit_wallet" class="w-5 h-5 accent-[#2A55E5]" {% if not payment_allowed %}checked{% endif %}>
+        <span class="w-11 h-11 rounded-full bg-[#FFF9DB] flex items-center justify-center text-2xl">👛</span>
+        <span class="flex-1">
+          <span class="block text-[14px] font-bold text-gray-900">Portefeuille Polyraaga</span>
+          <span class="block text-[12px] text-gray-500">Solde disponible : {{ wallet_balance|default:"0"|intcomma }} FCFA</span>
+        </span>
+      </label>
+
+      {% for value, label, icon, bg in gateway_options %}
+      <label class="flex items-center gap-4 border-2 border-gray-100 rounded-xl p-4 {% if gateways_live %}cursor-pointer has-[:checked]:border-[#2A55E5] has-[:checked]:bg-[#F0F5FF]{% else %}opacity-50{% endif %} relative">
+        {% if not gateways_live %}
+        <span class="absolute -top-2.5 right-4 bg-gray-400 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Bientôt disponible</span>
+        {% endif %}
+        <input type="radio" name="method" value="{{ value }}" class="w-5 h-5 accent-[#2A55E5]" {% if not gateways_live %}disabled{% endif %}>
+        <span class="w-11 h-11 rounded-full {{ bg }} flex items-center justify-center text-2xl">{{ icon }}</span>
+        <span class="flex-1">
+          <span class="block text-[14px] font-bold text-gray-900">{{ label }}</span>
+          <span class="block text-[12px] text-gray-500">Paye avec ton téléphone</span>
+        </span>
+      </label>
+      {% endfor %}
+
+    </div>
+
+    <!-- ═══ Soutien étudiant (volontaire) ═══ -->
+    <div class="mt-6 border border-gray-100 rounded-xl p-4">
+      <p class="text-[14px] font-bold text-gray-900">🎓 Envie de soutenir l'équipe étudiante derrière Polyraaga ?</p>
+      <p class="text-[12px] text-gray-500 mt-1">
+        Entièrement volontaire, jamais obligatoire.
+        <a href="{% url 'catalogue:our_story' %}" target="_blank" class="text-[#2A55E5] font-semibold">Notre histoire →</a>
+      </p>
+
+      <div class="relative mt-4">
+        <span id="pr-ghost-amount" class="absolute inset-0 flex items-center justify-center text-[40px] font-extrabold text-gray-100 pointer-events-none select-none">5 000</span>
+        <input type="text" inputmode="numeric" name="support_amount" id="pr-support-input"
+               placeholder="0"
+               class="relative w-full bg-transparent text-center text-[32px] font-extrabold text-gray-900 py-3 focus:outline-none">
+      </div>
+      <p class="text-center text-[11px] text-gray-400">FCFA</p>
+
+      <div class="flex justify-between text-[11px] text-gray-400 px-1 mt-1">
+        <span>100 FCFA</span>
+        <span>5 000 FCFA</span>
+      </div>
+
+      <div class="flex gap-2 mt-3">
+        <button type="button" class="pr-support-chip flex-1 border border-gray-200 rounded-lg py-2 text-[12px] font-semibold text-gray-700" data-amount="0">Non merci</button>
+        <button type="button" class="pr-support-chip flex-1 border border-gray-200 rounded-lg py-2 text-[12px] font-semibold text-gray-700" data-amount="100">100</button>
+        <button type="button" class="pr-support-chip flex-1 border border-gray-200 rounded-lg py-2 text-[12px] font-semibold text-gray-700" data-amount="500">500</button>
+        <button type="button" class="pr-support-chip flex-1 border border-[#2A55E5] bg-[#F0F5FF] rounded-lg py-2 text-[12px] font-bold text-[#2A55E5]" data-amount="1000">1 000</button>
       </div>
     </div>
 
-    <form method="post" id="payForm">
-      {% csrf_token %}
+    <button type="submit" class="w-full bg-[#2A55E5] text-white font-extrabold text-[16px] rounded-xl py-4 mt-6 flex items-center justify-center gap-2">
+      🔒 Payer en sécurité
+    </button>
 
-      <p class="pay-methods-title">Choisissez votre mode de paiement</p>
-      <div class="pay-methods">
+    <p class="text-center text-[12px] text-gray-400 mt-3">Aucun risque — argent bloqué jusqu'à ta confirmation</p>
+  </form>
 
-        <label class="pay-method-label" for="methodStripe">
-          <input type="radio" name="method" value="stripe" id="methodStripe" checked>
-          <span class="method-icon">💳</span>
-          <span class="method-info">
-            <span class="method-name">Carte bancaire</span>
-            <span class="method-desc">Visa · Mastercard — sécurisé par Stripe</span>
-          </span>
-          <span class="method-check">✓</span>
-        </label>
-
-        <label class="pay-method-label" for="methodCash">
-          <input type="radio" name="method" value="cash" id="methodCash">
-          <span class="method-icon">🤝</span>
-          <span class="method-info">
-            <span class="method-name">Paiement à la livraison</span>
-            <span class="method-desc">Payez en espèces à la réception</span>
-          </span>
-          <span class="method-check">✓</span>
-        </label>
-
-      </div>
-
-      <button type="submit" class="pay-btn" id="payBtn">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2.5"
-             stroke-linecap="round" stroke-linejoin="round">
-          <rect x="1" y="4" width="22" height="16" rx="2"/>
-          <line x1="1" y1="10" x2="23" y2="10"/>
-        </svg>
-        <span id="payBtnText">Payer {{ order.total|intcomma }} FCFA</span>
-      </button>
-
-      <div class="pay-secure">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2">
-          <rect x="3" y="11" width="18" height="11" rx="2"/>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-        </svg>
-        Paiement sécurisé — Stripe &amp; ScrafitPay
-      </div>
-
-    </form>
-  </div>
 </div>
-
-<style>
-.pay-wrap { max-width:520px; margin:40px auto; padding:0 16px 60px; font-family:'Inter',sans-serif; }
-.pay-card { background:#fff; border-radius:20px; padding:32px; border:1px solid #eee; box-shadow:0 4px 24px rgba(0,0,0,.06); }
-.pay-title { font-size:22px; font-weight:700; color:#111; margin:0 0 4px; }
-.pay-sub { font-size:14px; color:#888; margin:0 0 24px; }
-.pay-amount { color:#2D9B6F; font-weight:700; }
-.pay-summary { background:#f9f9f9; border-radius:12px; padding:16px; margin-bottom:24px; }
-.pay-summary-row { display:flex; justify-content:space-between; font-size:13px; color:#555; margin-bottom:6px; }
-.pay-summary-row--total { padding-top:10px; border-top:1px solid #e8e8e8; font-weight:700; font-size:15px; color:#111; margin-top:6px; margin-bottom:0; }
-.pay-methods-title { font-size:13px; font-weight:600; color:#333; margin-bottom:10px; }
-.pay-methods { display:flex; flex-direction:column; gap:10px; margin-bottom:24px; }
-.pay-method-label { display:flex; align-items:center; gap:14px; border:1.5px solid #eee; border-radius:12px; padding:14px 16px; cursor:pointer; transition:border-color .2s, background .2s; }
-.pay-method-label:hover { border-color:#2D9B6F; background:#f0faf5; }
-.pay-method-label:has(input:checked) { border-color:#2D9B6F; background:#f0faf5; }
-.pay-method-label input[type=radio] { accent-color:#2D9B6F; width:18px; height:18px; flex-shrink:0; }
-.method-icon { font-size:22px; width:36px; text-align:center; }
-.method-info { flex:1; }
-.method-name { font-size:14px; font-weight:600; color:#111; display:block; }
-.method-desc { font-size:12px; color:#aaa; }
-.method-check { display:none; color:#2D9B6F; font-weight:700; }
-.pay-method-label:has(input:checked) .method-check { display:block; }
-.pay-btn { width:100%; padding:15px; background:#2D9B6F; color:#fff; border:none; border-radius:14px; font-size:16px; font-weight:600; cursor:pointer; transition:background .2s, transform .15s; display:flex; align-items:center; justify-content:center; gap:8px; }
-.pay-btn:hover { background:#1f7a55; transform:translateY(-1px); }
-.pay-btn:active { transform:scale(.98); }
-.pay-btn:disabled { background:#aaa; cursor:not-allowed; transform:none; }
-.pay-secure { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:16px; font-size:12px; color:#bbb; }
-</style>
 
 <script>
 (function() {
-  var radios     = document.querySelectorAll('input[name="method"]');
-  var payBtnText = document.getElementById('payBtnText');
-  var payBtn     = document.getElementById('payBtn');
-  var total      = '{{ order.total|intcomma }} FCFA';
+  var input = document.getElementById('pr-support-input');
+  var ghost = document.getElementById('pr-ghost-amount');
+  var totalDisplay = document.getElementById('pr-total-display');
+  var baseTotal = {{ order.subtotal|add:order.delivery_fee }};
+  var chips = document.querySelectorAll('.pr-support-chip');
 
-  radios.forEach(function(r) {
-    r.addEventListener('change', function() {
-      if (this.value === 'cash') {
-        payBtnText.textContent = 'Confirmer la commande';
-      } else {
-        payBtnText.textContent = 'Payer ' + total;
-      }
+  function fmt(n) {
+    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  }
+
+  function updateTotal() {
+    var raw = parseInt((input.value || '0').replace(/\s/g, ''), 10) || 0;
+    ghost.style.display = raw > 0 ? 'none' : 'flex';
+    totalDisplay.textContent = fmt(baseTotal + raw) + ' FCFA';
+  }
+
+  input.addEventListener('input', function() {
+    input.value = input.value.replace(/[^\d]/g, '');
+    updateTotal();
+  });
+
+  chips.forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      input.value = chip.dataset.amount === '0' ? '' : chip.dataset.amount;
+      chips.forEach(function(c) { c.classList.remove('border-[#2A55E5]', 'bg-[#F0F5FF]', 'text-[#2A55E5]', 'font-bold'); c.classList.add('border-gray-200', 'text-gray-700'); });
+      chip.classList.remove('border-gray-200', 'text-gray-700');
+      chip.classList.add('border-[#2A55E5]', 'bg-[#F0F5FF]', 'text-[#2A55E5]', 'font-bold');
+      updateTotal();
     });
   });
 
-  document.getElementById('payForm').addEventListener('submit', function() {
-    payBtn.disabled = true;
-    payBtnText.textContent = 'Redirection…';
+  document.getElementById('pr-payment-form').addEventListener('submit', function(e) {
+    var raw = parseInt((input.value || '0').replace(/\s/g, ''), 10) || 0;
+    if (raw > 0 && raw < 100) {
+      e.preventDefault();
+      alert('Le soutien minimum est de 100 FCFA (ou 0 pour ne rien ajouter).');
+    }
   });
 })();
 </script>
-
 {% endblock %}

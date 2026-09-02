@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Partager & Gagner{% endblock %}
+
+{% block content %}
+<div class="max-w-[560px] mx-auto px-4 py-8">
+
+  <div class="text-center mb-6">
+    <span class="text-5xl">💰</span>
+    <h1 class="text-xl font-extrabold text-gray-900 mt-3">Partage & gagne une marge</h1>
+    <p class="text-[13px] text-gray-500 mt-1">Envoie ce produit à un client sur WhatsApp — fixe ton prix quand il est intéressé.</p>
+  </div>
+
+  <div class="border border-gray-100 rounded-xl p-4 flex gap-3 mb-5">
+    {% if product.images.first %}
+    <img src="{{ product.images.first.image.url }}" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+    {% endif %}
+    <div>
+      <p class="text-[14px] font-bold text-gray-900">{{ product.name }}</p>
+      <p class="text-[12px] text-gray-500">Prix fournisseur : {{ product.price|floatformat:0|intcomma }} FCFA</p>
+    </div>
+  </div>
+
+  <div class="bg-gray-50 rounded-xl p-4 mb-5">
+    <p class="text-[11px] font-bold text-gray-500 uppercase mb-2">Aperçu du message envoyé (sans prix)</p>
+    <p class="text-[13px] text-gray-700 whitespace-pre-line">{{ product.name }}
+
+{% if product.category %}Catégorie : {{ product.category.name }}{% endif %}
+{% if product.unit %}Unité : {{ product.unit }}{% endif %}
+
+{{ product.description|truncatechars:150 }}
+
+Voir les photos : {{ share_url }}
+
+Paiement à la livraison possible. Retours faciles.</p>
+  </div>
+
+  <a href="{{ whatsapp_url }}" target="_blank" class="block w-full bg-green-600 text-white text-center font-extrabold text-[15px] rounded-xl py-3.5">
+    📲 Partager maintenant sur WhatsApp
+  </a>
+
+  <div class="grid grid-cols-2 gap-3 mt-5">
+    <div class="border border-gray-100 rounded-xl p-3 text-center">
+      <p class="text-[20px] font-extrabold text-gray-900">{{ link.clicks }}</p>
+      <p class="text-[11px] text-gray-500">Vues du lien</p>
+    </div>
+    <div class="border border-gray-100 rounded-xl p-3 text-center">
+      <p class="text-[20px] font-extrabold text-gray-900">{{ link.orders_count }}</p>
+      <p class="text-[11px] text-gray-500">Ventes réalisées</p>
+    </div>
+  </div>
+
+  <a href="{% url 'catalogue:reseller_checkout' product.id %}" class="block w-full text-center bg-[#2A55E5] text-white font-extrabold text-[15px] rounded-xl py-3.5 mt-5">
+    Un client est intéressé — commander pour lui
+  </a>
+
+  <a href="{% url 'catalogue:my_resales' %}" class="block text-center text-[13px] text-gray-500 mt-4">Voir toutes mes reventes</a>
+
+</div>
+{% endblock %}

@@ -14,12 +14,11 @@ from django.conf.urls.static import static
 # =====================================================
 
 urlpatterns = [
-    # ScrafitPay (JWT) — chemins canoniques demandés par le client mobile
+    # ScrafitPay (JWT)
     path('api/pay/', include('apps.payments.urls_scrafitpay')),
 
-    # API REST
-    # API REST
-         path(
+    # API REST v1
+    path(
         "api/v1/",
         include([
             path("auth/", include("apps.users.urls_api")),
@@ -28,17 +27,19 @@ urlpatterns = [
             path("payments/", include("apps.payments.urls_api")),
             path("prices/", include("apps.prices.urls_api")),
             path("support/", include("apps.support.api.urls")),
-             path('crm/', include('apps.crm.urls')),
-             path('analytics/', include('apps.analytics.urls')),
+            path('crm/', include('apps.crm.urls')),
+            # ❌ Retirez 'analytics/' d'ici si vous voulez l'URL web classique
         ]),
     ),
+
+    # ✅ Placez 'analytics/' ici pour qu'il soit directement à la racine /analytics/
+    path('analytics/', include('apps.analytics.urls')),
 
     # Webhook WhatsApp Business (Meta Cloud API)
     path(
         "webhook/",
         include("apps.support.urls"),
     ),
-
 ]
 
 

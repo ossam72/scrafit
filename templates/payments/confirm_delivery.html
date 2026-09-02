@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Confirmer la réception{% endblock %}
+
+{% block content %}
+<div class="max-w-[500px] mx-auto px-4 py-8">
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="{% if message.tags == 'error' %}bg-red-50 text-red-700{% else %}bg-green-50 text-green-800{% endif %} text-[13px] rounded-lg px-4 py-2.5 mb-4">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="text-center mb-6">
+    <span class="text-5xl">📦</span>
+    <h1 class="text-xl font-extrabold text-gray-900 mt-3">As-tu bien reçu ta commande ?</h1>
+    <p class="text-[13px] text-gray-500 mt-1">Commande {{ order.reference }}</p>
+  </div>
+
+  {% if escrow %}
+  <form method="post" class="border border-gray-100 rounded-xl p-6">
+    {% csrf_token %}
+    <label class="block text-[13px] font-bold text-gray-900 mb-2 text-center">Entre le code que tu as reçu au moment du paiement</label>
+    <input type="text" name="code" maxlength="6" inputmode="numeric" placeholder="000000"
+           class="w-full text-center text-[28px] tracking-[0.4em] font-extrabold border-2 border-gray-200 rounded-xl py-3 focus:border-[#2A55E5] focus:outline-none">
+    <button type="submit" class="w-full bg-green-600 text-white font-extrabold text-[15px] rounded-xl py-3.5 mt-4">
+      ✅ Confirmer — j'ai bien reçu
+    </button>
+  </form>
+
+  <div class="text-center mt-4">
+    <p class="text-[12px] text-gray-500 mb-2">Un problème avec ta commande ?</p>
+    <a href="{% url 'payments:report_issue' order.id %}" class="text-[13px] font-semibold text-red-600">⚠️ Signaler un problème</a>
+  </div>
+  {% else %}
+  <p class="text-center text-[13px] text-gray-500">Cette commande n'a pas de paiement séquestré actif.</p>
+  {% endif %}
+
+</div>
+{% endblock %}

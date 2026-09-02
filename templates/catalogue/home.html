@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load humanize static %}
+{% load humanize static catalogue_extras %}
 
 {% block title %}Polyraaga — Le marché africain dans votre poche{% endblock %}
 
@@ -25,7 +25,13 @@
   </div>
 </div>
 
-<!-- ═══ HERO ═══ -->
+{% get_banners 'home_hero' as home_hero_banners %}
+{% if home_hero_banners %}
+<section class="px-4 pt-4 lg:px-8 lg:pt-6">
+  {% include 'includes/banners_slot.html' with slot='home_hero' %}
+</section>
+{% else %}
+<!-- ═══ HERO (repli statique — crée une bannière « home_hero » en admin pour la remplacer) ═══ -->
 <section class="px-4 pt-4 lg:px-8 lg:pt-6">
   <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-poly-green to-poly-greendark px-5 py-6 text-white lg:flex lg:items-center lg:justify-between lg:px-10 lg:py-10">
     <div class="lg:max-w-xl">
@@ -45,10 +51,10 @@
         <div><div class="text-[18px] font-extrabold text-poly-orange lg:text-[26px]">{{ price_records_count }}+</div><div class="text-[10px] text-white/70 lg:text-[12px]">Prix suivis</div></div>
       </div>
     </div>
-    <span class="absolute -bottom-6 -right-6 text-8xl opacity-15 lg:static lg:text-[180px] lg:opacity-20">🛒</span>
+        <span class="absolute -bottom-6 -right-6 text-8xl opacity-15 lg:static lg:text-[180px] lg:opacity-20">🛒</span>
   </div>
 </section>
-
+{% endif %}
 <!-- ═══ VERTICALES POLYRAAGA (façon Flipkart / Flipkart Minutes) ═══ -->
 <section class="px-4 pt-5 lg:px-8">
   <div class="grid grid-cols-2 gap-3 lg:grid-cols-5 lg:gap-4">
@@ -83,6 +89,31 @@
     🏗️ Achats groupés PolyMeebo (construction) →
   </a>
 </section>
+
+
+{% if recommended_products %}
+<section class="mt-6 px-4 lg:px-8">
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="text-[16px] font-extrabold text-gray-900">
+      {% if is_personalized %}✨ Recommandé pour toi{% else %}🔥 Tendance en ce moment{% endif %}
+    </h2>
+  </div>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+    {% for p in recommended_products %}
+    <a href="{{ p.get_absolute_url }}" class="border border-gray-100 rounded-xl overflow-hidden block">
+      <div class="aspect-square bg-gray-50 flex items-center justify-center">
+        {% if p.main_image %}<img src="{{ p.main_image.image.url }}" class="w-full h-full object-cover">
+        {% else %}<span class="text-3xl opacity-20">📦</span>{% endif %}
+      </div>
+      <div class="p-2.5">
+        <p class="text-[11px] text-gray-700 line-clamp-2 mb-1">{{ p.name }}</p>
+        <p class="text-[13px] font-extrabold text-gray-900">{{ p.price|floatformat:0 }} FCFA</p>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 
 <!-- ═══ VENTES FLASH ═══ -->
 {% if flash_products %}

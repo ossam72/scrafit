@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django.utils.text import slugify
 from django.conf import settings
+from django.utils import timezone
 import uuid
 
 
@@ -494,6 +495,7 @@ class Review(models.Model):
     title       = models.CharField(max_length=200, blank=True)
     comment     = models.TextField()
     is_approved = models.BooleanField(default=False)
+    verified_purchase = models.BooleanField(default=False, verbose_name=_('Achat vérifié'))
     created_at  = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -504,6 +506,21 @@ class Review(models.Model):
 
     def __str__(self):
         return f"{self.user} — {self.product.name} ({self.rating}/5)"
+
+
+class ReviewImage(models.Model):
+    review = models.ForeignKey(Review, on_delete=models.CASCADE, related_name='images')
+    image  = models.ImageField(upload_to='reviews/%Y/%m/')
+
+    class Meta:
+        verbose_name = _("Photo d'avis")
+        verbose_name_plural = _("Photos d'avis")
+
+    def __str__(self):
+        return f"Photo — {self.review}"
+    
+    
+    
 
 
 class Cart(models.Model):
@@ -722,3 +739,103 @@ class GroupDemand(models.Model):
             if product.price:
                 demand.group_price = int(product.price * 0.80)
             demand.save()
+            
+
+class ResellerLink(models.Model):
+    """
+    Lien de revente façon Meesho : N'IMPORTE QUEL utilisateur (pas besoin
+    d'être vendeur) peut générer ce lien pour un produit, le partager sur
+    WhatsApp (sans prix, sans mention de Polyraaga), et toucher une marge
+    quand un client commande via lui.
+    """
+    id         = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    reseller   = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='reseller_links')
+    product    = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='reseller_links')
+    code       = models.CharField(max_length=12, unique=True, editable=False)
+    clicks     = models.PositiveIntegerField(default=0)
+    orders_count = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _('Lien de revente')
+        verbose_name_plural = _('Liens de revente')
+        unique_together = [('reseller', 'product')]
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.reseller} revend {self.product.name} ({self.code})"
+
+    def save(self, *args, **kwargs):
+        if not self.code:
+            import secrets
+            self.code = secrets.token_urlsafe(6).replace('_', '').replace('-', '')[:8]
+        super().save(*args, **kwargs)
+
+
+class Banner(models.Model):
+    """
+    Bannière réutilisable — promo (vente flash, produit en avant) ou
+    éditoriale (annonce, campagne, pub vendeur/marque), gérée entièrement
+    depuis l'admin, sans jamais toucher au code.
+
+    `placement` est un texte libre (« emplacement ») — pas une liste figée.
+    Chaque page choisit quel(s) emplacement(s) elle affiche via
+    {% include 'includes/banners_slot.html' with slot='mon_emplacement' %}.
+    Ça donne une liberté totale : header, milieu de page catégorie, fiche
+    produit, panier, n'importe où — il suffit d'inventer un nom
+    d'emplacement ici et de l'appeler depuis le bon template.
+    """
+    COMMON_PLACEMENTS = [
+        ('home_hero', 'Accueil — grand hero'),
+        ('home_mid', 'Accueil — milieu de page'),
+        ('global_header', 'Partout — bandeau sous le header'),
+        ('category_top', 'Page catégorie — en haut'),
+        ('product_page', 'Fiche produit — sous les infos'),
+        ('cart_page', 'Panier — au-dessus du récapitulatif'),
+    ]
+
+    class Kind(models.TextChoices):
+        PROMO = 'promo', _('Promo / vente flash')
+        EDITORIAL = 'editorial', _('Éditoriale / annonce')
+        SELLER_AD = 'seller_ad', _('Publicité vendeur / marque')
+
+    title      = models.CharField(max_length=150)
+    subtitle   = models.CharField(max_length=250, blank=True)
+    image      = models.ImageField(upload_to='banners/%Y/%m/')
+    link_url   = models.CharField(max_length=300, blank=True, help_text=_('URL relative ou absolue au clic'))
+    cta_label  = models.CharField(max_length=50, blank=True, default=_('Découvrir'))
+    bg_color   = models.CharField(max_length=7, blank=True, default='#2A55E5', help_text=_('Couleur de fond, ex: #2A55E5'))
+
+    placement  = models.CharField(
+        max_length=50, default='home_hero', db_index=True,
+        help_text=_("Emplacement libre — ex: home_hero, product_page, category_top... "
+                    "invente le nom que tu veux, tant que le template correspondant l'appelle.")
+    )
+    kind       = models.CharField(max_length=10, choices=Kind.choices, default=Kind.EDITORIAL)
+    submitted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='submitted_banners',
+        help_text=_('Vendeur/marque à l\'origine de cette pub, le cas échéant')
+    )
+
+    is_active  = models.BooleanField(default=True)
+    order      = models.PositiveIntegerField(default=0)
+    starts_at  = models.DateTimeField(null=True, blank=True)
+    ends_at    = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _('Bannière')
+        verbose_name_plural = _('Bannières')
+        ordering = ['order', '-created_at']
+
+    def __str__(self):
+        return f"{self.title} — {self.placement}"
+
+    def is_live(self):
+        now = timezone.now()
+        if self.starts_at and now < self.starts_at:
+            return False
+        if self.ends_at and now > self.ends_at:
+            return False
+        return self.is_active

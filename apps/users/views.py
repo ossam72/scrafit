@@ -3,7 +3,7 @@ from django.contrib.auth import login, logout, authenticate, get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils import timezone
-
+from django.http import HttpResponse, JsonResponse
 from apps.prices.models import PriceAlert
 from apps.orders.models import Order
 from apps.catalogue.models import Product
@@ -178,3 +178,126 @@ def delete_price_alert(request, alert_id):
     alert.delete()
     messages.success(request, "Alerte supprimée.")
     return redirect('users:my_price_alerts')
+
+# ── PolyRaaga Dot — équivalent Flipkart Plus (fidélité) ──────────
+@login_required
+def polyraaga_dot(request):
+    """Statut de fidélité calculé sur les vraies commandes livrées de l'utilisateur."""
+    from django.db.models import Sum, Count
+    stats = Order.objects.filter(user=request.user, status='delivered').aggregate(
+        total_spent=Sum('total'), order_count=Count('id')
+    )
+    total_spent = stats['total_spent'] or 0
+    order_count = stats['order_count'] or 0
+
+    # Paliers de fidélité (seuils basés sur le montant total dépensé, en FCFA)
+    if total_spent >= 500_000:
+        tier, tier_next, tier_progress = 'Or', None, 100
+    elif total_spent >= 150_000:
+        tier, tier_next, tier_progress = 'Argent', 500_000, int(total_spent / 500_000 * 100)
+    else:
+        tier, tier_next, tier_progress = 'Bronze', 150_000, int(total_spent / 150_000 * 100)
+
+    context = {
+        'total_spent': total_spent,
+        'order_count': order_count,
+        'tier': tier,
+        'tier_next': tier_next,
+        'tier_progress': min(tier_progress, 100),
+        'tier_remaining': max((tier_next or 0) - total_spent, 0) if tier_next else 0,
+    }
+    return render(request, 'users/polyraaga_dot.html', context)
+
+
+# ── Récompenses ────────────────────────────────────────────────
+@login_required
+def rewards(request):
+    """1 point PolyRaaga pour 1 000 FCFA dépensés sur commandes livrées — calcul réel, pas simulé."""
+    from django.db.models import Sum
+    total_spent = Order.objects.filter(
+        user=request.user, status='delivered'
+    ).aggregate(s=Sum('total'))['s'] or 0
+    points = int(total_spent // 1000)
+    orders = Order.objects.filter(user=request.user, status='delivered').order_by('-created_at')[:20]
+    return render(request, 'users/rewards.html', {'points': points, 'orders': orders})
+
+
+# ── Carte cadeau ──────────────────────────────────────────────
+@login_required
+def gift_card(request):
+    """Page carte cadeau — l'achat/envoi réel nécessite un moyen de paiement, pas encore branché."""
+    return render(request, 'users/gift_card.html')
+
+
+# ── Préférences de notification ──────────────────────────────
+@login_required
+def notification_preferences(request):
+    if request.method == 'POST':
+        request.user.notify_email = request.POST.get('notify_email') == '1'
+        request.user.notify_sms = request.POST.get('notify_sms') == '1'
+        request.user.notify_promotions = request.POST.get('notify_promotions') == '1'
+        request.user.notify_order_updates = request.POST.get('notify_order_updates') == '1'
+        request.user.save(update_fields=[
+            'notify_email', 'notify_sms', 'notify_promotions', 'notify_order_updates'
+        ])
+        messages.success(request, 'Préférences de notification mises à jour.')
+        return redirect('users:notification_preferences')
+    return render(request, 'users/notification_preferences.html')
+
+
+# ── Télécharger l'application (PWA) ────────────────────────────
+def download_app(request):
+    return render(request, 'users/download_app.html')
+
+@login_required
+def alerts_list(request):
+    from apps.users.models import Alert
+    alerts = Alert.objects.filter(recipient=request.user)[:50]
+    return render(request, 'users/alerts_list.html', {'alerts': alerts})
+
+
+@login_required
+def alerts_mark_read(request):
+    from apps.users.models import Alert
+    Alert.objects.filter(recipient=request.user, is_read=False).update(is_read=True)
+    return redirect(request.META.get('HTTP_REFERER', '/'))
+
+
+@login_required
+def alerts_dropdown(request):
+    from apps.users.models import Alert
+    alerts = Alert.objects.filter(recipient=request.user)[:8]
+    unread_count = Alert.objects.filter(recipient=request.user, is_read=False).count()
+    return JsonResponse({
+        'unread_count': unread_count,
+        'alerts': [
+            {'id': a.id, 'title': a.title, 'body': a.body, 'link_url': a.link_url,
+             'is_read': a.is_read, 'created_at': a.created_at.strftime('%d/%m %H:%M')}
+            for a in alerts
+        ],
+    })
+
+
+@login_required
+def alert_preferences(request):
+    from apps.users.models import Alert, AlertPreference
+    if request.method == 'POST':
+        for value, _label in Alert.AlertType.choices:
+            AlertPreference.objects.update_or_create(
+                user=request.user, alert_type=value,
+                defaults={
+                    'in_app_enabled': request.POST.get(f'in_app_{value}') == '1',
+                    'whatsapp_enabled': request.POST.get(f'whatsapp_{value}') == '1',
+                }
+            )
+        messages.success(request, 'Préférences d\'alertes mises à jour.')
+        return redirect('users:alert_preferences')
+
+    prefs = {p.alert_type: p for p in AlertPreference.objects.filter(user=request.user)}
+    rows = [
+        {'type': value, 'label': label,
+         'in_app': prefs[value].in_app_enabled if value in prefs else True,
+         'whatsapp': prefs[value].whatsapp_enabled if value in prefs else True}
+        for value, label in Alert.AlertType.choices
+    ]
+    return render(request, 'users/alert_preferences.html', {'rows': rows})

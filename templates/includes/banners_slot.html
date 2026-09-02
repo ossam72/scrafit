@@ -1,0 +1,72 @@
+{% load catalogue_extras %}
+{% get_banners slot as slot_banners %}
+{% if slot_banners %}
+<div class="pr-banner-slot" id="prBannerSlot-{{ slot }}">
+  {% for b in slot_banners %}
+  <a href="{% if b.link_url %}{{ b.link_url }}{% else %}#{% endif %}"
+     class="pr-banner-slide {% if forloop.first %}active{% endif %}"
+     style="background:{{ b.bg_color|default:'#2A55E5' }};">
+    <img src="{{ b.image.url }}" alt="{{ b.title }}">
+    <div class="pr-banner-overlay">
+      <p class="pr-banner-title">{{ b.title }}</p>
+      {% if b.subtitle %}<p class="pr-banner-subtitle">{{ b.subtitle }}</p>{% endif %}
+      {% if b.cta_label %}<span class="pr-banner-cta">{{ b.cta_label }} →</span>{% endif %}
+    </div>
+  </a>
+  {% endfor %}
+  {% if slot_banners|length > 1 %}
+  <div class="pr-banner-dots">
+    {% for b in slot_banners %}<span class="pr-banner-dot {% if forloop.first %}active{% endif %}"></span>{% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+<style>
+  .pr-banner-slot { position: relative; overflow: hidden; border-radius: 14px; }
+  .pr-banner-slide {
+    position: relative; display: block;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  .pr-banner-slide.active { opacity: 1; pointer-events: auto; position: relative; }
+  .pr-banner-slide:not(.active) { position: absolute; inset: 0; }
+  .pr-banner-slide img { width: 100%; display: block; object-fit: cover; max-height: 260px; }
+  .pr-banner-overlay {
+    position: absolute; left: 0; bottom: 0; right: 0;
+    padding: 14px 18px;
+    background: linear-gradient(0deg, rgba(0,0,0,0.55), transparent);
+    color: #fff;
+  }
+  .pr-banner-title { font-size: 16px; font-weight: 800; margin: 0; }
+  .pr-banner-subtitle { font-size: 12px; opacity: 0.9; margin: 2px 0 0; }
+  .pr-banner-cta {
+    display: inline-block; margin-top: 6px;
+    background: #FFE11B; color: #111;
+    font-size: 11px; font-weight: 800;
+    padding: 4px 10px; border-radius: 999px;
+  }
+  .pr-banner-dots { position: absolute; bottom: 8px; right: 14px; display: flex; gap: 5px; z-index: 2; }
+  .pr-banner-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.5); }
+  .pr-banner-dot.active { background: #fff; width: 14px; border-radius: 4px; }
+</style>
+
+{% if slot_banners|length > 1 %}
+<script>
+(function() {
+  const root = document.getElementById('prBannerSlot-{{ slot }}');
+  if (!root) return;
+  const slides = root.querySelectorAll('.pr-banner-slide');
+  const dots = root.querySelectorAll('.pr-banner-dot');
+  if (slides.length < 2) return;
+  let i = 0;
+  setInterval(function() {
+    slides[i].classList.remove('active');
+    dots[i] && dots[i].classList.remove('active');
+    i = (i + 1) % slides.length;
+    slides[i].classList.add('active');
+    dots[i] && dots[i].classList.add('active');
+  }, 5000);
+})();
+</script>
+{% endif %}
+{% endif %}

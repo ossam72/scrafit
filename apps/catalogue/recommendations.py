@@ -90,3 +90,64 @@ def trending_products(city=None, limit=6):
     )
 
     return list(trending)
+
+
+# ──────────────────────────────────────────────────────────────
+# Orchestrateur pour la page d'accueil — combine les deux signaux
+# réels disponibles, du plus fort au plus faible :
+#   1. Achats du client (top_products_for_customer) — signal le plus fort
+#   2. Catégories consultées récemment (ActivityEvent, vues produits) —
+#      utile pour un client qui navigue mais n'a pas encore acheté
+#   3. Tendance générale par popularité (views_count) — repli honnête
+#      pour un visiteur totalement inconnu, jamais un choix arbitraire
+# ──────────────────────────────────────────────────────────────
+
+def get_recommendations(request, limit=8):
+    """
+    Retourne (liste_de_Product, est_personnalisé: bool) pour la page
+    d'accueil. Priorise toujours le signal le plus fiable disponible.
+    """
+    from apps.catalogue.models import Product
+
+    # 1) Signal le plus fort : historique d'achats réel
+    if request.user.is_authenticated:
+        purchased_qs = top_products_for_customer(request.user.id, limit=limit)
+        if len(purchased_qs) >= 4:
+            return purchased_qs, True
+
+    # 2) Signal intermédiaire : catégories consultées récemment (vues)
+    from datetime import timedelta
+    from django.utils import timezone
+    from apps.analytics.models import ActivityEvent
+
+    since = timezone.now() - timedelta(days=60)
+    if request.user.is_authenticated:
+        events = ActivityEvent.objects.filter(
+            user=request.user, event_type=ActivityEvent.EventType.PRODUCT_VIEW, created_at__gte=since,
+        )
+    else:
+        session_key = request.session.session_key
+        events = (
+            ActivityEvent.objects.filter(
+                session_key=session_key, event_type=ActivityEvent.EventType.PRODUCT_VIEW, created_at__gte=since,
+            )
+            if session_key else ActivityEvent.objects.none()
+        )
+
+    category_ids = [e.metadata.get('category_id') for e in events if e.metadata.get('category_id')]
+    already_viewed_ids = {e.metadata.get('product_id') for e in events if e.metadata.get('product_id')}
+
+    if category_ids:
+        from collections import Counter
+        top_categories = [cat for cat, _ in Counter(category_ids).most_common(5)]
+        products = (
+            Product.objects.filter(status='active', category_id__in=top_categories)
+            .exclude(id__in=[pid for pid in already_viewed_ids if pid])
+            .order_by('-views_count')[:limit]
+        )
+        if products.count() >= 4:
+            return list(products), True
+
+    # 3) Repli : tendance réelle par popularité, pas un choix arbitraire
+    trending = Product.objects.filter(status='active').order_by('-views_count')[:limit]
+    return list(trending), False

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Tableau de bord — Temps réel{% endblock %}
+{% block content %}
+<div class="max-w-[1100px] mx-auto px-4 py-6">
+  <h1 class="text-xl font-extrabold text-gray-900 mb-1">Activité en temps réel</h1>
+  <p class="text-[13px] text-gray-500 mb-6">Données réelles — aucun chiffre estimé. Actualisé toutes les 10 secondes.</p>
+
+  <div class="grid grid-cols-3 gap-4 mb-6">
+    <div class="border border-gray-100 rounded-xl p-4">
+      <p class="text-[12px] text-gray-500">🟢 Actifs maintenant</p>
+      <p class="text-[28px] font-extrabold text-green-600" id="activeNow">—</p>
+      <p class="text-[11px] text-gray-400">Fenêtre glissante de 5 min</p>
+    </div>
+    <div class="border border-gray-100 rounded-xl p-4">
+      <p class="text-[12px] text-gray-500">Événements aujourd'hui</p>
+      <p class="text-[28px] font-extrabold text-gray-900" id="eventsToday">—</p>
+    </div>
+    <div class="border border-gray-100 rounded-xl p-4">
+      <p class="text-[12px] text-gray-500">Dernière mise à jour</p>
+      <p class="text-[14px] font-bold text-gray-900" id="lastUpdate">—</p>
+    </div>
+  </div>
+
+  <div class="border border-gray-100 rounded-xl p-5 mb-6">
+    <p class="text-[14px] font-bold text-gray-900 mb-3">Activité par heure (24h)</p>
+    <div id="hourlyChart" style="height:260px"></div>
+  </div>
+
+  <div class="border border-gray-100 rounded-xl p-5 mb-6">
+    <p class="text-[14px] font-bold text-gray-900 mb-1">Rétention par cohorte</p>
+    <p class="text-[12px] text-gray-500 mb-3">% d'utilisateurs revenus chaque semaine suivant leur inscription.</p>
+    <div id="retentionChart" style="height:280px"></div>
+  </div>
+
+  <div class="border border-gray-100 rounded-xl p-5">
+    <p class="text-[14px] font-bold text-gray-900 mb-3">Répartition des événements (aujourd'hui)</p>
+    <div id="eventTypesChart" style="height:220px"></div>
+  </div>
+</div>
+
+<script>
+async function refreshDashboard() {
+  try {
+    const res = await fetch("{% url 'analytics-realtime' %}", { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+    const data = await res.json();
+    document.getElementById('activeNow').textContent = data.active_now !== null ? data.active_now : 'N/D';
+    document.getElementById('eventsToday').textContent = data.events_today_total;
+    document.getElementById('lastUpdate').textContent = new Date(data.generated_at).toLocaleTimeString('fr-FR');
+
+    Plotly.newPlot('hourlyChart', [{
+      x: data.hourly_activity.map(h => h.hour), y: data.hourly_activity.map(h => h.count),
+      type: 'bar', marker: { color: '#2A55E5' }
+    }], { margin: { t: 10, r: 10, b: 40, l: 40 }, yaxis: { title: 'Événements' }, plot_bgcolor: '#fafafa', paper_bgcolor: '#fff', font: { size: 11 } }, { responsive: true });
+
+    const retentionTraces = data.retention_curve.map(cohort => ({
+      x: cohort.retention_pct.map((_, w) => 'S' + w), y: cohort.retention_pct,
+      name: `Cohorte ${cohort.cohort} (n=${cohort.size})`, type: 'scatter', mode: 'lines+markers',
+    }));
+    Plotly.newPlot('retentionChart', retentionTraces, {
+      margin: { t: 10, r: 10, b: 40, l: 40 }, yaxis: { title: '% revenus', range: [0, 100] },
+      xaxis: { title: 'Semaines depuis inscription' }, plot_bgcolor: '#fafafa', paper_bgcolor: '#fff',
+      legend: { orientation: 'h', y: -0.3 }, font: { size: 11 }
+    }, { responsive: true });
+
+    Plotly.newPlot('eventTypesChart', [{
+      labels: data.events_today_by_type.map(e => e.event_type), values: data.events_today_by_type.map(e => e.count),
+      type: 'pie', marker: { colors: ['#2A55E5', '#FFE11B', '#16a34a', '#e8a020', '#e74c3c', '#9b59b6'] }
+    }], { margin: { t: 10, r: 10, b: 10, l: 10 }, font: { size: 11 } }, { responsive: true });
+  } catch (e) { console.error('Erreur rafraîchissement dashboard:', e); }
+}
+refreshDashboard();
+setInterval(refreshDashboard, 10000);
+</script>
+{% endblock %}

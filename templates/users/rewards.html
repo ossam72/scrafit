@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Mes récompenses{% endblock %}
+
+{% block content %}
+<div class="max-w-[900px] mx-auto px-4 py-8">
+
+  <h1 class="text-xl font-extrabold text-gray-900 mb-1">Mes récompenses</h1>
+  <p class="text-[13px] text-gray-500 mb-6">1 point PolyRaaga gagné tous les 1 000 FCFA dépensés sur tes commandes livrées.</p>
+
+  <div class="bg-[#FFF9DB] border border-[#FFE11B] rounded-2xl p-6 mb-6 flex items-center justify-between">
+    <div>
+      <p class="text-[12px] text-gray-600">Solde de points</p>
+      <p class="text-[28px] font-extrabold text-gray-900">{{ points }} pts</p>
+    </div>
+    <span class="text-3xl">🏆</span>
+  </div>
+
+  <h2 class="font-bold text-[15px] mb-3">Historique des commandes livrées</h2>
+  {% if orders %}
+  <div class="border border-gray-100 rounded-xl divide-y divide-gray-100">
+    {% for order in orders %}
+    <div class="flex items-center justify-between px-4 py-3">
+      <div>
+        <p class="text-[13px] font-semibold text-gray-900">Commande {{ order.reference }}</p>
+        <p class="text-[12px] text-gray-500">{{ order.created_at|date:"d M Y" }}</p>
+      </div>
+      <span class="text-[13px] font-semibold text-green-700">+{{ order.total|floatformat:0|intcomma }} FCFA · +{% widthratio order.total 1000 1 %} pts</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-[13px] text-gray-500">Aucune commande livrée pour l'instant — tes points apparaîtront ici dès ta première livraison.</p>
+  {% endif %}
+
+</div>
+{% endblock %}

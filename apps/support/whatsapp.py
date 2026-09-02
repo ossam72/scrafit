@@ -10,7 +10,7 @@ class WhatsAppClient:
 
     def __init__(self):
 
-        self.token = settings.WHATSAPP_TOKEN
+        self.token = settings.WHATSAPP_ACCESS_TOKEN
 
         self.phone_number_id = (
             settings.WHATSAPP_PHONE_NUMBER_ID

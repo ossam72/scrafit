@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Préférences d'alertes{% endblock %}
+{% block content %}
+<div class="max-w-[600px] mx-auto px-4 py-8">
+  <h1 class="text-xl font-extrabold text-gray-900 mb-1">Préférences d'alertes</h1>
+  <p class="text-[13px] text-gray-500 mb-5">Choisis, pour chaque type d'événement, comment tu veux être prévenu.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="border border-gray-100 rounded-xl divide-y divide-gray-100">
+      {% for row in rows %}
+      <div class="px-4 py-3 flex items-center justify-between">
+        <span class="text-[13px] font-semibold text-gray-900">{{ row.label }}</span>
+        <div class="flex gap-4 text-[12px]">
+          <label class="flex items-center gap-1.5"><input type="checkbox" name="in_app_{{ row.type }}" value="1" {% if row.in_app %}checked{% endif %} class="accent-[#2A55E5]"> Cloche</label>
+          <label class="flex items-center gap-1.5"><input type="checkbox" name="whatsapp_{{ row.type }}" value="1" {% if row.whatsapp %}checked{% endif %} class="accent-[#2A55E5]"> WhatsApp</label>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="submit" class="w-full bg-[#2A55E5] text-white font-extrabold text-[15px] rounded-xl py-3 mt-5">Enregistrer</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,14 +1,40 @@
 {% extends 'base.html' %}
+{% load humanize %}
+
 {% block title %}Commande confirmée{% endblock %}
+
 {% block content %}
-<div class="text-center py-5">
-  <div style="font-size:5rem">✅</div>
-  <h2 class="fw-bold mt-3">Commande confirmée !</h2>
-  <p class="text-muted">Référence : <strong>{{ order.reference }}</strong></p>
-  <p>Total payé : <strong class="text-success">{{ order.total }} FCFA</strong></p>
-  <div class="mt-4 d-flex gap-3 justify-content-center">
-    <a href="{% url 'orders:detail' order.id %}" class="btn btn-scrafit">Voir ma commande</a>
-    <a href="{% url 'catalogue:home' %}" class="btn btn-outline-secondary">Retour à l'accueil</a>
+<div class="max-w-[500px] mx-auto px-4 py-10 text-center">
+
+  <span class="text-6xl">✅</span>
+  <h1 class="text-xl font-extrabold text-gray-900 mt-3">Commande confirmée !</h1>
+  <p class="text-[13px] text-gray-500 mt-1">Référence {{ order.reference }}</p>
+  <p class="text-[22px] font-extrabold text-green-700 mt-2">{{ order.total|floatformat:0|intcomma }} FCFA</p>
+
+  {% if escrow_code %}
+  <div class="bg-[#FFF9DB] border-2 border-[#FFE11B] rounded-2xl p-6 mt-6">
+    <p class="text-[13px] font-bold text-gray-900 mb-2">🔑 Ton code de confirmation</p>
+    <p class="text-[36px] font-extrabold tracking-[0.3em] text-gray-900">{{ escrow_code }}</p>
+    <p class="text-[12px] text-gray-600 mt-3">
+      Note bien ce code. Dès que tu as reçu ta commande et qu'elle te convient,
+      reviens sur cette commande et entre ce même code pour libérer le paiement au vendeur.
+      Ce code ne sera plus jamais réaffiché.
+    </p>
   </div>
+  {% elif order.payment_method == 'cash_on_delivery' or not order.paid_at %}
+  <div class="bg-[#E8F5E9] border-2 border-green-200 rounded-2xl p-6 mt-6">
+    <span class="text-3xl">💵</span>
+    <p class="text-[14px] font-bold text-gray-900 mt-2">Prépare {{ order.total|floatformat:0|intcomma }} FCFA en cash</p>
+    <p class="text-[12px] text-gray-600 mt-2">
+      Tu payes uniquement à la réception, en main propre. Rien n'est débité avant ça.
+    </p>
+  </div>
+  {% endif %}
+
+  <div class="mt-6 flex flex-col gap-3">
+    <a href="{% url 'orders:detail' order.id %}" class="bg-[#2A55E5] text-white font-bold text-[14px] rounded-xl py-3">Voir ma commande</a>
+    <a href="{% url 'catalogue:home' %}" class="text-gray-500 text-[13px]">Retour à l'accueil</a>
+  </div>
+
 </div>
 {% endblock %}

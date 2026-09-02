@@ -46,8 +46,18 @@ class Order(models.Model):
     # Montants
     subtotal         = models.DecimalField(max_digits=12, decimal_places=0)
     delivery_fee     = models.DecimalField(max_digits=10, decimal_places=0, default=0)
+    support_amount   = models.DecimalField(max_digits=12, decimal_places=0, default=0,
+                                           verbose_name=_('Soutien étudiant (volontaire)'))
     total            = models.DecimalField(max_digits=12, decimal_places=0)
 
+    # Revente à marge façon Meesho — le compte connecté (order.user) est le
+    # REVENDEUR, pas le client final. delivery_* ci-dessous désigne le client.
+    is_reseller_order = models.BooleanField(default=False, verbose_name=_('Commande de revente'))
+    reseller          = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+                                          null=True, blank=True, related_name='reseller_orders')
+    margin_amount     = models.DecimalField(max_digits=12, decimal_places=0, default=0,
+                                            verbose_name=_('Marge du revendeur'))
+    margin_paid       = models.BooleanField(default=False, verbose_name=_('Marge déjà versée'))
     notes            = models.TextField(blank=True)
     created_at       = models.DateTimeField(auto_now_add=True)
     updated_at       = models.DateTimeField(auto_now=True)

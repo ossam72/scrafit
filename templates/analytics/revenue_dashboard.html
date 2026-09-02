@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Revenus{% endblock %}
+
+{% block content %}
+<div class="max-w-[1000px] mx-auto px-4 py-6">
+
+  <a href="{% url 'dashboard_hub' %}" class="text-[13px] text-gray-500 mb-3 inline-block">← Tableau de bord</a>
+  <h1 class="text-xl font-extrabold text-gray-900 mb-5">Revenus</h1>
+
+  <div class="grid grid-cols-3 gap-4 mb-6">
+    <div class="border border-gray-100 rounded-xl p-4">
+      <p class="text-[12px] text-gray-500">Revenu (30j)</p>
+      <p class="text-[22px] font-extrabold text-gray-900" id="kpiRevenue">—</p>
+      <p class="text-[11px]" id="kpiRevenueChange"></p>
+    </div>
+    <div class="border border-gray-100 rounded-xl p-4">
+      <p class="text-[12px] text-gray-500">Commandes</p>
+      <p class="text-[22px] font-extrabold text-gray-900" id="kpiOrders">—</p>
+    </div>
+    <div class="border border-gray-100 rounded-xl p-4">
+      <p class="text-[12px] text-gray-500">Panier moyen</p>
+      <p class="text-[22px] font-extrabold text-gray-900" id="kpiAvg">—</p>
+    </div>
+  </div>
+
+  <div class="border border-gray-100 rounded-xl p-5 mb-6">
+    <p class="text-[14px] font-bold text-gray-900 mb-3">Revenu par jour</p>
+    <div id="revenueChart" style="height:260px"></div>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="border border-gray-100 rounded-xl p-5">
+      <p class="text-[14px] font-bold text-gray-900 mb-3">Top produits</p>
+      <div id="topProductsChart" style="height:220px"></div>
+    </div>
+    <div class="border border-gray-100 rounded-xl p-5">
+      <p class="text-[14px] font-bold text-gray-900 mb-3">Statuts des commandes</p>
+      <div id="statusChart" style="height:220px"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+async function loadRevenue() {
+  const res = await fetch("{% url 'analytics-dashboard' %}?period=30");
+  const data = await res.json();
+
+  document.getElementById('kpiRevenue').textContent = Math.round(data.overview.revenue).toLocaleString('fr-FR') + ' FCFA';
+  const chg = data.overview.revenue_change_pct;
+  const el = document.getElementById('kpiRevenueChange');
+  el.textContent = (chg >= 0 ? '+' : '') + chg + '% vs période précédente';
+  el.className = chg >= 0 ? 'text-[11px] text-green-600' : 'text-[11px] text-red-600';
+  document.getElementById('kpiOrders').textContent = data.overview.orders_count;
+  document.getElementById('kpiAvg').textContent = Math.round(data.overview.avg_order_value).toLocaleString('fr-FR') + ' FCFA';
+
+  Plotly.newPlot('revenueChart', [{
+    x: data.timeline.map(t => t.date), y: data.timeline.map(t => t.revenue),
+    type: 'scatter', mode: 'lines', fill: 'tozeroy', line: { color: '#2A55E5' }
+  }], { margin: { t: 10, r: 10, b: 40, l: 60 }, plot_bgcolor: '#fafafa', paper_bgcolor: '#fff', font: { size: 11 } }, { responsive: true });
+
+  Plotly.newPlot('topProductsChart', [{
+    x: data.top_products.map(p => p.revenue), y: data.top_products.map(p => p.product_name),
+    type: 'bar', orientation: 'h', marker: { color: '#FFE11B' }
+  }], { margin: { t: 10, r: 10, b: 30, l: 120 }, font: { size: 10 } }, { responsive: true });
+
+  Plotly.newPlot('statusChart', [{
+    labels: data.status_distribution.map(s => s.label), values: data.status_distribution.map(s => s.count),
+    type: 'pie', marker: { colors: ['#2A55E5', '#FFE11B', '#16a34a', '#e8a020', '#e74c3c', '#9b59b6', '#94a3b8'] }
+  }], { margin: { t: 10, r: 10, b: 10, l: 10 }, font: { size: 10 } }, { responsive: true });
+}
+loadRevenue();
+</script>
+{% endblock %}

@@ -9,7 +9,6 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-
 class Wallet(models.Model):
     """Portefeuille électronique (1 par utilisateur)."""
 
@@ -35,7 +34,6 @@ class Wallet(models.Model):
     def __str__(self):
         return f'{self.user} — {self.balance} {self.currency}'
 
-
 class WalletTransaction(models.Model):
     """Trace tout mouvement (dépôt, retrait, séquestre, etc.)."""
 
@@ -52,6 +50,8 @@ class WalletTransaction(models.Model):
         ESCROW_HOLD = 'escrow_hold', _('Blocage séquestre')
         ESCROW_RELEASE = 'escrow_release', _('Libération vers vendeur')
         ESCROW_REFUND = 'escrow_refund', _('Remboursement acheteur')
+        SUPPORT = 'support', _('Soutien étudiant')
+        RESELLER_MARGIN = 'reseller_margin', _('Marge revendeur')
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     sender = models.ForeignKey(
@@ -98,14 +98,13 @@ class WalletTransaction(models.Model):
     def __str__(self):
         return f'{self.kind} {self.amount} ({self.status})'
 
-
 class Escrow(models.Model):
     """Fonds bloqués jusqu'à livraison (code de libération) ou remboursement."""
 
     class Status(models.TextChoices):
         PENDING = 'pending', _('En attente')
         RELEASED = 'released', _('Libéré au vendeur')
-        REFUNDED = 'refunded', _('Remboursé à l’acheteur')
+        REFUNDED = 'refunded', _('Remboursé à l\'acheteur')
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     buyer = models.ForeignKey(

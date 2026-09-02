@@ -90,7 +90,7 @@
         {% if group.status == 'confirmed' %}
         <div class="gbd-confirmed">
           ✅ Seuil atteint ! Ce groupe est confirmé.<br>
-          <small>Les participants seront contactés sous peu.</small>
+          <small>Chaque participant finalise sa commande individuellement ci-dessous.</small>
         </div>
         {% endif %}
 
@@ -133,15 +133,21 @@
         {% endif %}
 
         {% if user.is_authenticated %}
-          {% if already_joined %}
+        {% if already_joined %}
           <div style="background:#e6f7f1;border-radius:10px;padding:12px;text-align:center;margin-bottom:12px;">
             <strong style="color:#1a6b3a;">✓ Vous participez à ce groupement</strong><br>
             <small style="color:#888;">{{ user_participation.quantity }} unité{{ user_participation.quantity|pluralize }}</small>
           </div>
+          {% if group.status == 'confirmed' %}
+          <a href="{% url 'catalogue:group_buy_checkout' group.id %}" class="gbd-join-btn d-block text-center text-decoration-none">
+            💳 Finaliser ma commande — paiement protégé
+          </a>
+          {% else %}
           <form method="post" action="{% url 'catalogue:group_buy_leave' group.id %}">
             {% csrf_token %}
             <button type="submit" class="gbd-leave-btn w-100">Quitter le groupement</button>
           </form>
+          {% endif %}
           {% elif group.is_open %}
           <form method="post" action="{% url 'catalogue:group_buy_join' group.id %}" class="gbd-join-form" id="joinForm">
             {% csrf_token %}

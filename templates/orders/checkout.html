@@ -1,133 +1,143 @@
 {% extends 'base.html' %}
 {% load humanize %}
-{% block title %}Finaliser la commande{% endblock %}
+
+{% block title %}Adresse de livraison{% endblock %}
 
 {% block content %}
-<h2 class="section-title">📦 Finaliser ma commande</h2>
+<div class="max-w-[600px] mx-auto px-4 py-6">
 
-<div class="row g-4">
-  <div class="col-md-7">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="bg-red-50 text-red-700 text-[13px] rounded-lg px-4 py-2.5 mb-4">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
 
-    <!-- Adresses existantes -->
+  <a href="{% url 'catalogue:cart' %}" class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-gray-500 mb-4">
+    ← Retour au panier
+  </a>
+
+    <a href="{% url 'catalogue:cart' %}" class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-gray-500 mb-4">
+    ← Retour au panier
+  </a>
+
+  <div class="flex items-center gap-2 mb-5">
+    <span class="w-6 h-6 rounded-full bg-[#2A55E5] text-white text-[12px] font-bold flex items-center justify-center">1</span>
+    <span class="text-[13px] font-bold text-gray-900">Adresse</span>
+    <span class="flex-1 h-0.5 bg-gray-100"></span>
+    <span class="w-6 h-6 rounded-full bg-gray-100 text-gray-400 text-[12px] font-bold flex items-center justify-center">2</span>
+    <span class="text-[13px] text-gray-400">Récapitulatif</span>
+  </div>
+
+  <h1 class="text-xl font-extrabold text-gray-900 mb-5">Où livrer ta commande ?</h1>
+
+  <form method="post">
+    {% csrf_token %}
+
     {% if addresses %}
-    <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
-      <h5 class="fw-bold mb-3">📍 Mes adresses</h5>
-      <form method="post" id="checkout-form">
-        {% csrf_token %}
-        {% for addr in addresses %}
-        <label class="d-flex gap-3 border rounded-3 p-3 mb-2 w-100" style="cursor:pointer">
-          <input type="radio" name="address_id" value="{{ addr.id }}"
-            {% if addr.is_default %}checked{% endif %} class="mt-1">
-          <div>
-            <strong>{{ addr.label }}</strong>
-            {% if addr.is_default %}<span class="badge bg-success ms-1">Par défaut</span>{% endif %}
-            <div class="text-muted small mt-1">
-              {{ addr.recipient }} · {{ addr.phone }}<br>
-              {{ addr.street }}, {{ addr.city }}
-            </div>
-          </div>
-        </label>
-        {% endfor %}
-
-        <div class="mt-3">
-          <label class="form-label fw-semibold">Note pour le livreur (optionnel)</label>
-          <textarea name="notes" class="form-control" rows="2"
-            placeholder="Près de la mosquée, appeler avant d'arriver..."></textarea>
-        </div>
-
-        <button class="btn btn-scrafit w-100 py-2 mt-3 fw-bold">
-          Confirmer et payer →
-        </button>
-      </form>
+    <p class="text-[14px] font-bold text-gray-900 mb-3">Choisis une adresse</p>
+    <div class="space-y-2.5 mb-5">
+      {% for addr in addresses %}
+      <label class="flex items-start gap-3 border-2 border-gray-100 rounded-xl p-4 cursor-pointer has-[:checked]:border-[#2A55E5] has-[:checked]:bg-[#F0F5FF]">
+        <input type="radio" name="address_id" value="{{ addr.id }}" {% if addr.is_default %}checked{% endif %} class="w-5 h-5 accent-[#2A55E5] mt-0.5">
+        <span class="flex-1">
+          <span class="flex items-center gap-2">
+            <span class="text-[14px] font-bold text-gray-900">{{ addr.label }}</span>
+            {% if addr.is_default %}<span class="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-0.5 rounded-full">Par défaut</span>{% endif %}
+          </span>
+          <span class="block text-[12px] text-gray-500 mt-1">{{ addr.recipient }} · {{ addr.phone }}</span>
+          <span class="block text-[12px] text-gray-500">{{ addr.street }}, {{ addr.city }}</span>
+        </span>
+      </label>
+      {% endfor %}
     </div>
+    <button type="submit" class="w-full bg-[#2A55E5] text-white font-extrabold text-[15px] rounded-xl py-3.5 mb-6">
+      Continuer avec cette adresse →
+    </button>
+    <div class="border-t border-gray-100 my-5"></div>
+    <p class="text-[13px] font-bold text-gray-500 mb-3">Ou utilise une nouvelle adresse</p>
+    {% else %}
+    <p class="text-[14px] font-bold text-gray-900 mb-1">Ton adresse de livraison</p>
     {% endif %}
 
-    <!-- Nouvelle adresse -->
-    <div class="card border-0 shadow-sm rounded-4 p-4">
-      <h5 class="fw-bold mb-3">➕ Nouvelle adresse</h5>
-      <form method="post">
-        {% csrf_token %}
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label class="form-label fw-semibold">Quartier / Rue *</label>
-            <input type="text" name="new_street" class="form-control"
-              placeholder="Secteur 15, Rue 12.45, près de...">
-          </div>
-          <div class="col-md-6">
-            <label class="form-label fw-semibold">Téléphone *</label>
-            <input type="tel" name="new_phone" class="form-control"
-              placeholder="00226 XX XX XX XX">
-          </div>
-          <div class="col-md-6">
-            <label class="form-label fw-semibold">Ville *</label>
-            <select name="new_city" class="form-select">
-              <option value="Ouagadougou">Ouagadougou — 1 000 FCFA</option>
-              <option value="Bobo-Dioulasso">Bobo-Dioulasso — 2 000 FCFA</option>
-              <option value="Koudougou">Koudougou — 2 500 FCFA</option>
-              <option value="Banfora">Banfora — 3 000 FCFA</option>
-              <option value="Ouahigouya">Ouahigouya — 3 000 FCFA</option>
-              <option value="Autre">Autre — 3 000 FCFA</option>
-            </select>
-          </div>
-          <div class="col-md-6">
-            <label class="form-label fw-semibold">Note livreur</label>
-            <input type="text" name="notes" class="form-control"
-              placeholder="Appeler avant d'arriver...">
-          </div>
-          <div class="col-12">
-            <button class="btn btn-scrafit w-100 py-2 fw-bold">
-              Livrer à cette adresse →
-            </button>
-          </div>
-        </div>
-      </form>
+    <button type="button" onclick="pr_useMyLocation()" id="pr-locate-btn"
+            class="w-full flex items-center justify-center gap-2 bg-[#F0F5FF] border-2 border-[#2A55E5] text-[#2A55E5] font-bold text-[13px] rounded-xl py-3 mt-3 mb-4">
+      📍 Utiliser ma position actuelle
+    </button>
+    <p id="pr-locate-status" class="text-[12px] text-gray-500 text-center -mt-2 mb-4 hidden"></p>
+
+    <div class="space-y-3">
+      <input type="text" name="new_street" id="pr-street" placeholder="Quartier / rue / repère"
+             class="w-full border-2 border-gray-100 rounded-xl px-4 py-3 text-[14px] focus:border-[#2A55E5] focus:outline-none">
+      <input type="tel" name="new_phone" placeholder="Téléphone (8 chiffres minimum)"
+             class="w-full border-2 border-gray-100 rounded-xl px-4 py-3 text-[14px] focus:border-[#2A55E5] focus:outline-none">
+      <select name="new_city" id="pr-city"
+              class="w-full border-2 border-gray-100 rounded-xl px-4 py-3 text-[14px] focus:border-[#2A55E5] focus:outline-none bg-white">
+        <option value="Ouagadougou">Ouagadougou — 1 000 FCFA</option>
+        <option value="Bobo-Dioulasso">Bobo-Dioulasso — 2 000 FCFA</option>
+        <option value="Koudougou">Koudougou — 2 500 FCFA</option>
+        <option value="Banfora">Banfora — 3 000 FCFA</option>
+        <option value="Ouahigouya">Ouahigouya — 3 000 FCFA</option>
+        <option value="Autre">Autre ville — 3 000 FCFA</option>
+      </select>
+      <textarea name="notes" rows="2" placeholder="Note pour le livreur (optionnel) — ex: près de la mosquée, appeler avant"
+                class="w-full border-2 border-gray-100 rounded-xl px-4 py-3 text-[14px] focus:border-[#2A55E5] focus:outline-none"></textarea>
     </div>
 
-  </div>
+    <button type="submit" class="w-full bg-[#2A55E5] text-white font-extrabold text-[16px] rounded-xl py-4 mt-5">
+      Continuer →
+    </button>
+  </form>
 
-  <!-- Récapitulatif -->
-  <div class="col-md-5">
-    <div class="cart-total-box sticky-top" style="top:80px">
-      <h5 class="fw-bold mb-3">🧾 Récapitulatif</h5>
-      {% for item in cart.items.all %}
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <div class="small">
-          <span class="fw-semibold">{{ item.product.name }}</span>
-          <span class="text-muted"> × {{ item.quantity }}</span>
-        </div>
-        <span class="fw-semibold">{{ item.subtotal|intcomma }} FCFA</span>
-      </div>
-      {% endfor %}
-      <hr>
-      <div class="d-flex justify-content-between mb-1">
-        <span>Sous-total</span>
-        <strong>{{ cart.total|intcomma }} FCFA</strong>
-      </div>
-      <div class="d-flex justify-content-between mb-1 text-muted small">
-        <span>Livraison</span>
-        <span>Selon la ville</span>
-      </div>
-      <hr>
-      <div class="d-flex justify-content-between fs-5 fw-bold">
-        <span>Total estimé</span>
-        <span class="text-success">{{ cart.total|intcomma }}+ FCFA</span>
-      </div>
-
-      <div class="mt-4 p-3 bg-white rounded-3 border">
-        <div class="small fw-semibold mb-2">Paiements acceptés</div>
-        <div class="d-flex gap-1 flex-wrap">
-          <span class="badge bg-warning text-dark">🟠 Orange Money</span>
-          <span class="badge bg-primary">🔵 Moov Flooz</span>
-          <span class="badge bg-info">💙 Wave</span>
-          <span class="badge bg-secondary">💵 Cash livraison</span>
-        </div>
-      </div>
-
-      <div class="mt-3 p-3 bg-light rounded-3 small text-muted">
-        <i class="fas fa-shield-alt text-success me-1"></i>
-        Paiement 100% sécurisé — Livraison sous 24-48h à Ouagadougou
-      </div>
-    </div>
-  </div>
 </div>
+
+<script>
+async function pr_useMyLocation() {
+  const btn = document.getElementById('pr-locate-btn');
+  const status = document.getElementById('pr-locate-status');
+  if (!navigator.geolocation) {
+    alert("La géolocalisation n'est pas disponible sur ce navigateur.");
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = '📍 Localisation en cours...';
+  status.classList.remove('hidden');
+  status.textContent = 'Récupération de ta position...';
+
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    const { latitude, longitude } = pos.coords;
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`, {
+        headers: { 'Accept-Language': 'fr' }
+      });
+      const data = await res.json();
+      const addr = data.address || {};
+      const streetGuess = [addr.road, addr.suburb, addr.neighbourhood].filter(Boolean).join(', ');
+      const cityGuess = addr.city || addr.town || addr.village || '';
+
+      if (streetGuess) document.getElementById('pr-street').value = streetGuess;
+
+      const citySelect = document.getElementById('pr-city');
+      let matched = false;
+      for (const opt of citySelect.options) {
+        if (cityGuess && opt.value.toLowerCase() === cityGuess.toLowerCase()) {
+          citySelect.value = opt.value;
+          matched = true;
+          break;
+        }
+      }
+      if (!matched && cityGuess) citySelect.value = 'Autre';
+
+      status.textContent = '✅ Position récupérée — vérifie et complète si besoin.';
+    } catch (e) {
+      status.textContent = "Position trouvée, mais l'adresse n'a pas pu être détaillée automatiquement — remplis les champs manuellement.";
+    }
+    btn.disabled = false;
+    btn.textContent = '📍 Utiliser ma position actuelle';
+  }, (err) => {
+    status.textContent = "Impossible de récupérer ta position : " + err.message;
+    btn.disabled = false;
+    btn.textContent = '📍 Utiliser ma position actuelle';
+  });
+}
+</script>
 {% endblock %}

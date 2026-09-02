@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Préférences de notification{% endblock %}
+
+{% block content %}
+<div class="max-w-[700px] mx-auto px-4 py-8">
+
+  <h1 class="text-xl font-extrabold text-gray-900 mb-1">Préférences de notification</h1>
+  <p class="text-[13px] text-gray-500 mb-6">Choisis comment Polyraaga peut te contacter.</p>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="bg-green-50 text-green-800 text-[13px] rounded-lg px-4 py-2 mb-4">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <form method="post" class="border border-gray-100 rounded-xl divide-y divide-gray-100">
+    {% csrf_token %}
+
+    <label class="flex items-center justify-between px-5 py-4 cursor-pointer">
+      <span>
+        <span class="block text-[14px] font-semibold text-gray-900">Notifications par email</span>
+        <span class="block text-[12px] text-gray-500">Confirmations de commande, factures</span>
+      </span>
+      <input type="checkbox" name="notify_email" value="1" {% if request.user.notify_email %}checked{% endif %} class="w-5 h-5 accent-[#2A55E5]">
+    </label>
+
+    <label class="flex items-center justify-between px-5 py-4 cursor-pointer">
+      <span>
+        <span class="block text-[14px] font-semibold text-gray-900">Notifications par SMS</span>
+        <span class="block text-[12px] text-gray-500">Alertes urgentes, codes de livraison</span>
+      </span>
+      <input type="checkbox" name="notify_sms" value="1" {% if request.user.notify_sms %}checked{% endif %} class="w-5 h-5 accent-[#2A55E5]">
+    </label>
+
+    <label class="flex items-center justify-between px-5 py-4 cursor-pointer">
+      <span>
+        <span class="block text-[14px] font-semibold text-gray-900">Suivi de commande</span>
+        <span class="block text-[12px] text-gray-500">Étapes de préparation, expédition, livraison</span>
+      </span>
+      <input type="checkbox" name="notify_order_updates" value="1" {% if request.user.notify_order_updates %}checked{% endif %} class="w-5 h-5 accent-[#2A55E5]">
+    </label>
+
+    <label class="flex items-center justify-between px-5 py-4 cursor-pointer">
+      <span>
+        <span class="block text-[14px] font-semibold text-gray-900">Offres et promotions</span>
+        <span class="block text-[12px] text-gray-500">Ventes flash, réductions, nouveautés</span>
+      </span>
+      <input type="checkbox" name="notify_promotions" value="1" {% if request.user.notify_promotions %}checked{% endif %} class="w-5 h-5 accent-[#2A55E5]">
+    </label>
+
+    <div class="px-5 py-4">
+      <button type="submit" class="bg-[#2A55E5] text-white font-semibold text-[13px] rounded-lg px-5 py-2.5">Enregistrer</button>
+    </div>
+  </form>
+
+</div>
+{% endblock %}

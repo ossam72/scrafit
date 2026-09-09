@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Réserver {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-[500px] mx-auto px-4 py-8">
+  <h1 class="text-[20px] font-extrabold mb-1">Réserver « {{ product.name }} »</h1>
+  <p class="text-[13px] text-gray-500 mb-6">{{ product.price|floatformat:0 }} FCFA / {{ product.unit }}</p>
+
+  <form method="post" class="bg-white rounded-xl border border-gray-100 p-6">
+    {% csrf_token %}
+
+    <label class="text-[12px] text-gray-500 block mb-1">Date souhaitée</label>
+    <input type="date" name="requested_date" required class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-[13px] mb-4">
+
+    {% if addresses %}
+    <label class="text-[12px] text-gray-500 block mb-2">Adresse d'intervention</label>
+    {% for addr in addresses %}
+    <label class="flex items-start gap-2 border border-gray-200 rounded-lg p-3 mb-2">
+      <input type="radio" name="address_id" value="{{ addr.id }}" {% if addr.is_default %}checked{% endif %} class="mt-1">
+      <span class="text-[13px]">{{ addr.street }}, {{ addr.city }}</span>
+    </label>
+    {% endfor %}
+    <p class="text-[12px] text-gray-400 text-center my-2">— ou nouvelle adresse —</p>
+    {% endif %}
+
+    <label class="text-[12px] text-gray-500 block mb-1">Nouvelle adresse (si aucune ci-dessus)</label>
+    <input type="text" name="new_street" placeholder="Rue / secteur" class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-[13px] mb-2">
+    <input type="text" name="new_city" placeholder="Ville" value="Ouagadougou" class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-[13px] mb-2">
+    <input type="tel" name="new_phone" placeholder="Téléphone" class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-[13px] mb-4">
+
+    <button type="submit" class="w-full bg-[#2A55E5] text-white rounded-lg py-3 font-bold text-[14px]">Confirmer la réservation</button>
+  </form>
+</div>
+{% endblock %}

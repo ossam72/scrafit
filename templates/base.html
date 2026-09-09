@@ -314,6 +314,13 @@ function showToast(added, group, errorMsg) {
 }
 
 /* ═══ AJOUT PANIER ═══ */
+function updateCartBadge(count) {
+  var badge = document.getElementById('cartBadge');
+  if (!badge) return;
+  badge.textContent = count;
+  badge.style.display = count > 0 ? 'flex' : 'none';
+}
+
 function addToCartGrid(event, btn) {
   event.preventDefault();
   event.stopPropagation();
@@ -326,12 +333,14 @@ function addToCartGrid(event, btn) {
     body: new URLSearchParams({ quantity: 1 }),
   }).then(function(response) {
     if (response.ok) {
-      btn.classList.add('added');
-      var svg = btn.querySelector('svg');
-      var original = svg.innerHTML;
-      svg.innerHTML = '<path d="M20 6L9 17l-5-5"/>';
-      setTimeout(function() { btn.classList.remove('added'); svg.innerHTML = original; }, 1500);
+      return response.json().then(function(data) { updateCartBadge(data.item_count); });
     }
+  }).then(function() {
+    btn.classList.add('added');
+    var svg = btn.querySelector('svg');
+    var original = svg.innerHTML;
+    svg.innerHTML = '<path d="M20 6L9 17l-5-5"/>';
+    setTimeout(function() { btn.classList.remove('added'); svg.innerHTML = original; }, 1500);
   }).catch(function(err) { console.error(err); });
 }
 </script>

@@ -25,7 +25,6 @@ def checkout(request):
         address_id = request.POST.get('address_id')
         new_street = request.POST.get('new_street', '').strip()
 
-        # Utiliser adresse existante ou créer une nouvelle
         if address_id:
             try:
                 addr = Address.objects.get(id=address_id, user=request.user)
@@ -46,7 +45,6 @@ def checkout(request):
             messages.error(request, 'Veuillez choisir ou entrer une adresse.')
             return redirect('orders:checkout')
 
-        # Vérifier le stock avant de créer la commande
         for item in cart.items.select_related('product'):
             if item.product.stock < item.quantity:
                 messages.error(
@@ -59,6 +57,10 @@ def checkout(request):
         delivery_fee = _calculate_delivery_fee(addr.city)
         subtotal = cart.total
 
+        payment_method = request.POST.get('payment_method', 'orange_money_manual')
+        if payment_method not in ('orange_money_manual', 'cash_on_delivery'):
+            payment_method = 'orange_money_manual'
+
         order = Order.objects.create(
             user=request.user,
             delivery_name=addr.recipient,
@@ -70,6 +72,8 @@ def checkout(request):
             delivery_fee=delivery_fee,
             total=subtotal + delivery_fee,
             notes=request.POST.get('notes', ''),
+            payment_method=payment_method,
+            referrer_search_query=request.session.get('last_search_query', ''),
         )
 
         for item in cart.items.select_related('product'):
@@ -81,36 +85,28 @@ def checkout(request):
                 unit_price=item.product.price,
                 quantity=item.quantity,
             )
-            # Décrémenter stock
             item.product.__class__.objects.filter(pk=item.product.pk).update(
                 stock=item.product.stock - item.quantity
             )
 
         cart.items.all().delete()
+        request.session.pop('last_search_query', None)
         messages.success(request, f'Commande #{order.reference} créée !')
         return redirect('payments:payment', order_id=order.id)
 
     context = {
         'cart': cart,
         'addresses': addresses,
-        'delivery_fees': {
-            'Ouagadougou': 1000,
-            'Bobo-Dioulasso': 2000,
-            'Autre': 3000,
-        }
     }
     return render(request, 'orders/checkout.html', context)
 
 
 def _calculate_delivery_fee(city):
-    fees = {
-        'ouagadougou': 1000,
-        'bobo-dioulasso': 2000,
-        'koudougou': 2500,
-        'banfora': 3000,
-        'ouahigouya': 3000,
-    }
-    return fees.get(city.lower().strip(), 3000)
+    from apps.catalogue.models import ServiceZone
+    zone = ServiceZone.objects.filter(city__iexact=city.strip(), status='approved', is_active=True).first()
+    if zone:
+        return zone.delivery_fee
+    return 3000
 
 
 @login_required
@@ -131,7 +127,6 @@ def order_cancel(request, order_id):
     if order.status == 'pending':
         order.status = 'cancelled'
         order.save(update_fields=['status'])
-        # Remettre le stock
         for item in order.items.all():
             from apps.catalogue.models import Product
             Product.objects.filter(id=item.product_id).update(
@@ -141,7 +136,6 @@ def order_cancel(request, order_id):
     else:
         messages.error(request, 'Cette commande ne peut plus être annulée.')
     return redirect('orders:detail', order_id=order.id)
-
 
 
 # =====================================================
@@ -159,11 +153,6 @@ from .serializers import OrderSerializer, OrderStatusUpdateSerializer
 class OrderViewSet(viewsets.ModelViewSet):
     """
     API REST commandes — dashboard Polyraaga.
-
-    GET    /api/v1/orders/api/orders/            -> liste (filtrable, cherchable, triable)
-    GET    /api/v1/orders/api/orders/<id>/        -> détail
-    PATCH  /api/v1/orders/api/orders/<id>/        -> mise à jour partielle
-    POST   /api/v1/orders/api/orders/<id>/status/ -> changer le statut
     """
 
     queryset = Order.objects.all().prefetch_related('items').select_related('user')
@@ -182,7 +171,6 @@ class OrderViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'])
     def status(self, request, pk=None):
-
         order = self.get_object()
 
         serializer = OrderStatusUpdateSerializer(data=request.data)
@@ -201,16 +189,14 @@ class OrderViewSet(viewsets.ModelViewSet):
 
         order.save()
 
-        # Si on vient de confirmer le paiement, notifier le client sur WhatsApp
         if order.status == Order.Status.CONFIRMED and was_pending_payment:
-
             from apps.support.services.whatsapp_service import WhatsAppService
 
             whatsapp_service = WhatsAppService()
 
             text = (
-                f"✅ Paiement reçu pour votre commande #{order.reference} !\n\n"
-                f"Elle est maintenant en préparation. Merci pour votre confiance 🙏"
+                f"Paiement recu pour votre commande #{order.reference} !\n\n"
+                f"Elle est maintenant en preparation. Merci pour votre confiance"
             )
 
             whatsapp_service.send_message(
@@ -219,3 +205,10 @@ class OrderViewSet(viewsets.ModelViewSet):
             )
 
         return Response(OrderSerializer(order).data)
+
+
+@login_required
+def reserve_service(request, product_id):
+    from apps.catalogue.models import Product
+    product = get_object_or_404(Product, id=product_id, status='active', pilier='service')
+    return render(request, 'orders/reserve_service.html', {'product': product})

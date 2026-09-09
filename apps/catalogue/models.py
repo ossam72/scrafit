@@ -344,7 +344,9 @@ class EssentialCategory(models.Model):
     name        = models.CharField(max_length=120, help_text=_('Ex: Cuisine, Mode, Gaming...'))
     slug        = models.SlugField(unique=True, max_length=140)
     icon        = models.CharField(max_length=50, default='📦',
-                                     help_text=_('Icône emoji ou nom FontAwesome (ex: fa-shopping-cart)'))
+                                     help_text=_('Icône emoji ou nom FontAwesome (ex: fa-shopping-cart) — repli si pas de photo'))
+    image       = models.ImageField(upload_to='categories/essentials/', null=True, blank=True,
+                                     help_text=_('Photo carrée — prioritaire sur l\'icône si renseignée'))
     promo_label = models.CharField(max_length=60, blank=True,
                                     help_text=_("Ex: Jusqu'à -60%, à partir de 800dhs"))
     link_url    = models.CharField(max_length=300, blank=True,
@@ -374,6 +376,21 @@ class EssentialCategory(models.Model):
         if self.category:
             return reverse('catalogue:product_list') + f'?categorie={self.category.slug}'
         return reverse('catalogue:product_list') + f'?categorie={self.slug}'
+    
+    
+
+    def get_target_url(self):
+        if self.link_url:
+            return self.link_url
+        if self.category:
+            return reverse('catalogue:product_list') + f'?categorie={self.category.slug}'
+        return reverse('catalogue:product_list') + f'?categorie={self.slug}'
+
+    @property
+    def image_url(self):
+        if self.image:
+            return self.image.url
+        return None
 
 
 class ServiceZone(models.Model):
@@ -395,6 +412,10 @@ class ServiceZone(models.Model):
     longitude   = models.DecimalField(max_digits=9, decimal_places=6, verbose_name=_('Longitude'))
     radius_km   = models.PositiveIntegerField(default=5, verbose_name=_('Rayon en km'),
                                                help_text=_('Rayon de couverture de la zone'))
+    delivery_fee = models.PositiveIntegerField(default=0, verbose_name=_('Frais de livraison (FCFA)'),
+                                               help_text=_('Tarif de livraison dans cette zone'))
+    free_delivery_threshold = models.PositiveIntegerField(default=0, verbose_name=_('Livraison gratuite dès (FCFA)'),
+                                               help_text=_('0 = pas de seuil, jamais gratuit automatiquement'))
 
     # Statut et gestion
     status      = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
@@ -754,6 +775,7 @@ class ResellerLink(models.Model):
     code       = models.CharField(max_length=12, unique=True, editable=False)
     clicks     = models.PositiveIntegerField(default=0)
     orders_count = models.PositiveIntegerField(default=0)
+    margin     = models.PositiveIntegerField(default=0, verbose_name=_('Marge du revendeur (FCFA)'))
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -839,3 +861,5 @@ class Banner(models.Model):
         if self.ends_at and now > self.ends_at:
             return False
         return self.is_active
+    
+    

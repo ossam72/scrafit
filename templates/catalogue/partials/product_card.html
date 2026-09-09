@@ -1,49 +1,73 @@
 ﻿{% load humanize %}
-<!-- ═══ CARTE PRODUIT — style Flipkart, dégradé gracieux si pas de promo/note ═══ -->
-<a href="{{ product.get_absolute_url }}"
-   class="group relative block bg-white rounded-xl border border-gray-100 hover:shadow-lg transition-shadow duration-200 overflow-hidden">
+<div x-data="{ qty: 0 }" class="group relative bg-white rounded-xl border border-gray-100 hover:shadow-lg transition-shadow duration-200 overflow-hidden">
+  <a href="{{ product.get_absolute_url }}" class="block">
+    <div class="relative bg-gray-50 aspect-square rounded-t-xl overflow-hidden">
+      {% if product.main_image %}
+      <img src="{{ product.main_image.image.url }}" alt="{{ product.name }}"
+           class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+           loading="lazy" decoding="async">
+      {% else %}
+      <div class="w-full h-full flex items-center justify-center text-4xl opacity-20">📦</div>
+      {% endif %}
 
-  <div class="relative bg-gray-50 aspect-square rounded-t-xl overflow-hidden">
-    {% if product.main_image %}
-    <img src="{{ product.main_image.image.url }}" alt="{{ product.name }}"
-         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-         loading="lazy" decoding="async">
-    {% else %}
-    <div class="w-full h-full flex items-center justify-center text-4xl opacity-20">📦</div>
-    {% endif %}
+      {% if product.is_on_sale %}
+      <span class="absolute top-2 left-2 bg-green-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
+        -{{ product.discount_percent }}%
+      </span>
+      {% endif %}
 
-    {% if product.is_on_sale %}
-    <span class="absolute top-2 left-2 bg-green-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
-      -{{ product.discount_percent }}%
-    </span>
-    {% endif %}
-
-    {% if product.avg_rating %}
-    <span class="absolute bottom-2 left-2 bg-green-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5">
-      {{ product.avg_rating }} ★
-    </span>
-    {% endif %}
-
-    <button type="button"
-            data-product-id="{{ product.id }}"
-            onclick="addToCartGrid(event, this)"
-            class="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-white border-2 border-green-600 text-green-700 font-bold text-sm flex items-center justify-center shadow-md hover:bg-green-50 transition-colors z-10">
-      +
-    </button>
-  </div>
-
-  <div class="px-2.5 pb-2.5 pt-2">
-    <p class="text-[12px] text-gray-800 leading-snug line-clamp-2 min-h-[2.2em]">{{ product.name }}</p>
-
-    {% if product.unit %}
-    <p class="text-[10px] text-gray-400 mt-0.5">{{ product.unit }}</p>
-    {% endif %}
-
-    <div class="flex items-baseline gap-1.5 mt-1 flex-wrap">
-      <span class="text-[13px] font-bold text-gray-900">{{ product.price|intcomma }} FCFA</span>
-      {% if product.compare_price %}
-      <span class="text-[10px] text-gray-400 line-through">{{ product.compare_price|intcomma }}</span>
+      {% if product.avg_rating %}
+      <span class="absolute bottom-2 left-2 bg-green-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5">
+        {{ product.avg_rating }} ★
+      </span>
       {% endif %}
     </div>
+    <div class="px-2.5 pb-2.5 pt-2">
+      <p class="text-[12px] text-gray-800 leading-snug line-clamp-2 min-h-[2.2em]">{{ product.name }}</p>
+      {% if product.unit %}<p class="text-[10px] text-gray-400 mt-0.5">{{ product.unit }}</p>{% endif %}
+      <div class="flex items-baseline gap-1.5 mt-1 flex-wrap">
+        <span class="text-[13px] font-bold text-gray-900">{{ product.price|intcomma }} FCFA</span>
+        {% if product.compare_price %}
+        <span class="text-[10px] text-gray-400 line-through">{{ product.compare_price|intcomma }}</span>
+        {% endif %}
+      </div>
+    </div>
+  </a>
+
+  <!-- Bouton "+" seul -->
+  <button type="button" x-show="qty === 0" @click.prevent.stop="
+      qty = 1;
+      fetch('{% url 'catalogue:cart_set_qty' product.id %}', {
+        method: 'POST',
+        headers: {'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value, 'X-Requested-With': 'XMLHttpRequest'},
+        body: new URLSearchParams({quantity: 1})
+      }).then(r => r.json()).then(d => updateCartBadge(d.item_count));
+    "
+    class="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-white border-2 border-green-600 text-green-700 font-bold text-sm flex items-center justify-center shadow-md hover:bg-green-50 transition-colors z-10">
+    +
+  </button>
+
+  <!-- Stepper -/qty/+ façon Zepto -->
+  <div x-show="qty > 0" x-cloak
+       class="absolute bottom-2 right-2 flex items-center gap-2 bg-[#E8177A] text-white rounded-full px-2.5 py-1 shadow-md z-10">
+    <button type="button" @click.prevent.stop="
+        qty = Math.max(0, qty - 1);
+        fetch('{% url 'catalogue:cart_set_qty' product.id %}', {
+          method: 'POST',
+          headers: {'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value, 'X-Requested-With': 'XMLHttpRequest'},
+          body: new URLSearchParams({quantity: qty})
+        }).then(r => r.json()).then(d => updateCartBadge(d.item_count));
+      "
+      class="font-bold text-sm w-4 text-center">−</button>
+    <span class="text-[12px] font-bold w-3 text-center" x-text="qty"></span>
+    <button type="button" @click.prevent.stop="
+        qty = qty + 1;
+        fetch('{% url 'catalogue:cart_set_qty' product.id %}', {
+          method: 'POST',
+          headers: {'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value, 'X-Requested-With': 'XMLHttpRequest'},
+          body: new URLSearchParams({quantity: qty})
+        }).then(r => r.json()).then(d => updateCartBadge(d.item_count));
+      "
+      class="font-bold text-sm w-4 text-center">+</button>
   </div>
-</a>
+</div>

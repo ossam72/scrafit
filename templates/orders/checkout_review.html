@@ -73,16 +73,22 @@
     </p>
   </div>
 
-  <div class="flex gap-1.5 flex-wrap mb-5">
-    <span class="bg-orange-50 text-orange-700 text-[11px] font-semibold px-2 py-1 rounded-full">🟠 Orange Money</span>
-    <span class="bg-blue-50 text-blue-700 text-[11px] font-semibold px-2 py-1 rounded-full">🔵 Moov</span>
-    <span class="bg-cyan-50 text-cyan-700 text-[11px] font-semibold px-2 py-1 rounded-full">🌊 Wave</span>
-    <span class="bg-green-50 text-green-700 text-[11px] font-semibold px-2 py-1 rounded-full">💵 Cash</span>
+    <div class="mb-5">
+    <h3 class="text-[13px] font-bold text-gray-900 mb-2">Moyen de paiement</h3>
+    <label class="flex items-center gap-3 border border-gray-200 rounded-lg p-3 mb-2 cursor-pointer has-[:checked]:border-[#2A55E5] has-[:checked]:bg-blue-50">
+      <input type="radio" name="payment_method" value="orange_money_manual" checked class="w-4 h-4 accent-[#2A55E5]">
+      <span class="text-[13px] font-semibold text-gray-800">🟠 Orange Money — envoi manuel</span>
+    </label>
+    <label class="flex items-center gap-3 border border-gray-200 rounded-lg p-3 cursor-pointer has-[:checked]:border-[#2A55E5] has-[:checked]:bg-blue-50">
+      <input type="radio" name="payment_method" value="cash_on_delivery" class="w-4 h-4 accent-[#2A55E5]">
+      <span class="text-[13px] font-semibold text-gray-800">💵 Paiement à la livraison</span>
+    </label>
   </div>
 
-  <form method="post" action="{% url 'orders:checkout' %}">
+  <form method="post" action="{% url 'orders:checkout' %}" onsubmit="document.getElementById('pmHidden').value = document.querySelector('input[name=payment_method]:checked').value;">
     {% csrf_token %}
     <input type="hidden" name="step" value="review">
+    <input type="hidden" name="payment_method" id="pmHidden" value="orange_money_manual">
     <button type="submit" class="w-full bg-[#2A55E5] text-white font-extrabold text-[16px] rounded-xl py-4">
       Passer la commande →
     </button>

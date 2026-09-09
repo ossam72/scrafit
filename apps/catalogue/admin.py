@@ -4,7 +4,7 @@ from .models import (
     Category, Product, ProductImage, Review,
     Cart, CartItem, GroupBuy, GroupBuyParticipant,
     WishlistItem, GroupDemand, EssentialCategory, 
-    Brand, ResellerLink, Banner
+    Brand, ResellerLink, Banner, ServiceZone
 )
 
 
@@ -98,7 +98,15 @@ class WishlistItemAdmin(admin.ModelAdmin):
 
 @admin.register(EssentialCategory)
 class EssentialCategoryAdmin(admin.ModelAdmin):
-    list_display = ['name', 'promo_label', 'order', 'is_active']
+    list_display = ['thumb', 'name', 'promo_label', 'order', 'is_active']
+    readonly_fields = ['thumb']
+
+    def thumb(self, obj):
+        if obj.image:
+            from django.utils.html import format_html
+            return format_html('<img src="{}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;">', obj.image.url)
+        return obj.icon
+    thumb.short_description = 'Aperçu'
     list_editable = ['order', 'is_active']
     list_filter = ['is_active']
     prepopulated_fields = {'slug': ('name',)}
@@ -140,3 +148,10 @@ class BannerAdmin(admin.ModelAdmin):
             return format_html('<img src="{}" style="width:60px;height:36px;object-fit:cover;border-radius:6px;">', obj.image.url)
         return "—"
     thumb.short_description = 'Aperçu'
+
+
+@admin.register(ServiceZone)
+class ServiceZoneAdmin(admin.ModelAdmin):
+    list_display = ['name', 'city', 'status', 'is_active', 'delivery_fee', 'free_delivery_threshold']
+    list_filter = ['status', 'is_active', 'city']
+    search_fields = ['name', 'city']

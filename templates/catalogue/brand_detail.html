@@ -61,6 +61,29 @@
 
 {% block content %}
 <!-- HERO BOUTIQUE -->
+<div class="max-w-[1400px] mx-auto px-4 -mt-10 relative z-10">
+  <div class="bg-white rounded-xl shadow-md p-5 flex flex-wrap items-center gap-6">
+    <div>
+      <h1 class="text-[20px] font-extrabold text-gray-900">{{ brand.name }}</h1>
+      {% if brand.tagline %}<p class="text-[13px] text-gray-500 mt-0.5">{{ brand.tagline }}</p>{% endif %}
+    </div>
+    <div class="flex items-center gap-6 ml-auto text-center">
+      <div>
+        <div class="text-[18px] font-extrabold text-gray-900">{{ brand.products_count }}</div>
+        <div class="text-[11px] text-gray-500">Produits</div>
+      </div>
+      {% if rating_count %}
+      <div>
+        <div class="text-[18px] font-extrabold text-gray-900">{{ rating_avg|floatformat:1 }} ★</div>
+        <div class="text-[11px] text-gray-500">{{ rating_count }} avis</div>
+      </div>
+      {% endif %}
+      {% if brand.is_official %}
+      <span class="bg-[#e8fff0] text-[#16a34a] text-[12px] font-bold px-3 py-1.5 rounded-full">✓ Boutique vérifiée</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
 <div class="brand-hero" style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('{{ brand.banner_url|default:'' }}'); background-size: cover; background-position: center; height: 300px; display: flex; align-items: center; justify-content: center; color: white; text-align: center;">
   <div class="text-center">
     <div class="brand-logo-big d-flex align-items-center justify-content-center mb-3" style="background:{{ brand.background }}">{{ brand.icon }}</div>

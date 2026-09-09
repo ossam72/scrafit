@@ -1,368 +1,365 @@
 {% extends 'base.html' %}
-{% load humanize %}
+{% load humanize static %}
 
 {% block title %}{{ product.name }}{% endblock %}
 
-{% block extra_css %}
-<style>
-.breadcrumb { font-size:12px; padding:8px 0; background:transparent; }
-.breadcrumb-item a { color:#1a6b3a; text-decoration:none; }
-
-.detail-layout { display:grid; grid-template-columns:1fr 1.2fr 280px; gap:16px; padding:12px 0; }
-@media(max-width:992px){ .detail-layout { grid-template-columns:1fr 1fr; } .delivery-box{display:none;} }
-@media(max-width:576px){ .detail-layout { grid-template-columns:1fr; } }
-
-.photo-box { background:#fff; border-radius:8px; padding:16px; }
-.main-photo { width:100%; height:320px; object-fit:contain; border-radius:6px; background:#fafafa; display:flex; align-items:center; justify-content:center; margin-bottom:12px; border:1px solid #eee; }
-.main-photo img { max-width:100%; max-height:300px; object-fit:contain; }
-.main-photo .no-img { font-size:6rem; opacity:.2; }
-.thumb-row { display:flex; gap:8px; flex-wrap:wrap; }
-.thumb-item { width:60px; height:60px; border:2px solid #eee; border-radius:4px; overflow:hidden; cursor:pointer; }
-.thumb-item.active { border-color:#e8a020; }
-.thumb-item img { width:100%; height:100%; object-fit:cover; }
-
-.info-box { background:#fff; border-radius:8px; padding:20px; }
-.official-badge { background:#e8a020; color:#000; font-size:10px; font-weight:800; padding:2px 8px; border-radius:3px; display:inline-block; margin-bottom:8px; }
-.product-title { font-size:1.2rem; font-weight:700; color:#222; margin-bottom:6px; line-height:1.4; }
-.brand-line { font-size:12px; color:#888; margin-bottom:12px; }
-.brand-line a { color:#1a6b3a; text-decoration:none; font-weight:600; }
-.price-section { margin-bottom:14px; padding:12px; background:#fff9f0; border-radius:6px; border:1px solid #fce8c0; }
-.price-main { font-size:1.8rem; font-weight:900; color:#e74c3c; }
-.price-main .currency { font-size:1rem; vertical-align:super; }
-.price-old-line { font-size:13px; color:#999; }
-.price-old-line .old { text-decoration:line-through; }
-.price-old-line .pct { color:#e74c3c; font-weight:700; margin-left:6px; }
-.stock-line { font-size:12px; margin-top:6px; }
-.in-stock { color:#1a6b3a; font-weight:700; }
-.out-stock { color:#e74c3c; font-weight:700; }
-
-.qty-section { margin-bottom:16px; }
-.qty-label { font-size:13px; font-weight:700; color:#444; margin-bottom:8px; }
-.qty-control { display:flex; align-items:center; gap:0; border:1px solid #ddd; border-radius:4px; width:fit-content; }
-.qty-btn { width:36px; height:36px; background:#f5f5f5; border:none; font-size:1.1rem; font-weight:700; cursor:pointer; }
-.qty-btn:hover { background:#eee; }
-.qty-input { width:50px; height:36px; border:none; border-left:1px solid #ddd; border-right:1px solid #ddd; text-align:center; font-size:14px; font-weight:700; }
-
-.btn-buy-now { width:100%; background:#e8a020; color:#000; border:none; border-radius:4px; padding:14px; font-size:16px; font-weight:900; cursor:pointer; margin-bottom:8px; transition:background .15s; display:flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; }
-.btn-buy-now:hover { background:#ffa500; color:#000; }
-.btn-add-cart-lg { width:100%; background:#fff; color:#1a6b3a; border:2px solid #1a6b3a; border-radius:4px; padding:12px; font-size:14px; font-weight:800; cursor:pointer; margin-bottom:12px; transition:all .15s; display:flex; align-items:center; justify-content:center; gap:8px; }
-.btn-add-cart-lg:hover { background:#1a6b3a; color:#fff; }
-
-.guarantees { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
-.guarantee-item { display:flex; align-items:center; gap:6px; font-size:11px; color:#555; }
-.guarantee-item .gi { font-size:1.2rem; }
-
-.share-line { font-size:12px; color:#888; margin-top:12px; }
-.share-line a { font-size:1.2rem; margin-right:8px; text-decoration:none; }
-
-.delivery-box { background:#fff; border-radius:8px; padding:16px; height:fit-content; }
-.delivery-box h6 { font-size:13px; font-weight:800; color:#222; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #eee; }
-.delivery-option { display:flex; gap:12px; padding:10px 0; border-bottom:1px solid #f5f5f5; }
-.delivery-option:last-child { border-bottom:none; }
-.delivery-option .dicon { font-size:1.4rem; flex-shrink:0; }
-.delivery-option .dtitle { font-size:12px; font-weight:700; color:#222; margin-bottom:2px; }
-.delivery-option .dsub { font-size:11px; color:#888; }
-.delivery-option .dprice { font-size:12px; color:#1a6b3a; font-weight:700; }
-.seller-info { margin-top:12px; padding-top:12px; border-top:1px solid #eee; }
-.seller-info .stitle { font-size:12px; font-weight:700; color:#444; margin-bottom:4px; }
-.seller-badge { background:#e8fff0; color:#1a6b3a; font-size:11px; font-weight:700; padding:3px 8px; border-radius:3px; }
-
-.sticky-buy { display:none; position:fixed; bottom:0; left:0; right:0; background:#fff; padding:10px 16px; box-shadow:0 -2px 10px rgba(0,0,0,.15); z-index:1000; gap: 8px; }
-@media(max-width:768px){ .sticky-buy { display:flex; } }
-
-.price-chart-section { background:#fff; border-radius:8px; padding:20px; margin-top:16px; }
-.price-chart-section h5 { font-size:14px; font-weight:800; color:#222; margin-bottom:12px; padding-bottom:8px; border-bottom:2px solid #1a6b3a; }
-
-.desc-section { background:#fff; border-radius:8px; padding:20px; margin-top:16px; }
-.desc-section h5 { font-size:14px; font-weight:800; margin-bottom:12px; padding-bottom:8px; border-bottom:2px solid #e8a020; }
-
-.similar-section { background:#fff; border-radius:8px; padding:20px; margin-top:16px; }
-.similar-section h5 { font-size:14px; font-weight:800; margin-bottom:12px; padding-bottom:8px; border-bottom:2px solid #e8a020; }
-.similar-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
-@media(max-width:576px){ .similar-grid { grid-template-columns:repeat(2,1fr); } }
-.sim-card { border:1px solid #eee; border-radius:6px; overflow:hidden; cursor:pointer; transition:box-shadow .2s; }
-.sim-card:hover { box-shadow:0 4px 12px rgba(0,0,0,.1); }
-.sim-card img { width:100%; height:120px; object-fit:cover; }
-.sim-card .sim-info { padding:8px; }
-.sim-card .sim-name { font-size:11px; color:#222; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-bottom:4px; }
-.sim-card .sim-price { font-size:13px; font-weight:800; color:#e74c3c; }
-</style>
-{% endblock %}
-
 {% block content %}
-<div class="container">
+<div class="max-w-[1400px] mx-auto px-4 py-3" x-data="productDetail('{{ product.id }}', {{ product.price|default:0 }})">
 
-<nav aria-label="breadcrumb">
-  <ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="{% url 'catalogue:home' %}">Accueil</a></li>
-    <li class="breadcrumb-item"><a href="{% url 'catalogue:product_list' %}">Produits</a></li>
-    <li class="breadcrumb-item"><a href="{% url 'catalogue:product_list' %}?categorie={{ product.category.slug }}">{{ product.category.name }}</a></li>
-    <li class="breadcrumb-item active">{{ product.name|truncatechars:40 }}</li>
-  </ol>
-</nav>
+  <nav class="text-[12px] text-gray-500 py-2">
+    <a href="{% url 'catalogue:home' %}" class="hover:text-[#2A55E5]">Accueil</a>
+    <span class="mx-1">/</span>
+    <a href="{% url 'catalogue:product_list' %}" class="hover:text-[#2A55E5]">Produits</a>
+    <span class="mx-1">/</span>
+    <a href="{% url 'catalogue:product_list' %}?categorie={{ product.category.slug }}" class="hover:text-[#2A55E5]">{{ product.category.name }}</a>
+    <span class="mx-1">/</span>
+    <span class="text-gray-800">{{ product.name|truncatechars:40 }}</span>
+  </nav>
 
-<div class="detail-layout">
+  <div class="grid grid-cols-1 lg:grid-cols-[400px_1fr] gap-5">
 
-  <div class="photo-box">
-    <div class="main-photo" id="mainPhoto">
-      {% if product.main_image %}
-      <img src="{{ product.main_image.image.url }}" alt="{{ product.name }}" id="mainImg">
-      {% else %}
-      <div class="no-img">📦</div>
-      {% endif %}
-    </div>
-    {% if product.images.count > 1 %}
-    <div class="thumb-row">
-      {% for img in product.images.all %}
-      <div class="thumb-item {% if img.is_main %}active{% endif %}" onclick="changePhoto('{{ img.image.url }}', this)">
-        <img src="{{ img.image.url }}" alt="">
-      </div>
-      {% endfor %}
-    </div>
-    {% endif %}
-        <div class="share-line mt-3">
-      <span>Partager :</span>
-      <a href="https://www.facebook.com/sharer/sharer.php?u={{ product_url|urlencode }}" target="_blank" title="Facebook" style="color:#1877f2"><i class="fab fa-facebook"></i></a>
-      <a href="https://wa.me/?text={{ product.name|urlencode }}%20-%20{{ product_url|urlencode }}" target="_blank" title="WhatsApp" style="color:#25d366"><i class="fab fa-whatsapp"></i></a>
-    </div>
-  </div>
-
-  <div class="info-box">
-    <span class="official-badge">✓ Produit vérifié</span>
-    <h1 class="product-title">{{ product.name }}</h1>
-    <div class="brand-line">
-      Vendu par : <strong>{{ product.seller.get_full_name|default:product.seller.username }}</strong>
-      &nbsp;·&nbsp; Catégorie : <a href="{% url 'catalogue:product_list' %}?categorie={{ product.category.slug }}">{{ product.category.name }}</a>
-    </div>
-
-    <div class="price-section">
-      <div class="price-main">
-        <span class="currency">FCFA</span> {{ product.price|intcomma }}
-      </div>
-      {% if product.is_on_sale %}
-      <div class="price-old-line">
-        <span class="old">{{ product.compare_price|intcomma }} FCFA</span>
-        <span class="pct">-{{ product.discount_percent }}%</span>
-      </div>
-      {% endif %}
-      <div class="stock-line">
-        {% if product.stock > 10 %}
-        <span class="in-stock">✓ En stock ({{ product.stock }} disponibles)</span>
-        {% elif product.stock > 0 %}
-        <span style="color:#e8a020;font-weight:700">⚠ Plus que {{ product.stock }} en stock — Commandez vite !</span>
-        {% else %}
-        <span class="out-stock">✗ Rupture de stock</span>
+    <!-- ═══ COLONNE GAUCHE — photo + achat, façon Meesho ═══ -->
+    <div>
+      <div class="bg-white rounded-xl p-4">
+        <div class="h-80 bg-gray-50 rounded-lg border border-gray-100 flex items-center justify-center overflow-hidden mb-3">
+          {% if product.main_image %}
+          <img :src="mainImage" alt="{{ product.name }}" class="max-h-full max-w-full object-contain">
+          {% else %}
+          <span class="text-6xl opacity-20">📦</span>
+          {% endif %}
+        </div>
+        {% if product.images.count > 1 %}
+        <div class="grid grid-cols-4 gap-2">
+          {% for img in product.images.all %}
+          <button type="button" @click="mainImage = '{{ img.image.url }}'"
+                  class="aspect-square rounded-md overflow-hidden border-2"
+                  :class="mainImage === '{{ img.image.url }}' ? 'border-[#FFE11B]' : 'border-gray-100'">
+            <img src="{{ img.image.url }}" class="w-full h-full object-cover" alt="">
+          </button>
+          {% endfor %}
+        </div>
         {% endif %}
       </div>
-    </div>
 
-    {% if product.stock > 0 %}
-    <div class="qty-section">
-      <div class="qty-label">Quantité :</div>
-      <div class="qty-control">
-        <button class="qty-btn" onclick="changeQty(-1)">−</button>
-        <input type="number" class="qty-input" id="qtyInput" value="1" min="1" max="{{ product.stock }}">
-        <button class="qty-btn" onclick="changeQty(1)">+</button>
-      </div>
-    </div>
-
-        <form action="{% url 'catalogue:cart_add' product.id %}" method="post">
-      {% csrf_token %}
-      <input type="hidden" name="quantity" value="1" id="cartQtyBuyNow">
-      <input type="hidden" name="buy_now" value="1">
-      <button type="submit" class="btn-buy-now">
-        <i class="fas fa-bolt"></i> J'achète maintenant
-      </button>
-    </form>
-       <form action="{% url 'catalogue:cart_add' product.id %}" method="post">
-      {% csrf_token %}
-      <input type="hidden" name="quantity" value="1" id="cartQty">
-      <button type="submit" class="btn-add-cart-lg">
-        <i class="fas fa-shopping-cart"></i> Ajouter au panier
-      </button>
-    </form>
-    {% if user.is_authenticated %}
-    <a href="{% url 'catalogue:reseller_share' product.id %}" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#16a34a;color:#fff;border:none;border-radius:4px;padding:12px;font-size:14px;font-weight:800;text-decoration:none;margin-top:8px;">
-      💰 Partager & Gagner une marge
-    </a>
-    {% endif %}
-    {% endif %}
-
-    <div class="guarantees">
-      <div class="guarantee-item"><span class="gi">🔒</span> Paiement sécurisé</div>
-      <div class="guarantee-item"><span class="gi">↩️</span> Retour sous 7 jours</div>
-      <div class="guarantee-item"><span class="gi">✓</span> Produit authentique</div>
-    </div>
-  </div>
-
-  <div class="delivery-box">
-    <h6><i class="fas fa-truck me-2"></i>Livraison & Retours</h6>
-
-    <div class="delivery-option">
-      <span class="dicon">🏍️</span>
-      <div>
-        <div class="dtitle">Livraison moto — Ouagadougou</div>
-        <div class="dsub">Livré sous 24-48h</div>
-        <div class="dprice">1 000 FCFA</div>
-      </div>
-    </div>
-
-    <div class="delivery-option">
-      <span class="dicon">🚌</span>
-      <div>
-        <div class="dtitle">Bus inter-villes</div>
-        <div class="dsub">Bobo, Koudougou, Banfora...</div>
-        <div class="dprice">2 000 - 3 000 FCFA</div>
-      </div>
-    </div>
-
-    <div class="delivery-option">
-      <span class="dicon">🏪</span>
-      <div>
-        <div class="dtitle">Retrait en boutique</div>
-        <div class="dsub">Gratuit — Sur rendez-vous</div>
-        <div class="dprice">Gratuit</div>
-      </div>
-    </div>
-
-    <div class="seller-info">
-      <div class="stitle">Informations sur le vendeur</div>
-      <div style="font-weight:700;font-size:13px;margin:4px 0">{{ product.seller.get_full_name|default:product.seller.username }}</div>
-      <span class="seller-badge">✓ Vendeur vérifié Polyraaga</span>
-    </div>
-
-    <div style="margin-top:12px;padding-top:12px;border-top:1px solid #eee;">
-      <div style="font-size:11px;font-weight:700;color:#444;margin-bottom:6px;">Paiements acceptés</div>
-      <div style="display:flex;gap:4px;flex-wrap:wrap;">
-        <span style="background:#fff3e0;color:#e65100;font-size:10px;font-weight:700;padding:3px 6px;border-radius:3px;">🟠 Orange</span>
-        <span style="background:#e3f2fd;color:#1565c0;font-size:10px;font-weight:700;padding:3px 6px;border-radius:3px;">🔵 Moov</span>
-        <span style="background:#e1f5fe;color:#0277bd;font-size:10px;font-weight:700;padding:3px 6px;border-radius:3px;">💙 Wave</span>
-      </div>
-    </div>
-  </div>
-
-</div>
-
-{% if chart_data %}
-<div class="price-chart-section">
-  <h5><i class="fas fa-chart-line me-2" style="color:#1a6b3a"></i>Évolution des prix sur les marchés locaux</h5>
-  <div id="priceChart" style="height:300px"></div>
-</div>
-{% endif %}
-
-<div class="desc-section">
-  <p style="font-size:14px;color:#444;line-height:1.7">{{ product.description }}</p>
-  <table class="table table-sm table-bordered mt-3" style="font-size:13px">
-    <tr><td class="fw-bold" style="width:40%;background:#f9f9f9">Nom</td><td>{{ product.name }}</td></tr>
-    <tr><td class="fw-bold" style="background:#f9f9f9">Catégorie</td><td>{{ product.category.name }}</td></tr>
-    <tr><td class="fw-bold" style="background:#f9f9f9">Prix</td><td>{{ product.price|intcomma }} FCFA / {{ product.unit }}</td></tr>
-    <tr><td class="fw-bold" style="background:#f9f9f9">Stock disponible</td><td>{{ product.stock }} {{ product.unit }}</td></tr>
-    <tr><td class="fw-bold" style="background:#f9f9f9">Référence (SKU)</td><td>{{ product.sku }}</td></tr>
-  </table>
-</div>
-
-{% load catalogue_extras %}
-{% get_banners 'product_page' as product_page_banners %}
-{% if product_page_banners %}
-<div class="desc-section">
-  {% include 'includes/banners_slot.html' with slot='product_page' %}
-</div>
-{% endif %}
-
-{% if can_review %}
-<div class="desc-section">
-  <h5><i class="fas fa-pen me-2" style="color:#e8a020"></i>Laisse ton avis</h5>
-  <form method="post" action="{% url 'catalogue:submit_review' product.id %}" enctype="multipart/form-data">
-    {% csrf_token %}
-    <div id="starPicker" style="font-size:28px;color:#ddd;margin-bottom:12px;cursor:pointer;">
-      {% for i in "12345"|make_list %}<span class="star-pick" data-val="{{ forloop.counter }}">★</span>{% endfor %}
-    </div>
-    <input type="hidden" name="rating" id="ratingInput" value="5">
-    <textarea name="comment" rows="3" placeholder="Qu'as-tu pensé de ce produit ?" required
-              style="width:100%;border:1px solid #ddd;border-radius:6px;padding:10px;font-size:13px;margin-bottom:10px;"></textarea>
-    <input type="file" name="photos" accept="image/*" multiple style="font-size:12px;margin-bottom:12px;display:block;">
-    <button type="submit" class="btn-add-cart-lg" style="max-width:220px;">Publier mon avis</button>
-  </form>
-</div>
-{% endif %}
-
-{% if rating_count %}
-<div class="desc-section">
-  <h5><i class="fas fa-star me-2" style="color:#e8a020"></i>Avis clients</h5>
-
-  <div style="display:flex;gap:24px;flex-wrap:wrap;padding:12px 0 20px;">
-    <div style="text-align:center;flex-shrink:0;">
-      <div style="font-size:2.5rem;font-weight:900;color:#222;line-height:1;">{{ rating_avg|floatformat:1 }}</div>
-      <div style="color:#e8a020;font-size:16px;margin:4px 0;">{% for i in "12345"|make_list %}{% if forloop.counter <= rating_avg|floatformat:0|add:0 %}★{% else %}☆{% endif %}{% endfor %}</div>
-      <div style="font-size:12px;color:#888;">{{ rating_count }} avis</div>
-    </div>
-    <div style="flex:1;min-width:200px;">
-      {% for row in rating_breakdown %}
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-        <span style="font-size:11px;color:#666;width:36px;">{{ row.star }} ★</span>
-        <div style="flex:1;height:8px;background:#f0f0f0;border-radius:4px;overflow:hidden;">
-          <div style="height:100%;background:#e8a020;width:{{ row.pct }}%;"></div>
+      <!-- Boutons sous la photo — pattern Meesho -->
+      {% if product.pilier != 'service' and product.stock > 0 %}
+      <div class="mt-3">
+        <div class="flex items-center gap-2 mb-3 bg-white rounded-xl p-3">
+          <span class="text-[13px] font-semibold text-gray-600">Quantité :</span>
+          <div class="flex items-center border border-gray-200 rounded-md ml-auto">
+            <button type="button" @click="qty = Math.max(1, qty - 1)" class="w-8 h-8 hover:bg-gray-50 font-bold">−</button>
+            <input type="number" x-model.number="qty" min="1" max="{{ product.stock }}" class="w-10 h-8 text-center border-x border-gray-200 text-[13px] font-bold">
+            <button type="button" @click="qty = Math.min({{ product.stock }}, qty + 1)" class="w-8 h-8 hover:bg-gray-50 font-bold">+</button>
+          </div>
         </div>
-        <span style="font-size:11px;color:#888;width:28px;">{{ row.count }}</span>
+        <div class="grid grid-cols-2 gap-3">
+          <form action="{% url 'catalogue:cart_add' product.id %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="quantity" :value="qty">
+            <button type="submit" class="w-full border-2 border-[#2A55E5] text-[#2A55E5] rounded-lg py-3 text-[14px] font-bold flex items-center justify-center gap-2 hover:bg-blue-50">
+              <i class="fas fa-shopping-cart"></i> Ajouter au panier
+            </button>
+          </form>
+          <form action="{% url 'catalogue:cart_add' product.id %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="quantity" :value="qty">
+            <input type="hidden" name="buy_now" value="1">
+            <button type="submit" class="w-full bg-[#2A55E5] text-white rounded-lg py-3 text-[14px] font-bold hover:bg-[#1e42c4]">
+              Acheter Maintenant
+            </button>
+          </form>
+        </div>
       </div>
-      {% endfor %}
+            {% elif product.pilier == 'service' %}
+      <div class="mt-3 bg-white rounded-xl p-4">
+        <a href="{% url 'orders:reserve_service' product.id %}" class="block w-full bg-[#2A55E5] text-white rounded-lg py-3 text-[14px] font-bold text-center hover:bg-[#1e42c4]">
+          Réserver ce prestataire
+        </a>
+      </div>
+      {% endif %}
+
+      <div class="flex items-center gap-3 mt-3 px-1 text-[12px] text-gray-500">
+        <span>Partager :</span>
+        <a href="https://www.facebook.com/sharer/sharer.php?u={{ product_url|urlencode }}" target="_blank" class="text-[#1877f2] text-lg"><i class="fab fa-facebook"></i></a>
+        <a href="https://wa.me/?text={{ product.name|urlencode }}%20-%20{{ product_url|urlencode }}" target="_blank" class="text-[#25d366] text-lg"><i class="fab fa-whatsapp"></i></a>
+      </div>
+    </div>
+
+    <!-- ═══ COLONNE DROITE — structure Flipkart + fonctionnalité Meesho ═══ -->
+    <div class="bg-white rounded-xl p-5">
+
+      <span class="inline-block bg-[#FFE11B] text-gray-900 text-[10px] font-extrabold px-2 py-1 rounded mb-2">✓ Produit vérifié</span>
+      <h1 class="text-[19px] font-bold text-gray-900 leading-snug mb-1">{{ product.name }}</h1>
+      <div class="text-[12px] text-gray-500 mb-3">
+        Vendu par : <strong class="text-gray-700">{{ product.seller.get_full_name|default:product.seller.username }}</strong>
+        &nbsp;·&nbsp;
+        <a href="{% url 'catalogue:product_list' %}?categorie={{ product.category.slug }}" class="text-[#2A55E5] font-semibold">{{ product.category.name }}</a>
+      </div>
+
+      <div class="mb-4">
+        <div class="flex items-baseline gap-2 flex-wrap">
+          {% if product.is_on_sale %}
+          <span class="bg-[#16a34a] text-white text-[10px] font-bold px-2 py-0.5 rounded">HOT DEAL</span>
+          {% endif %}
+          <span class="text-[26px] font-extrabold text-gray-900">{{ product.price|intcomma }} <span class="text-[14px] font-semibold">FCFA</span></span>
+          {% if product.is_on_sale %}
+          <span class="text-[13px] text-gray-400 line-through">{{ product.compare_price|intcomma }} FCFA</span>
+          <span class="text-[13px] text-[#16a34a] font-bold">-{{ product.discount_percent }}%</span>
+          {% endif %}
+        </div>
+        {% if product.pilier != 'service' %}
+        <div class="text-[12px] mt-1">
+          {% if product.stock > 10 %}
+          <span class="text-[#16a34a] font-semibold">✓ En stock ({{ product.stock }} disponibles)</span>
+          {% elif product.stock > 0 %}
+          <span class="text-[#e8a020] font-semibold">⚠ Plus que {{ product.stock }} en stock</span>
+          {% else %}
+          <span class="text-red-600 font-semibold">✗ Rupture de stock</span>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Livraison — Flipkart -->
+      <div class="border border-gray-100 rounded-lg p-4 mb-4">
+        <h3 class="text-[13px] font-bold text-gray-900 mb-3 flex items-center gap-2"><i class="fas fa-truck text-gray-400"></i> Détails de livraison</h3>
+        <div class="flex items-center gap-2 mb-3">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2A55E5" stroke-width="2" class="flex-shrink-0"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span class="text-[13px] text-gray-700">{{ delivery_zone.name|default:"Renseignez votre ville" }}</span>
+          <button type="button" onclick="polyraagaUseMyLocation()" class="text-[12px] text-[#2A55E5] font-semibold ml-auto">Changer</button>
+        </div>
+        {% if delivery_zone %}
+        <div class="flex items-center gap-2 text-[12px] text-gray-600">
+          <i class="fas fa-clock text-gray-400"></i>
+          Livré sous 24-48h ·
+          {% if delivery_zone.free_delivery_threshold and product.price >= delivery_zone.free_delivery_threshold %}
+          <span class="text-[#16a34a] font-bold">Gratuit</span>
+          {% else %}
+          <span class="text-[#16a34a] font-bold">{{ delivery_zone.delivery_fee|floatformat:0 }} FCFA</span>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- 3 icônes garantie — style Flipkart -->
+      <div class="grid grid-cols-3 gap-2 mb-4 py-3 border-y border-gray-100">
+        <div class="text-center">
+          <i class="fas fa-arrows-rotate text-[#2A55E5] text-xl"></i>
+          <p class="text-[10px] text-gray-600 mt-1 leading-tight">7 jours de<br>remplacement</p>
+        </div>
+        <div class="text-center">
+          <i class="fas fa-money-bill-wave text-[#2A55E5] text-xl"></i>
+          <p class="text-[10px] text-gray-600 mt-1 leading-tight">Cash à la<br>livraison</p>
+        </div>
+        <div class="text-center">
+          <i class="fas fa-shield-halved text-[#2A55E5] text-xl"></i>
+          <p class="text-[10px] text-gray-600 mt-1 leading-tight">Polyraaga<br>Assuré</p>
+        </div>
+      </div>
+
+      <!-- Revendre & Gagner — fonctionnalité Meesho, absente de Flipkart -->
+      {% if user.is_authenticated %}
+      <div class="border border-[#16a34a]/30 bg-[#f0fdf4] rounded-lg p-4 mb-4">
+        <button type="button" @click="resellOpen = !resellOpen" class="flex items-center gap-2 text-[13px] font-bold text-[#166534] w-full text-left">
+          <span class="w-2 h-2 rounded-full bg-[#16a34a]"></span>
+          Revendre & Gagner — Modèle Meesho
+          <i class="fas ml-auto text-[10px]" :class="resellOpen ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+        </button>
+        <div x-show="resellOpen" x-cloak class="mt-3">
+          <div class="grid grid-cols-2 gap-2">
+            <div class="border border-gray-200 rounded-md p-2">
+              <p class="text-[10px] text-gray-400">Prix vendeur</p>
+              <p class="text-[14px] font-extrabold text-gray-900">{{ product.price|floatformat:0 }} FCFA</p>
+            </div>
+            <div class="border border-gray-200 rounded-md p-2">
+              <p class="text-[10px] text-gray-400">Votre marge</p>
+              <input type="number" x-model.number="margin" min="0" step="50" class="w-full text-[14px] font-extrabold border-none p-0 focus:outline-none">
+            </div>
+          </div>
+          <div class="flex justify-between items-center bg-[#166534] text-white rounded-md px-3 py-2 mt-2 text-[13px] font-semibold">
+            <span>Prix client final</span>
+            <strong x-text="clientPriceLabel"></strong>
+          </div>
+          <button type="button" @click="openShareModal()" class="w-full bg-[#16a34a] text-white rounded-md py-2.5 font-bold mt-3 hover:bg-[#128a3e]">
+            📤 Partager maintenant — Catalogue
+          </button>
+          <p class="text-[10px] text-gray-400 text-center mt-1.5">Partage sur WhatsApp / Facebook. Polyraaga livre sans mentionner la marge. Tu encaisses la marge.</p>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Faits saillants — uniquement des champs réels -->
+      <div class="border-t border-gray-100 pt-4 mb-2">
+        <button type="button" @click="specsOpen = !specsOpen" class="flex items-center justify-between w-full text-[13px] font-bold text-gray-900">
+          Faits saillants du produit
+          <i class="fas text-[10px] text-gray-400" :class="specsOpen ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+        </button>
+        <div x-show="specsOpen" x-cloak class="mt-3 text-[13px]">
+          <div class="grid grid-cols-[140px_1fr] gap-y-2">
+            <span class="text-gray-500">Catégorie</span><span class="text-gray-800">{{ product.category.name }}</span>
+            <span class="text-gray-500">{% if product.pilier == 'service' %}Tarif{% else %}Unité{% endif %}</span><span class="text-gray-800">{{ product.unit }}</span>
+            <span class="text-gray-500">Vendeur</span><span class="text-gray-800">{{ product.seller.get_full_name|default:product.seller.username }}</span>
+            {% if product.pilier != 'service' %}
+            <span class="text-gray-500">Référence</span><span class="text-gray-800">{{ product.sku }}</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-gray-100 pt-4">
+        <button type="button" @click="descOpen = !descOpen" class="flex items-center justify-between w-full text-[13px] font-bold text-gray-900">
+          Tous les détails
+          <i class="fas text-[10px] text-gray-400" :class="descOpen ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+        </button>
+        <div x-show="descOpen" x-cloak class="mt-3 text-[13px] text-gray-600 leading-relaxed">
+          {{ product.description|linebreaksbr }}
+        </div>
+      </div>
+
     </div>
   </div>
 
-  {% for review in reviews %}
-  <div style="padding:14px 0;border-bottom:1px solid #f5f5f5">
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
-      <span style="color:#e8a020">{% for i in "12345"|make_list %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
-      <strong style="font-size:13px">{{ review.user.get_full_name|default:review.user.username }}</strong>
-      {% if review.verified_purchase %}
-      <span style="background:#e8fff0;color:#1a6b3a;font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px;">✓ Achat vérifié</span>
-      {% endif %}
-      <span style="font-size:11px;color:#888">{{ review.created_at|date:"d/m/Y" }}</span>
-    </div>
-    {% if review.title %}<div style="font-weight:700;font-size:13px;margin-bottom:4px">{{ review.title }}</div>{% endif %}
-    <p style="font-size:13px;color:#555;margin:0 0 8px">{{ review.comment }}</p>
-    {% if review.images.exists %}
-    <div style="display:flex;gap:6px;flex-wrap:wrap;">
-      {% for img in review.images.all %}
-      <a href="{{ img.image.url }}" target="_blank">
-        <img src="{{ img.image.url }}" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #eee;">
-      </a>
-      {% endfor %}
-    </div>
-    {% endif %}
-  </div>
-  {% endfor %}
-</div>
-{% endif %}
-{% if similar_products %}
-<div class="similar-section">
-  <h5><i class="fas fa-th-large me-2" style="color:#e8a020"></i>Produits similaires</h5>
-  <div class="similar-grid">
-    {% for p in similar_products %}
-    <div class="sim-card" onclick="window.location='{{ p.get_absolute_url }}'">
-      {% if p.main_image %}<img src="{{ p.main_image.image.url }}" alt="{{ p.name }}">
-      {% else %}<div style="height:120px;background:#fafafa;display:flex;align-items:center;justify-content:center;font-size:2.5rem;opacity:.2">📦</div>{% endif %}
-      <div class="sim-info">
-        <div class="sim-name">{{ p.name }}</div>
-        <div class="sim-price">{{ p.price|intcomma }} FCFA</div>
+  <!-- ═══ MODAL PARTAGE ═══ -->
+  <div x-show="shareModal.open" x-cloak class="fixed inset-0 z-[2000] bg-black/50 flex items-end justify-center" @click.self="shareModal.open = false">
+    <div class="bg-white w-full max-w-[480px] rounded-t-2xl p-5 max-h-[85vh] overflow-auto">
+      <div class="flex justify-between items-center">
+        <h4 class="font-extrabold text-[16px]">Partager le catalogue</h4>
+        <button type="button" @click="shareModal.open = false" class="w-8 h-8 rounded-full bg-gray-100">✕</button>
       </div>
+      <p x-show="shareModal.loading" class="text-[13px] text-gray-500 mt-4">Chargement…</p>
+      <div x-show="!shareModal.loading" class="mt-3">
+        <div class="grid grid-cols-3 gap-2">
+          <template x-for="url in shareModal.images" :key="url">
+            <img :src="url" class="w-full aspect-square object-cover rounded-lg">
+          </template>
+        </div>
+        <button type="button" @click="nativeShare()" class="w-full bg-[#16a34a] text-white rounded-xl py-3.5 font-bold mt-4">
+          📲 Partager avec les photos
+        </button>
+        <div class="grid grid-cols-2 gap-3 mt-4">
+          <div class="border border-gray-100 rounded-xl p-3 text-center">
+            <p class="text-[20px] font-extrabold" x-text="shareModal.clicks"></p>
+            <p class="text-[11px] text-gray-500">Vues du lien</p>
+          </div>
+          <div class="border border-gray-100 rounded-xl p-3 text-center">
+            <p class="text-[20px] font-extrabold" x-text="shareModal.orders"></p>
+            <p class="text-[11px] text-gray-500">Ventes réalisées</p>
+          </div>
+        </div>
+        <a :href="shareModal.checkoutUrl" class="block text-center bg-[#2A55E5] text-white font-extrabold rounded-xl py-3.5 mt-4">
+          Un client est intéressé — commander pour lui
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {% if chart_data %}
+  <div class="bg-white rounded-xl p-5 mt-4">
+    <h5 class="text-[14px] font-extrabold border-b-2 border-[#2A55E5] pb-2 mb-3"><i class="fas fa-chart-line mr-2 text-[#2A55E5]"></i>Évolution des prix sur les marchés locaux</h5>
+    <div id="priceChart" style="height:300px"></div>
+  </div>
+  {% endif %}
+
+  {% load catalogue_extras %}
+  {% get_banners 'product_page' as product_page_banners %}
+  {% if product_page_banners %}
+  <div class="bg-white rounded-xl p-5 mt-4">
+    {% include 'includes/banners_slot.html' with slot='product_page' %}
+  </div>
+  {% endif %}
+
+  {% if can_review %}
+  <div class="bg-white rounded-xl p-5 mt-4">
+    <h5 class="text-[14px] font-extrabold border-b-2 border-[#FFE11B] pb-2 mb-3"><i class="fas fa-pen mr-2"></i>Laisse ton avis</h5>
+    <form method="post" action="{% url 'catalogue:submit_review' product.id %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div id="starPicker" class="text-[28px] text-gray-300 mb-3 cursor-pointer">
+        {% for i in "12345"|make_list %}<span class="star-pick" data-val="{{ forloop.counter }}">★</span>{% endfor %}
+      </div>
+      <input type="hidden" name="rating" id="ratingInput" value="5">
+      <textarea name="comment" rows="3" placeholder="Qu'as-tu pensé de ce produit ?" required
+                class="w-full border border-gray-200 rounded-lg p-3 text-[13px] mb-3"></textarea>
+      <input type="file" name="photos" accept="image/*" multiple class="text-[12px] mb-3 block">
+      <button type="submit" class="bg-[#2A55E5] text-white rounded-lg px-5 py-2.5 font-bold text-[13px]">Publier mon avis</button>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if rating_count %}
+  <div class="bg-white rounded-xl p-5 mt-4">
+    <h5 class="text-[14px] font-extrabold border-b-2 border-[#FFE11B] pb-2 mb-3"><i class="fas fa-star mr-2"></i>Évaluations et avis sur les produits</h5>
+    <div class="flex gap-6 flex-wrap py-4">
+      <div class="text-center flex-shrink-0">
+        <div class="text-[2.5rem] font-black leading-none">{{ rating_avg|floatformat:1 }}</div>
+        <div class="text-[#FFB800] text-[16px] my-1">{% for i in "12345"|make_list %}{% if forloop.counter <= rating_avg|floatformat:0|add:0 %}★{% else %}☆{% endif %}{% endfor %}</div>
+        <div class="text-[12px] text-gray-500">{{ rating_count }} avis</div>
+      </div>
+      <div class="flex-1 min-w-[200px]">
+        {% for row in rating_breakdown %}
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-[11px] text-gray-500 w-9">{{ row.star }} ★</span>
+          <div class="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
+            <div class="h-full bg-[#FFB800]" style="width:{{ row.pct }}%"></div>
+          </div>
+          <span class="text-[11px] text-gray-500 w-7">{{ row.count }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% for review in reviews %}
+    <div class="py-3 border-b border-gray-50">
+      <div class="flex items-center gap-2 mb-1 flex-wrap">
+        <span class="text-[#FFB800]">{% for i in "12345"|make_list %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+        <strong class="text-[13px]">{{ review.user.get_full_name|default:review.user.username }}</strong>
+        {% if review.verified_purchase %}
+        <span class="bg-[#e8fff0] text-[#16a34a] text-[10px] font-bold px-1.5 py-0.5 rounded">✓ Achat vérifié</span>
+        {% endif %}
+        <span class="text-[11px] text-gray-400">{{ review.created_at|date:"d/m/Y" }}</span>
+      </div>
+      {% if review.title %}<div class="font-bold text-[13px] mb-1">{{ review.title }}</div>{% endif %}
+      <p class="text-[13px] text-gray-600 mb-2">{{ review.comment }}</p>
+      {% if review.images.exists %}
+      <div class="flex gap-1.5 flex-wrap">
+        {% for img in review.images.all %}
+        <a href="{{ img.image.url }}" target="_blank"><img src="{{ img.image.url }}" class="w-14 h-14 object-cover rounded-md border border-gray-100"></a>
+        {% endfor %}
+      </div>
+      {% endif %}
     </div>
     {% endfor %}
   </div>
-</div>
-{% endif %}
+  {% endif %}
 
-</div>
-
-<div class="sticky-buy">
-  <div style="flex:1">
-    <div style="font-size:11px;color:#888">Prix</div>
-    <div style="font-size:1.1rem;font-weight:900;color:#e74c3c">{{ product.price|intcomma }} FCFA</div>
+  {% if similar_products %}
+  <div class="bg-white rounded-xl p-5 mt-4">
+    <h5 class="text-[14px] font-extrabold border-b-2 border-[#FFE11B] pb-2 mb-3"><i class="fas fa-th-large mr-2"></i>Produits similaires</h5>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      {% for p in similar_products %}
+      <a href="{{ p.get_absolute_url }}" class="border border-gray-100 rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+        {% if p.main_image %}<img src="{{ p.main_image.image.url }}" class="w-full h-28 object-cover" alt="{{ p.name }}">
+        {% else %}<div class="w-full h-28 bg-gray-50 flex items-center justify-center text-4xl opacity-20">📦</div>{% endif %}
+        <div class="p-2">
+          <div class="text-[11px] text-gray-800 line-clamp-2 mb-1">{{ p.name }}</div>
+          <div class="text-[13px] font-extrabold text-gray-900">{{ p.price|intcomma }} FCFA</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
   </div>
-  <form action="{% url 'catalogue:cart_add' product.id %}" method="post" style="flex:1">
+  {% endif %}
+
+</div>
+
+<!-- Barre sticky mobile -->
+<div class="lg:hidden fixed bottom-0 left-0 right-0 bg-white shadow-[0_-2px_10px_rgba(0,0,0,.15)] px-4 py-2.5 flex items-center gap-3 z-[900]">
+  <div class="flex-1">
+    <div class="text-[11px] text-gray-500">Prix</div>
+    <div class="text-[17px] font-black text-gray-900">{{ product.price|intcomma }} FCFA</div>
+  </div>
+  <form action="{% url 'catalogue:cart_add' product.id %}" method="post" class="flex-1">
     {% csrf_token %}<input type="hidden" name="quantity" value="1">
-    <button class="btn-buy-now" style="margin:0;padding:10px">
-      <i class="fas fa-cart-plus"></i> Ajouter
+    <button class="w-full bg-[#2A55E5] text-white rounded-lg py-2.5 font-bold text-[13px]">
+      <i class="fas fa-cart-plus mr-1"></i> Ajouter
     </button>
   </form>
 </div>
@@ -371,28 +368,12 @@
 
 {% block extra_js %}
 <script>
-function changeQty(delta) {
-  const input = document.getElementById('qtyInput');
-  const max = parseInt(input.max);
-  let val = parseInt(input.value) + delta;
-  if(val < 1) val = 1;
-  if(val > max) val = max;
-  input.value = val;
-  document.getElementById('cartQty').value = val;
-}
-
-function changePhoto(url, el) {
-  document.getElementById('mainImg').src = url;
-  document.querySelectorAll('.thumb-item').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-}
-
 document.querySelectorAll('.star-pick').forEach(function(star) {
   star.addEventListener('click', function() {
     const val = parseInt(this.dataset.val);
     document.getElementById('ratingInput').value = val;
     document.querySelectorAll('.star-pick').forEach(function(s) {
-      s.style.color = parseInt(s.dataset.val) <= val ? '#e8a020' : '#ddd';
+      s.style.color = parseInt(s.dataset.val) <= val ? '#FFB800' : '#e5e7eb';
     });
   });
 });
@@ -405,7 +386,7 @@ chartData.forEach(r => {
   markets[r.market].x.push(r.date);
   markets[r.market].y.push(r.price);
 });
-const colors = ['#1a6b3a','#e8a020','#e74c3c','#3498db','#9b59b6'];
+const colors = ['#2A55E5','#FFE11B','#e74c3c','#16a34a','#9b59b6'];
 const traces = Object.entries(markets).map(([name, data], i) => ({
   x: data.x, y: data.y, name: name,
   type: 'scatter', mode: 'lines+markers',
@@ -414,13 +395,72 @@ const traces = Object.entries(markets).map(([name, data], i) => ({
 }));
 Plotly.newPlot('priceChart', traces, {
   margin: {t:20, r:20, b:50, l:70},
-  xaxis: {title:'Date'},
-  yaxis: {title:'Prix (FCFA)'},
-  plot_bgcolor: '#fafafa',
-  paper_bgcolor: '#fff',
-  legend: {orientation:'h', y:-0.25},
-  font: {size: 11}
+  xaxis: {title:'Date'}, yaxis: {title:'Prix (FCFA)'},
+  plot_bgcolor: '#fafafa', paper_bgcolor: '#fff',
+  legend: {orientation:'h', y:-0.25}, font: {size: 11}
 }, {responsive: true});
 {% endif %}
+
+function getCookie(name) {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(';').shift();
+}
+
+function productDetail(productId, basePrice) {
+  return {
+    mainImage: '{% if product.main_image %}{{ product.main_image.image.url }}{% endif %}',
+    qty: 1,
+    resellOpen: false,
+    specsOpen: false,
+    descOpen: false,
+    margin: 0,
+    shareModal: { open: false, loading: true, images: [], clicks: 0, orders: 0, checkoutUrl: '#', whatsappUrl: '#', shareText: '' },
+
+    get clientPriceLabel() {
+      return (basePrice + (this.margin || 0)).toLocaleString('fr-FR') + ' FCFA';
+    },
+
+    openShareModal() {
+      this.shareModal.open = true;
+      this.shareModal.loading = true;
+      fetch(`/produits/${productId}/revendre/marge/`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCookie('csrftoken'), 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `margin=${this.margin || 0}`
+      })
+      .then(res => res.json())
+      .then(() => fetch(`/produits/${productId}/revendre/data/`))
+      .then(res => res.json())
+      .then(data => {
+        this.shareModal.loading = false;
+        this.shareModal.images = data.image_urls;
+        this.shareModal.clicks = data.clicks;
+        this.shareModal.orders = data.orders_count;
+        this.shareModal.checkoutUrl = data.checkout_url;
+        this.shareModal.whatsappUrl = data.whatsapp_url;
+        this.shareModal.shareText = data.share_text;
+      })
+      .catch(() => { this.shareModal.loading = false; });
+    },
+
+    async nativeShare() {
+      try {
+        const files = await Promise.all(this.shareModal.images.map(async (url, i) => {
+          const res = await fetch(url, { mode: 'cors' });
+          const blob = await res.blob();
+          return new File([blob], `photo-${i}.jpg`, { type: blob.type || 'image/jpeg' });
+        }));
+        if (navigator.canShare && navigator.canShare({ files })) {
+          await navigator.share({ files, text: this.shareModal.shareText });
+          return;
+        }
+        throw new Error('Partage de fichiers non supporté');
+      } catch (err) {
+        window.open(this.shareModal.whatsappUrl, '_blank');
+      }
+    }
+  };
+}
 </script>
 {% endblock %}

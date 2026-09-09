@@ -153,21 +153,41 @@
 
 <!-- ═══ TOUS VOS ESSENTIELS ═══ -->
 {% if essentials %}
-<section class="mt-6 px-4 lg:px-8">
-  <h2 class="mb-3 text-[15px] font-bold text-neutral-900 lg:text-[19px]">🛍️ Tous vos essentiels</h2>
-  <div class="grid grid-cols-4 gap-3 lg:grid-cols-8 lg:gap-4">
+<section class="mt-6 px-4">
+  <h2 class="text- font-bold mb-4">🛍️ Tous vos essentiels</h2>
+
+  <div class="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
     {% for cat in essentials %}
-    <a href="{{ cat.get_target_url }}" class="flex flex-col items-center gap-1.5">
-      <div class="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-poly-orange to-yellow-400 text-2xl shadow-sm active:scale-95 transition-transform lg:h-20 lg:w-20 lg:text-3xl lg:hover:shadow-md">
-        {{ cat.icon|default:'📦' }}
+    <a href="{{ cat.get_target_url }}" class="shrink-0 w-28 flex flex-col items-center gap-2 no-underline">
+
+      <!-- MODELE ZEPTO INTEGRE - pas de blanc dedans -->
+      <div class="w-28 h-28 rounded- bg-gradient-to-b from-[#f0f7ff] to-[#e6f0ff] flex items-center justify-center relative overflow-hidden">
+        {% if cat.image %}
+          <img src="{{ cat.image.url }}" alt="{{ cat.name }}"
+               class="w-full h-full object-contain p-2 mix-blend-multiply">
+        {% endif %}
+        <!-- flèche Zepto -->
+        <span class="absolute right-1.5 bottom-1.5 bg-white w-6 h-6 rounded-full shadow flex items-center justify-center text-">↗</span>
       </div>
-      <span class="text-center text-[10px] font-semibold text-neutral-700 lg:text-[12px]">{{ cat.name }}</span>
-      {% if cat.promo_label %}<span class="rounded-full bg-red-600 px-1.5 py-0.5 text-[8px] font-bold text-white">{{ cat.promo_label }}</span>{% endif %}
+
+      <span class="text- font-medium text-black">{{ cat.name }}</span>
     </a>
     {% endfor %}
   </div>
 </section>
 {% endif %}
+
+{# ===== BOUTIQUES OFFICIELLES + STORES - GROS BANNER AVEC ORDER NOW ===== #}
+<section class="mt-6 px-4">
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    {% for banner in banners_home_mid %}
+    <a href="{{ banner.link_url|default:'#' }}" class="relative rounded- overflow-hidden h- bg-gray-100 block">
+      <img src="{{ banner.image.url }}" alt="{{ banner.title }}" class="w-full h-full object-cover">
+      <span class="absolute bottom-2 right-2 bg-black text-white text- font-bold px-3 py-1 rounded-full">ORDER NOW</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
 
 <!-- ═══ BOUTIQUES OFFICIELLES ═══ -->
 {% if brands %}
@@ -262,7 +282,9 @@ function addToCartGrid(e, btn) {
     method: 'POST',
     headers: {'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value, 'X-Requested-With': 'XMLHttpRequest'},
     body: new URLSearchParams({quantity: 1})
-  }).then(() => { btn.textContent = '✓ Ajouté'; setTimeout(() => btn.textContent = 'Ajouter', 1200); });
+  })
+  .then(r => r.json())
+  .then(data => { updateCartBadge(data.item_count); btn.textContent = '✓'; setTimeout(() => btn.textContent = '+', 1200); });
 }
 
 function toggleWish(id, btn, e) {

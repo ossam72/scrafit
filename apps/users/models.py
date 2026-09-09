@@ -45,6 +45,12 @@ class User(AbstractUser):
     notify_promotions    = models.BooleanField(default=True, verbose_name=_('Offres et promotions'))
     notify_order_updates = models.BooleanField(default=True, verbose_name=_('Suivi de commande'))
 
+    shop_name        = models.CharField(max_length=150, blank=True, verbose_name=_('Nom de la boutique'))
+    shop_tagline      = models.CharField(max_length=200, blank=True, verbose_name=_('Slogan'))
+    shop_description = models.TextField(blank=True, verbose_name=_('Description de la boutique'))
+    shop_logo        = models.ImageField(upload_to='sellers/logos/', blank=True, null=True)
+    shop_banner       = models.ImageField(upload_to='sellers/banners/', blank=True, null=True)
+
     created_at          = models.DateTimeField(auto_now_add=True)
     updated_at          = models.DateTimeField(auto_now=True)
 

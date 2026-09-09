@@ -32,4 +32,11 @@ path('produits/<uuid:product_id>/revendre/', views.reseller_share, name='reselle
 path('r/<str:code>/', views.reseller_redirect, name='reseller_redirect'),
 path('mes-reventes/', views.my_resales, name='my_resales'),
 path('produits/<uuid:product_id>/revendre/commander/', views.reseller_checkout, name='reseller_checkout'),
+path('produits/<uuid:product_id>/revendre/data/', views.reseller_share_data, name='reseller_share_data'),
+path('produits/<uuid:product_id>/revendre/marge/', views.reseller_set_margin, name='reseller_set_margin'),
+path('panier/quantite/<uuid:product_id>/', views.cart_set_qty, name='cart_set_qty'),
+path('vendeur/produits/<uuid:product_id>/modifier/', views.product_edit, name='product_edit'),
+path('vendeur/photos/<int:image_id>/supprimer/', views.product_image_delete, name='product_image_delete'),
+path('vendeur/photos/<int:image_id>/principale/', views.product_image_set_main, name='product_image_set_main'),
+path('vendeur/boutique/modifier/', views.seller_shop_update, name='seller_shop_update'),
 ]

@@ -24,6 +24,7 @@ class Order(models.Model):
     user          = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
                                        related_name='orders')
     status        = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    referrer_search_query = models.CharField(max_length=200, blank=True, help_text="Terme recherché qui a mené à cette commande, si connu")
     
     class PaymentMethod(models.TextChoices):
         ORANGE_MONEY_MANUAL = 'orange_money_manual', _('Orange Money')
@@ -94,6 +95,7 @@ class OrderItem(models.Model):
     unit_price     = models.DecimalField(max_digits=12, decimal_places=0)
     quantity       = models.PositiveIntegerField()
     subtotal       = models.DecimalField(max_digits=12, decimal_places=0)
+    requested_date = models.DateField(null=True, blank=True, help_text="Date souhaitée — uniquement pour les services")
 
     class Meta:
         verbose_name = _('Article commandé')

@@ -23,7 +23,7 @@
   </div>
 
   <div class="bg-gray-50 rounded-xl p-4 mb-5">
-    <p class="text-[11px] font-bold text-gray-500 uppercase mb-2">Aperçu du message envoyé (sans prix)</p>
+    <p class="text-[11px] font-bold text-gray-500 uppercase mb-2">Aperçu du message envoyé (sans prix, sans mention de Polyraaga)</p>
     <p class="text-[13px] text-gray-700 whitespace-pre-line">{{ product.name }}
 
 {% if product.category %}Catégorie : {{ product.category.name }}{% endif %}
@@ -31,14 +31,54 @@
 
 {{ product.description|truncatechars:150 }}
 
-Voir les photos : {{ share_url }}
-
 Paiement à la livraison possible. Retours faciles.</p>
   </div>
 
-  <a href="{{ whatsapp_url }}" target="_blank" class="block w-full bg-green-600 text-white text-center font-extrabold text-[15px] rounded-xl py-3.5">
-    📲 Partager maintenant sur WhatsApp
-  </a>
+  <button type="button" id="prNativeShareBtn"
+          class="block w-full bg-green-600 text-white text-center font-extrabold text-[15px] rounded-xl py-3.5">
+    📲 Partager avec les photos
+  </button>
+  <p id="prShareFallbackNote" class="text-[11px] text-gray-400 text-center mt-2 hidden">
+    Ton navigateur ne permet pas le partage direct de photos — télécharge-les ci-dessous puis attache-les toi-même dans WhatsApp.
+  </p>
+
+  {% if product.images.exists %}
+  <div id="prPhotoFallback" class="grid grid-cols-3 gap-2 mt-4 hidden">
+    {% for img in product.images.all %}
+    <a href="{{ img.image.url }}" download target="_blank" class="relative block rounded-lg overflow-hidden border border-gray-100">
+      <img src="{{ img.image.url }}" class="w-full aspect-square object-cover">
+      <span class="absolute bottom-1 right-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded">⬇</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <script>
+  (function() {
+    const PR_SHARE_TEXT = decodeURIComponent("{{ whatsapp_url|slice:'20:' }}");
+    const PR_IMAGE_URLS = [{% for img in product.images.all %}"{{ img.image.url }}"{% if not forloop.last %},{% endif %}{% endfor %}];
+
+    document.getElementById('prNativeShareBtn').addEventListener('click', async () => {
+      try {
+        const files = await Promise.all(PR_IMAGE_URLS.map(async (url, i) => {
+          const res = await fetch(url, { mode: 'cors' });
+          const blob = await res.blob();
+          return new File([blob], `photo-${i}.jpg`, { type: blob.type || 'image/jpeg' });
+        }));
+
+        if (navigator.canShare && navigator.canShare({ files })) {
+          await navigator.share({ files, text: PR_SHARE_TEXT });
+          return;
+        }
+        throw new Error('Partage de fichiers non supporté');
+      } catch (e) {
+        document.getElementById('prShareFallbackNote').classList.remove('hidden');
+        document.getElementById('prPhotoFallback').classList.remove('hidden');
+        window.open("{{ whatsapp_url }}", '_blank');
+      }
+    });
+  })();
+  </script>
 
   <div class="grid grid-cols-2 gap-3 mt-5">
     <div class="border border-gray-100 rounded-xl p-3 text-center">

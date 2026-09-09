@@ -4,6 +4,7 @@ Home, ProductList (avec piliers), ProductDetail, Search, Cart, Seller
 """
 
 from django.shortcuts import render, get_object_or_404, redirect
+from.models import Product, Category, Cart, CartItem, Review, EssentialCategory, Brand, Banner
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Q, F
@@ -16,7 +17,7 @@ from django.contrib.postgres.search import SearchVector, SearchQuery, SearchRank
 from django.urls import reverse
 from decimal import Decimal
 from urllib.parse import quote
-from .models import Product, Category, Cart, CartItem, Review
+from .models import Product, Category, Cart, CartItem, Review, ServiceZone
 from .forms import ProductForm
 from django.db import models
 from .models import GroupBuy, GroupBuyParticipant
@@ -27,7 +28,7 @@ from django.views.decorators.http import require_POST
 from .models import (
     Product, Category, Cart, CartItem, Review,
     WishlistItem, GroupDemand, GroupBuy, GroupBuyParticipant,
-    ProductImage, ResellerLink
+    ProductImage, ResellerLink, ServiceZone
 )
 # ──────────────────────────────────────────────
 # DISCOVERY GRID — "Découvrez par catégorie" façon Amazon
@@ -134,6 +135,12 @@ def home(request):
     essentials = EssentialCategory.objects.filter(is_active=True)[:12]
     brands     = Brand.objects.filter(is_featured=True)[:12]
 
+    # BANNERS ORDER NOW - nouveau
+    banners_mid = Banner.objects.filter(is_active=True, placement='home_mid').order_by('order')[:6]
+    banners_hero = Banner.objects.filter(is_active=True, placement='home_hero').order_by('order')[:3]
+
+    if not banners_mid.exists():
+        banners_mid = None
 
     context = {
         'featured_products':   featured,
@@ -149,6 +156,8 @@ def home(request):
         'products_count':      Product.objects.filter(status='active').count(),
         'markets_count':       MarketSource.objects.filter(is_active=True).count(),
         'price_records_count': PriceRecord.objects.count(),
+        'banners_mid': banners_mid,
+        'banners_hero': banners_hero,
 
     }
     return render(request, 'catalogue/home.html', context)
@@ -168,9 +177,16 @@ def brand_detail(request, slug):
     paginator = Paginator(products, 20)
     page      = paginator.get_page(request.GET.get('page'))
 
+    from django.db.models import Avg, Count
+    rating_data = Review.objects.filter(
+        product__in=brand.products.all(), is_approved=True
+    ).aggregate(avg=Avg('rating'), count=Count('id'))
+
     return render(request, 'catalogue/brand_detail.html', {
-        'brand':    brand,
-        'products': page,
+        'brand':        brand,
+        'products':     page,
+        'rating_avg':   rating_data['avg'],
+        'rating_count': rating_data['count'],
     })
 
 
@@ -293,8 +309,17 @@ def product_detail(request, slug):
     from apps.catalogue.recommendations import get_recommendations
     recommended_products, is_personalized = get_recommendations(request, limit=8)
 
+    
+    delivery_zone = None
+    city = request.session.get('city') or (request.user.city if request.user.is_authenticated else None)
+    if city:
+        delivery_zone = ServiceZone.objects.filter(
+            city__iexact=city, status='approved', is_active=True
+        ).first()
+
     context = {
         'product':          product,
+        'delivery_zone':    delivery_zone,
         'price_records':    price_records,
         'chart_data':       chart_data,
         'reviews':          reviews,
@@ -318,6 +343,9 @@ def search(request):
     products = Product.objects.none()
 
     if query:
+        from apps.analytics.middleware import log_event
+        from apps.analytics.models import ActivityEvent
+        log_event(request, ActivityEvent.EventType.SEARCH, metadata={'query': query})
         search_query = SearchQuery(query, config='french')
         products = Product.objects.filter(status='active').annotate(
             rank=SearchRank('search_vector', search_query)
@@ -359,6 +387,17 @@ def cart_add(request, product_id):
     cart     = get_or_create_cart(request)
     quantity = int(request.POST.get('quantity', 1))
 
+    from apps.analytics.models import ActivityEvent
+    from django.utils import timezone as dj_timezone
+    from datetime import timedelta as dj_timedelta
+    last_search = ActivityEvent.objects.filter(
+        session_key=request.session.session_key or '',
+        event_type='search',
+        created_at__gte=dj_timezone.now() - dj_timedelta(minutes=30),
+    ).order_by('-created_at').first()
+    if last_search:
+        request.session['last_search_query'] = last_search.metadata.get('query', '')
+
     item, created = CartItem.objects.get_or_create(cart=cart, product=product)
     if not created:
         item.quantity += quantity
@@ -375,7 +414,23 @@ def cart_add(request, product_id):
     messages.success(request, f'"{product.name}" ajouté au panier.')
     return redirect('catalogue:cart')
 
+@require_POST
+def cart_set_qty(request, product_id):
+    product = get_object_or_404(Product, pk=product_id, status='active')
+    cart = get_or_create_cart(request)
+    qty = max(0, int(request.POST.get('quantity', 0)))
 
+    item = CartItem.objects.filter(cart=cart, product=product).first()
+    if qty == 0:
+        if item:
+            item.delete()
+    elif item:
+        item.quantity = qty
+        item.save(update_fields=['quantity'])
+    else:
+        CartItem.objects.create(cart=cart, product=product, quantity=qty)
+
+    return JsonResponse({'item_count': cart.item_count, 'product_quantity': qty})
 @require_POST
 def cart_remove(request, item_id):
     cart = get_or_create_cart(request)
@@ -433,18 +488,165 @@ def seller_dashboard(request):
         messages.error(request, 'Accès réservé aux vendeurs.')
         return redirect('catalogue:home')
 
-    products = Product.objects.filter(seller=request.user)
+    from apps.orders.models import Order, OrderItem
+    from apps.analytics.models import ActivityEvent
+    from django.db.models import Sum, Avg, Count
+    from django.utils import timezone
+    from datetime import timedelta
 
-    total_views   = products.aggregate(v=models.Sum('views_count'))['v'] or 0
-    total_revenue = 0
-    total_orders  = 0
+    products = Product.objects.filter(seller=request.user).select_related('category').prefetch_related('images')
+    product_ids = list(products.values_list('id', flat=True))
+
+    total_views = products.aggregate(v=models.Sum('views_count'))['v'] or 0
+
+    delivered_items = OrderItem.objects.filter(product_id__in=product_ids, order__status='delivered')
+    total_revenue = delivered_items.aggregate(r=Sum('subtotal'))['r'] or 0
+
+    all_order_ids = OrderItem.objects.filter(product_id__in=product_ids).values_list('order_id', flat=True).distinct()
+    total_orders = len(all_order_ids)
+
+    open_order_ids = OrderItem.objects.filter(
+        product_id__in=product_ids, order__status__in=['confirmed', 'processing']
+    ).values_list('order_id', flat=True).distinct()
+    open_orders_count = len(open_order_ids)
+
+    recent_order_items = OrderItem.objects.filter(product_id__in=product_ids).select_related('order').order_by('-order__created_at')[:5]
+    pending_order_items = OrderItem.objects.filter(product_id__in=product_ids, order__status__in=['confirmed', 'processing']).select_related('order').order_by('order__created_at')
+    low_stock_products = products.filter(stock__lte=5, stock__gt=0, status='active')
+
+    reseller_links = ResellerLink.objects.filter(product_id__in=product_ids).select_related('reseller', 'product')
+    reseller_clicks = sum(l.clicks for l in reseller_links)
+    reseller_sales = Order.objects.filter(items__product_id__in=product_ids, is_reseller_order=True).distinct().count()
+
+    # ── Indice de qualité listing — formule Polyraaga, pas celle d'Amazon, calculée sur des vrais champs ──
+    active_products = products.filter(status='active')
+    active_count = active_products.count()
+    if active_count:
+        with_photo = active_products.filter(images__isnull=False).distinct().count()
+        with_desc = active_products.exclude(description='').count()
+        in_stock = active_products.filter(stock__gt=0).count()
+        inventory_index = round(((with_photo + with_desc + in_stock) / (active_count * 3)) * 1000)
+    else:
+        inventory_index = 0
+
+    promo_products_count = products.filter(compare_price__isnull=False, status='active').count()
+
+    # ── Avis clients réels ──
+    seller_reviews = Review.objects.filter(product_id__in=product_ids, is_approved=True)
+    feedback_avg = seller_reviews.aggregate(a=Avg('rating'))['a']
+    feedback_count = seller_reviews.count()
+    feedback_positive = seller_reviews.filter(rating__gte=4).count()
+    feedback_negative = seller_reviews.filter(rating__lte=2).count()
+
+    # ── Répartition qualité produit — basée sur les vraies notes, pas un score inventé ──
+    issue_buckets = {
+        'very_poor': seller_reviews.filter(rating=1).values('product').distinct().count(),
+        'poor':      seller_reviews.filter(rating=2).values('product').distinct().count(),
+        'fair':      seller_reviews.filter(rating=3).values('product').distinct().count(),
+        'good':      seller_reviews.filter(rating=4).values('product').distinct().count(),
+        'excellent': seller_reviews.filter(rating=5).values('product').distinct().count(),
+    }
+
+    # ── Sessions / vues de page réelles (30 derniers jours), déjà trackées par le middleware ──
+    since = timezone.now() - timedelta(days=30)
+    product_paths = [p.get_absolute_url() for p in products]
+    sessions_count = ActivityEvent.objects.filter(
+        event_type='page_view', path__in=product_paths, created_at__gte=since
+    ).values('session_key').distinct().count()
+    page_views_30d = ActivityEvent.objects.filter(
+        event_type='page_view', path__in=product_paths, created_at__gte=since
+    ).count()
+        # ── Segments clients réels — nouveaux vs récurrents sur les commandes de CE vendeur ──
+    seller_orders = Order.objects.filter(items__product_id__in=product_ids).distinct()
+    customer_ids = seller_orders.values_list('user_id', flat=True).distinct()
+    total_customers = customer_ids.count()
+
+    new_customers = 0
+    returning_customers = 0
+    for uid in customer_ids:
+        order_count = seller_orders.filter(user_id=uid).count()
+        if order_count == 1:
+            new_customers += 1
+        else:
+            returning_customers += 1
+
+    # ── Recherches réelles (loggées depuis ce soir) — les 5 plus fréquentes sur 30 jours ──
+    from django.db.models import Count as DCount
+    top_searches_raw = (
+        ActivityEvent.objects.filter(event_type='search', created_at__gte=since)
+        .exclude(metadata__query='')
+        .values('metadata__query')
+        .annotate(n=DCount('id'))
+        .order_by('-n')[:5]
+    )
+
+    top_searches = []
+    for row in top_searches_raw:
+        q = row['metadata__query']
+        search_sessions = ActivityEvent.objects.filter(
+            event_type='search', metadata__query=q, created_at__gte=since
+        ).values_list('session_key', 'created_at')
+
+        clicks = 0
+        for session_key, searched_at in search_sessions:
+            if ActivityEvent.objects.filter(
+                event_type='product_view', session_key=session_key,
+                metadata__product_id__in=[str(pid) for pid in product_ids],
+                created_at__gte=searched_at, created_at__lte=searched_at + timedelta(minutes=30),
+            ).exists():
+                clicks += 1
+
+        purchases = Order.objects.filter(
+            referrer_search_query__iexact=q, items__product_id__in=product_ids
+        ).distinct().count()
+
+        top_searches.append({
+            'query': q, 'total': row['n'], 'clicks': clicks, 'purchases': purchases,
+            'click_rate': round(clicks / row['n'] * 100, 1) if row['n'] else 0,
+        })
 
     return render(request, 'catalogue/seller_dashboard.html', {
-        'products':      products,
-        'total_views':   total_views,
-        'total_revenue': total_revenue,
-        'total_orders':  total_orders,
+        'products':            products,
+        'total_views':         total_views,
+        'total_revenue':       total_revenue,
+        'total_orders':        total_orders,
+        'open_orders_count':   open_orders_count,
+        'recent_order_items':  recent_order_items,
+        'pending_order_items': pending_order_items,
+        'low_stock_products':  low_stock_products,
+        'reseller_links':      reseller_links,
+        'reseller_clicks':     reseller_clicks,
+        'reseller_sales':      reseller_sales,
+        'inventory_index':     inventory_index,
+        'promo_products_count': promo_products_count,
+        'feedback_avg':        feedback_avg,
+        'feedback_count':      feedback_count,
+        'feedback_positive':   feedback_positive,
+        'feedback_negative':   feedback_negative,
+        'issue_buckets':       issue_buckets,
+        'sessions_count':      sessions_count,
+        'page_views_30d':      page_views_30d,
+        'total_customers':      total_customers,
+        'new_customers':        new_customers,
+        'returning_customers':  returning_customers,
+        'top_searches':         top_searches,
     })
+
+
+@login_required
+@require_POST
+def seller_shop_update(request):
+    user = request.user
+    user.shop_name = request.POST.get('shop_name', '').strip()
+    user.shop_tagline = request.POST.get('shop_tagline', '').strip()
+    user.shop_description = request.POST.get('shop_description', '').strip()
+    if request.FILES.get('shop_logo'):
+        user.shop_logo = request.FILES['shop_logo']
+    if request.FILES.get('shop_banner'):
+        user.shop_banner = request.FILES['shop_banner']
+    user.save(update_fields=['shop_name', 'shop_tagline', 'shop_description', 'shop_logo', 'shop_banner'])
+    messages.success(request, 'Boutique mise à jour.')
+    return redirect('catalogue:seller_dashboard')
 
 @login_required
 def product_create(request):
@@ -474,6 +676,65 @@ def product_create(request):
     else:
         form = ProductForm()
     return render(request, 'catalogue/product_create.html', {'form': form})
+
+@login_required
+def product_edit(request, product_id):
+    product = get_object_or_404(Product, id=product_id, seller=request.user)
+
+    if request.method == 'POST':
+        form = ProductForm(request.POST, instance=product)
+        if form.is_valid():
+            form.save()
+
+            from .models import ProductImage
+            new_images = request.FILES.getlist('images')
+            existing_count = product.images.count()
+            for index, img_file in enumerate(new_images):
+                ProductImage.objects.create(
+                    product=product,
+                    image=img_file,
+                    is_main=(existing_count == 0 and index == 0),
+                    order=existing_count + index,
+                )
+
+            messages.success(request, f'"{product.name}" mis à jour.')
+            return redirect('catalogue:product_edit', product_id=product.id)
+    else:
+        form = ProductForm(instance=product)
+
+    return render(request, 'catalogue/product_edit.html', {
+        'form': form,
+        'product': product,
+    })
+
+
+@login_required
+@require_POST
+def product_image_delete(request, image_id):
+    from .models import ProductImage
+    image = get_object_or_404(ProductImage, id=image_id, product__seller=request.user)
+    product = image.product
+    was_main = image.is_main
+    image.delete()
+
+    if was_main:
+        next_image = product.images.first()
+        if next_image:
+            next_image.is_main = True
+            next_image.save(update_fields=['is_main'])
+
+    return JsonResponse({'ok': True})
+
+
+@login_required
+@require_POST
+def product_image_set_main(request, image_id):
+    from .models import ProductImage
+    image = get_object_or_404(ProductImage, id=image_id, product__seller=request.user)
+    ProductImage.objects.filter(product=image.product).update(is_main=False)
+    image.is_main = True
+    image.save(update_fields=['is_main'])
+    return JsonResponse({'ok': True})
 
 
 @login_required
@@ -896,11 +1157,15 @@ def reseller_share(request, product_id):
         lines.append(f"Catégorie : {product.category.name}")
     if product.unit:
         lines.append(f"Unité : {product.unit}")
-    lines.append('')
+        lines.append('')
     if product.description:
-        lines.append(product.description[:300])
-    lines.append('')
-    lines.append(f"Voir les photos : {share_url}")
+        import re
+        clean_desc = re.sub(r'\bpolyraaga\b', '', product.description, flags=re.IGNORECASE)
+        clean_desc = re.sub(r'\s+,', ',', clean_desc)
+        clean_desc = re.sub(r',\s*,', ',', clean_desc)
+        clean_desc = re.sub(r'\s{2,}', ' ', clean_desc).strip(' ,.')
+        if clean_desc:
+            lines.append(clean_desc[:300])
     lines.append('')
     lines.append("Paiement à la livraison possible. Retours faciles.")
 
@@ -914,6 +1179,69 @@ def reseller_share(request, product_id):
     }
     return render(request, 'catalogue/reseller_share.html', context)
 
+
+@login_required
+def reseller_share_data(request, product_id):
+    """
+    Même logique que reseller_share, mais retourne du JSON pour le modal
+    au lieu de rendre une page complète — évite un rechargement de page.
+    """
+    product = get_object_or_404(Product, id=product_id, status='active')
+
+    link, _created = ResellerLink.objects.get_or_create(
+        reseller=request.user, product=product
+    )
+
+    lines = [product.name, '']
+    if product.category:
+        lines.append(f"Catégorie : {product.category.name}")
+    if product.unit:
+        lines.append(f"Unité : {product.unit}")
+        lines.append('')
+    if product.description:
+        import re
+        clean_desc = re.sub(r'\bpolyraaga\b', '', product.description, flags=re.IGNORECASE)
+        clean_desc = re.sub(r'\s+,', ',', clean_desc)
+        clean_desc = re.sub(r',\s*,', ',', clean_desc)
+        clean_desc = re.sub(r'\s{2,}', ' ', clean_desc).strip(' ,.')
+        if clean_desc:
+            lines.append(clean_desc[:300])
+    lines.append('')
+    lines.append("Paiement à la livraison possible. Retours faciles.")
+
+    message = '\n'.join(lines)
+
+    return JsonResponse({
+        'product_name': product.name,
+        'image_urls': [img.image.url for img in product.images.all()],
+        'whatsapp_url': f"https://wa.me/?text={quote(message)}",
+        'share_text': message,
+        'clicks': link.clicks,
+        'orders_count': link.orders_count,
+        'checkout_url': reverse('catalogue:reseller_checkout', args=[product.id]),
+    })
+
+
+@login_required
+@require_POST
+def reseller_set_margin(request, product_id):
+    product = get_object_or_404(Product, id=product_id, status='active')
+    try:
+        margin = int(request.POST.get('margin', 0))
+    except ValueError:
+        margin = 0
+    margin = max(0, margin)
+
+    link, _created = ResellerLink.objects.get_or_create(
+        reseller=request.user, product=product
+    )
+    link.margin = margin
+    link.save(update_fields=['margin'])
+
+    return JsonResponse({
+        'margin': link.margin,
+        'client_price': product.price + link.margin,
+    })
 
 def reseller_redirect(request, code):
     """Lien cliqué par un client potentiel — on compte le clic, puis on affiche le produit normalement."""

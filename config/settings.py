@@ -23,6 +23,8 @@ ALLOWED_HOSTS = env('ALLOWED_HOSTS')
 
 CSRF_TRUSTED_ORIGINS = [
     f"https://{host}" for host in ALLOWED_HOSTS if host not in ('localhost', '127.0.0.1')
+] + [
+    "https://polyraaga-dashboard.bangreossam492.workers.dev",
 ]
 
 # ─── Applications ────────────────────────────────────────────
@@ -213,8 +215,14 @@ CORS_ALLOWED_ORIGINS = [
     "http://127.0.0.1:3000",
     "https://polyraaga.onrender.com",
     "http://localhost:5173",
+    "https://polyraaga-dashboard.bangreossam492.workers.dev",
 ]
-CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^https://.*\.workers\.dev$",
+    r"^https://.*\.pages\.dev$",
+    r"^http://localhost:[0-9]+$",
+    r"^http://127\.0\.0\.1:[0-9]+$",
+]
 CORS_ALLOW_CREDENTIALS = True
 
 # ─── Email ───────────────────────────────────────────────────
@@ -251,6 +259,9 @@ JAZZMIN_SETTINGS = {
     'search_model': ['auth.User', 'catalogue.Product'],
     'topmenu_links': [
         {'name': 'Voir le site', 'url': '/', 'new_window': True},
+        {'name': '📊 Revenus', 'url': '/analytics/revenus/', 'new_window': False},
+        {'name': '⚡ Temps Réel', 'url': '/analytics/temps-reel/', 'new_window': False},
+        {'name': '🏪 Vendeur', 'url': '/vendeur/', 'new_window': False},
         {'model': 'auth.User'},
     ],
     'show_sidebar': True,

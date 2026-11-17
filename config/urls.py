@@ -28,7 +28,7 @@ urlpatterns = [
             path("prices/", include("apps.prices.urls_api")),
             path("support/", include("apps.support.api.urls")),
             path('crm/', include('apps.crm.urls')),
-            # ❌ Retirez 'analytics/' d'ici si vous voulez l'URL web classique
+            path('analytics/', include('apps.analytics.urls')),
         ]),
     ),
 

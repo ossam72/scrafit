@@ -3,8 +3,44 @@ from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.decorators import api_view, permission_classes
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.views import TokenObtainPairView
+from django.contrib.auth import get_user_model
 from .models import User
 from .serializers import UserSerializer, RegisterSerializer
+
+UserModel = get_user_model()
+
+
+class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
+    """
+    Permet la connexion JWT soit par email, soit par nom d'utilisateur.
+    """
+    def validate(self, attrs):
+        username_or_email = attrs.get('username', '').strip()
+        if username_or_email:
+            if '@' in username_or_email or not UserModel.objects.filter(username=username_or_email).exists():
+                matched_user = UserModel.objects.filter(email__iexact=username_or_email).first()
+                if matched_user:
+                    attrs['username'] = matched_user.username
+
+        data = super().validate(attrs)
+        user = self.user
+        data['user'] = {
+            'id': user.id,
+            'username': user.username,
+            'email': user.email,
+            'first_name': user.first_name,
+            'last_name': user.last_name,
+            'role': getattr(user, 'role', 'buyer'),
+            'shop_name': getattr(user, 'shop_name', ''),
+            'is_verified': getattr(user, 'is_verified', False),
+        }
+        return data
+
+
+class EmailTokenObtainPairView(TokenObtainPairView):
+    serializer_class = EmailTokenObtainPairSerializer
 
 
 class RegisterView(generics.CreateAPIView):

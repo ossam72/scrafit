@@ -25,6 +25,8 @@ CSRF_TRUSTED_ORIGINS = [
     f"https://{host}" for host in ALLOWED_HOSTS if host not in ('localhost', '127.0.0.1')
 ] + [
     "https://polyraaga-dashboard.bangreossam492.workers.dev",
+    "https://web.scrafit.workers.dev",
+    "https://scrafit.workers.dev",
 ]
 
 # ─── Applications ────────────────────────────────────────────
@@ -216,6 +218,8 @@ CORS_ALLOWED_ORIGINS = [
     "https://polyraaga.onrender.com",
     "http://localhost:5173",
     "https://polyraaga-dashboard.bangreossam492.workers.dev",
+    "https://web.scrafit.workers.dev",
+    "https://scrafit.workers.dev",
 ]
 CORS_ALLOWED_ORIGIN_REGEXES = [
     r"^https://.*\.workers\.dev$",
